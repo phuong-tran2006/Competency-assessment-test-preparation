@@ -47,9 +47,7 @@ export class LessonsService {
     return this.prisma.lesson.findMany({
       where: { chapterId },
       orderBy: { order: 'asc' },
-      include: {
-        materials: { orderBy: { order: 'asc' } },
-      },
+      select: { id: true, chapterId: true, title: true, order: true },
     });
   }
 

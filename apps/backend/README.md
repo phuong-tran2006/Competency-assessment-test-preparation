@@ -29,7 +29,7 @@ Kết quả trên DB trắng:
 
 Ba đề dùng file nguồn năm riêng và bổ sung từ ngân hàng chung. Tổng 90 câu Tiếng Anh được phân bổ riêng giữa ba đề; các nhóm khác có thể dùng chung câu ngân hàng. Seed giữ các câu đã chọn và option ID khi chạy lại.
 
-Seed dùng transaction và advisory lock chung với importer. Không xóa câu hỏi, topic hoặc lịch sử để vượt FK Restrict. Mật khẩu, lịch sử và mastery hiện có được giữ lại. Nếu email seed đã có sai role hoặc không ACTIVE, seed báo lỗi và rollback thay vì tự đổi quyền. Dữ liệu lịch sử/Elo demo là mô phỏng để trình diễn, chưa phải kết quả hiệu chuẩn trên người học thật. Elo hiện được triển khai dưới dạng công thức/prototype, API nộp bài chưa tự cập nhật mastery cho các bài mới.
+Seed dùng transaction và advisory lock chung với importer. Không xóa câu hỏi, topic hoặc lịch sử để vượt FK Restrict. Mật khẩu, lịch sử và mastery hiện có được giữ lại. Nếu email seed đã có sai role hoặc không ACTIVE, seed báo lỗi và rollback thay vì tự đổi quyền. Dữ liệu lịch sử/Elo demo là mô phỏng để trình diễn, chưa phải kết quả hiệu chuẩn trên người học thật. Bản cập nhật backend đã nối Elo vào transaction nộp bài và thêm mastery/recommendation/enrollment/dashboard API; các thay đổi mới chưa được chạy kiểm chứng. Xem [contract và checklist nghiệm thu](docs/backend-delivery.md).
 
 ## Kiểm chứng trước bàn giao
 
@@ -46,7 +46,7 @@ npm run test:assessment:integration
 Đặt `TEST_DATABASE_URL` tới PostgreSQL kiểm thử có quyền `CREATE DATABASE`. Hai bài integration tự tạo database tên ngẫu nhiên, áp dụng toàn bộ migration và xóa đúng các DB vừa tạo khi kết thúc. Nếu không có biến này, chúng dùng server trong `DATABASE_URL` làm nơi tạo DB tạm.
 
 - `test:seed:integration`: chạy CLI seed từ DB trắng hai lần; kiểm tra tài khoản/mật khẩu, đề/câu hỏi, học liệu, snapshot, điểm và Elo; thử rollback khi role xung đột, FK Restrict, index/query plan và schema drift. Chạy production hai lần với tài khoản riêng; kiểm tra lỗi cấu hình/backup dừng trước khi ghi, checksum và restore toàn bộ bảng.
-- `test:assessment:integration`: khởi động API trên cổng tạm, đăng ký/đăng nhập, làm/nộp đủ ba đề, kiểm tra không lộ đáp án, snapshot sau sửa/reseed, từ chối nộp lại; so sánh count/hash của mọi bảng sau backup/restore.
+- `test:assessment:integration`: khởi động API trên cổng tạm, đăng ký/đăng nhập, làm/nộp đủ ba đề, kiểm tra không lộ đáp án, snapshot sau sửa/reseed, kiểm tra nộp lại không cập nhật mastery hai lần; so sánh count/hash của mọi bảng sau backup/restore.
 - Báo cáo: `test-results/seed/<run>/report.json` và `test-results/assessment/<run>/report.json`. CI chạy trên PostgreSQL 16 và lưu các báo cáo JSON.
 
 Audit chỉ đọc dữ liệu của DB đang cấu hình:

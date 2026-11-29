@@ -90,7 +90,7 @@ export class CoursesService {
           include: {
             lessons: {
               orderBy: { order: 'asc' },
-              include: { materials: { orderBy: { order: 'asc' } } },
+              select: { id: true, title: true, order: true, chapterId: true },
             },
           },
         },
@@ -116,7 +116,8 @@ export class CoursesService {
     if (!course) throw new NotFoundException('Không tìm thấy khóa học');
 
     return this.prisma.lesson.findMany({
-      where: { chapter: { courseId } },
+      where: { chapter: { courseId, course: { status: CourseStatus.PUBLISHED } } },
+      select: { id: true, chapterId: true, title: true, order: true },
       orderBy: [{ chapter: { order: 'asc' } }, { order: 'asc' }],
     });
   }
@@ -132,8 +133,20 @@ export class CoursesService {
     if (courseId === prerequisiteId)
       throw new BadRequestException('Không thể tự phụ thuộc chính mình');
 
-    return this.prisma.coursePrerequisite.create({
-      data: { courseId, prerequisiteId },
+    return this.prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT pg_advisory_xact_lock(48001)`;
+      if (!await tx.course.findUnique({ where: { id: prerequisiteId } })) throw new NotFoundException('Không tìm thấy khóa học tiên quyết');
+      const edges = await tx.coursePrerequisite.findMany();
+      const queue = [prerequisiteId];
+      const seen = new Set<string>();
+      while (queue.length) {
+        const id = queue.pop()!;
+        if (id === courseId) throw new BadRequestException('Quan hệ tạo chu trình khóa học');
+        if (seen.has(id)) continue;
+        seen.add(id);
+        queue.push(...edges.filter((e) => e.courseId === id).map((e) => e.prerequisiteId));
+      }
+      return tx.coursePrerequisite.create({ data: { courseId, prerequisiteId } });
     });
   }
 
@@ -152,6 +165,9 @@ export class CoursesService {
   async update(id: string, userId: string, role: Role, dto: UpdateCourseDto) {
     await this.assertOwnerOrAdmin(id, userId, role);
     const { topicIds, ...rest } = dto;
+    if (role !== Role.ADMIN && dto.status === CourseStatus.PUBLISHED) {
+      throw new ForbiddenException('Chỉ quản trị viên được duyệt xuất bản khóa học');
+    }
 
     return this.prisma.$transaction(async (tx) => {
       // Cập nhật thông tin cơ bản

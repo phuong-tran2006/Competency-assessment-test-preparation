@@ -37,21 +37,15 @@ export class UsersService {
     });
   }
 
-  updateStatus(userId: string, status: UserStatus) {
+  async updateStatus(userId: string, status: UserStatus, adminId: string) {
     if (!Object.values(UserStatus).includes(status)) {
       throw new BadRequestException('Trạng thái không hợp lệ');
     }
-    return this.prisma.user.update({
-      where: { id: userId },
-      data: { status },
-      select: {
-        id: true,
-        email: true,
-        fullName: true,
-        role: true,
-        status: true,
-        updatedAt: true,
-      },
+    if (userId === adminId && status !== UserStatus.ACTIVE) throw new BadRequestException('Không thể tự vô hiệu hóa tài khoản quản trị');
+    return this.prisma.$transaction(async (tx) => {
+      const user = await tx.user.update({ where: { id: userId }, data: { status }, select: { id: true, email: true, fullName: true, role: true, status: true, updatedAt: true } });
+      await tx.auditLog.create({ data: { adminId, action: 'UPDATE_USER_STATUS', details: JSON.stringify({ userId, status }) } });
+      return user;
     });
   }
 
@@ -69,7 +63,7 @@ export class UsersService {
     });
   }
 
-  async toggleLock(userId: string) {
+  async toggleLock(userId: string, adminId: string) {
     const user = await this.prisma.user.findUnique({ where: { id: userId } });
     if (!user) {
       throw new BadRequestException('Không tìm thấy người dùng');
@@ -78,16 +72,7 @@ export class UsersService {
     // Nếu đang ACTIVE thì đổi thành LOCKED, ngược lại thì cho về ACTIVE
     const newStatus = user.status === UserStatus.ACTIVE ? UserStatus.LOCKED : UserStatus.ACTIVE;
     
-    return this.prisma.user.update({
-      where: { id: userId },
-      data: { status: newStatus },
-      select: {
-        id: true,
-        email: true,
-        fullName: true,
-        role: true,
-        status: true,
-      },
-    });
+    if (user.status !== UserStatus.ACTIVE && user.status !== UserStatus.LOCKED) throw new BadRequestException('Cần duyệt tài khoản trước khi khóa/mở khóa');
+    return this.updateStatus(userId, newStatus, adminId);
   }
 }

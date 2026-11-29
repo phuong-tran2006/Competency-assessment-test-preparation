@@ -41,11 +41,7 @@ export class ChaptersService {
       include: {
         lessons: {
           orderBy: { order: 'asc' },
-          include: {
-            materials: {
-              orderBy: { order: 'asc' },
-            },
-          },
+          select: { id: true, title: true, order: true, chapterId: true },
         },
       },
     });

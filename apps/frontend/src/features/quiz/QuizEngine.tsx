@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useRef } from "react";
+import axios from "axios";
 import { useNavigate } from "react-router-dom";
 import { useQuizStore } from "../../store/quizStore";
 import { attemptService } from "../../services/attempt.service";
@@ -28,6 +29,8 @@ export const QuizEngine = () => {
   const questionRefs = useRef<(HTMLDivElement | null)[]>([]);
   const hasSubmittedRef = useRef(false);
   const lastInteractionRef = useRef(Date.now());
+  const saveQueue = useRef<Promise<unknown>>(Promise.resolve());
+  const [saveError, setSaveError] = useState('');
 
   const isReviewMode = currentStep === "review";
 
@@ -57,22 +60,26 @@ export const QuizEngine = () => {
 
     if (hasSubmittedRef.current) return;
     hasSubmittedRef.current = true;
+    let submitStage = "kiểm tra lượt làm bài";
 
     try {
       setIsSubmitting(true);
 
-      // Đồng bộ toàn bộ đáp án đang giữ ở client trước khi nộp
-      await Promise.all(
-        Object.entries(answers).map(([questionId, optionId]) =>
-          attemptService
-            .saveAnswer(attemptId, questionId, [optionId])
-            .catch((err) =>
-              console.error(`Không lưu được đáp án câu ${questionId}:`, err),
-            ),
-        ),
-      );
+      // Never silently submit a partial upload on a manual submission.
+      const detail = await attemptService.getAttempt(attemptId);
+      if (detail.status !== 'SUBMITTED') {
+        submitStage = "đồng bộ đáp án";
+        await saveQueue.current;
+        await Promise.all(
+          Object.entries(useQuizStore.getState().answers).map(([questionId, optionId]) =>
+            attemptService.saveAnswer(attemptId, questionId, [optionId]),
+          ),
+        );
+      }
 
+      submitStage = "chấm và nộp bài";
       await attemptService.submit(attemptId);
+      submitStage = "tải kết quả";
       const results = await attemptService.getResults(attemptId);
       setResultData(results);
       submitQuiz();
@@ -82,11 +89,28 @@ export const QuizEngine = () => {
       );
       navigate(`/results/${attemptId}`);
     } catch (error) {
+      // Timeout worker may win the race while the client flushes answers.
+      try {
+        const current = await attemptService.getAttempt(attemptId);
+        if (current.status === 'SUBMITTED') {
+          navigate(`/results/${attemptId}`);
+          return;
+        }
+      } catch { /* Preserve local answers and show the original submit failure. */ }
       console.error("Lỗi khi nộp bài:", error);
       hasSubmittedRef.current = false;
+      let failureMessage = "Lỗi không xác định. Đáp án trên máy vẫn được giữ lại.";
+      if (axios.isAxiosError(error)) {
+        const status = error.response?.status;
+        const message = error.response?.data?.message;
+        const serverMessage = Array.isArray(message) ? message.join("; ") : message;
+        failureMessage = error.response
+          ? `HTTP ${status}: ${typeof serverMessage === "string" ? serverMessage : "Yêu cầu bị máy chủ từ chối."}`
+          : "Không nhận được phản hồi từ máy chủ. Kiểm tra backend và kết nối.";
+      }
       toast.error(
         "Không nộp được bài",
-        "Có lỗi khi gửi bài lên hệ thống. Kiểm tra kết nối và thử lại.",
+        `Lỗi ở bước ${submitStage}. ${failureMessage}`,
       );
     } finally {
       setIsSubmitting(false);
@@ -150,7 +174,7 @@ export const QuizEngine = () => {
 
   // Lưu đáp án lên server ngay khi chọn, kèm thời gian đã dùng cho câu đó
   const handleSelect = (questionId: string, optionId: string) => {
-    if (!attemptId) return;
+    if (!attemptId || isSubmitting || timeLeft <= 0) return;
 
     const now = Date.now();
     const last = lastInteractionRef.current;
@@ -160,9 +184,12 @@ export const QuizEngine = () => {
       Math.max(0, Math.round((now - last) / 1000)),
     );
 
-    attemptService
-      .saveAnswer(attemptId, questionId, [optionId], timeSpent)
-      .catch((err) => console.error("Không lưu được đáp án:", err));
+    // Serialize writes so rapid answer changes cannot arrive out of order.
+    saveQueue.current = saveQueue.current.then(() =>
+      attemptService.saveAnswer(attemptId, questionId, [optionId], timeSpent),
+    ).catch(() => {
+      setSaveError('Một số đáp án chưa đồng bộ. Đáp án vẫn lưu trên máy; khi nộp sẽ thử gửi lại.');
+    });
   };
 
   const handleScrollToQuestion = (index: number) => {
@@ -181,7 +208,11 @@ export const QuizEngine = () => {
     const topic = (questions[index] as any)?.topic;
     if (!topic) return [];
     if (index > 0 && (questions[index - 1] as any)?.topic === topic) return [];
-    return [{ type: "main" as const, text: String(topic).toUpperCase() }];
+    const sectionLabels: Record<string, string> = {
+      "Toán": "Toán học",
+      "Logic - Suy luận": "Logic, phân tích số liệu",
+    };
+    return [{ type: "main" as const, text: (sectionLabels[String(topic)] ?? String(topic)).toUpperCase() }];
   };
 
   useEffect(() => {
@@ -200,6 +231,7 @@ export const QuizEngine = () => {
       {/* CỘT TRÁI */}
       <div className="flex-1 space-y-6 lg:max-h-[calc(100vh-40px)] lg:overflow-y-auto pr-2">
         <div className="flex items-center gap-3">
+          {saveError && <p role="alert" className="text-sm text-red-700">{saveError}</p>}
           {isReviewMode ? (
             <BackButton to="/exams" label="Danh sách đề" />
           ) : (
@@ -291,7 +323,13 @@ export const QuizEngine = () => {
 
                 <div
                   className="text-left text-gray-700 text-base mb-6 leading-relaxed font-medium"
-                  dangerouslySetInnerHTML={{ __html: q.content }}
+                  dangerouslySetInnerHTML={{
+                    // Keep the current question number in the card header only.
+                    __html: q.content.replace(
+                      /^((?:\s|&nbsp;|<[^>]+>)*)Câu\s*\d+\s*[:.)\-]?\s*/iu,
+                      "$1",
+                    ),
+                  }}
                 />
 
                 <div className="space-y-3 pl-2">
@@ -337,11 +375,11 @@ export const QuizEngine = () => {
                           name={`q-${q.id}`}
                           checked={isSelected}
                           onChange={() => {
-                            if (isReviewMode) return;
+                            if (isReviewMode || isSubmitting || timeLeft <= 0) return;
                             setAnswer(q.id, opt.id);
                             handleSelect(q.id, opt.id);
                           }}
-                          disabled={isReviewMode}
+                          disabled={isReviewMode || isSubmitting || timeLeft <= 0}
                           readOnly={isReviewMode}
                           className={`mt-1 w-4 h-4 ${isReviewMode ? "cursor-default" : "cursor-pointer"} text-blue-600`}
                         />
@@ -435,7 +473,7 @@ export const QuizEngine = () => {
             </div>
           </div>
 
-          <div className="max-h-[250px] overflow-y-auto mb-6 pr-1">
+          <div className="max-h-[min(500px,50dvh)] overflow-y-auto mb-6 pr-1">
             <div className="grid grid-cols-5 gap-2">
               {questions.map((q, idx) => {
                 const isAnswered = !!answers[q.id];

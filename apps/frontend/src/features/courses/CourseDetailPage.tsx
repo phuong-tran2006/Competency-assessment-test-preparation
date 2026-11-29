@@ -1,213 +1,233 @@
-import { useState, useMemo } from 'react';
-import { useParams, Link } from 'react-router-dom';
-import { COURSES_DATA } from '../../data/courseData';
+import { useEffect, useState } from 'react';
+import { Link, useParams } from 'react-router-dom';
+import api from '../../services/api';
 import { BackButton } from '../../components/BackButton';
+import { learningService } from '../../services/learning.service';
+import type { ResumeInfo } from '../../services/learning.service';
+import { toast } from '../../store/uiStore';
+
+interface ApiLesson {
+  id: string;
+  title: string;
+  order: number;
+}
+
+interface ApiChapter {
+  id: string;
+  title: string;
+  order: number;
+  lessons?: ApiLesson[];
+}
+
+interface ApiCourse {
+  id: string;
+  title: string;
+  description: string | null;
+  status: string;
+  instructor?: { fullName: string | null; email: string };
+  courseTopics?: { topic?: { id: string; name: string } }[];
+  chapters?: ApiChapter[];
+}
 
 export const CourseDetailPage = () => {
   const { courseId } = useParams<{ courseId: string }>();
-  const course = courseId ? COURSES_DATA[courseId] : undefined;
+  const [course, setCourse] = useState<ApiCourse | null>(null);
+  const [enrolled, setEnrolled] = useState(false);
+  const [resume, setResume] = useState<ResumeInfo | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [working, setWorking] = useState(false);
+  const [error, setError] = useState('');
 
-  const allLessons = useMemo(
-    () => (course ? course.chapters.flatMap((c) => c.lessons) : []),
-    [course],
-  );
+  useEffect(() => {
+    let cancelled = false;
+    if (!courseId) {
+      setError('Không tìm thấy mã khóa học.');
+      setLoading(false);
+      return undefined;
+    }
 
-  const [activeLessonId, setActiveLessonId] = useState<string>(
-    allLessons[0]?.id ?? '',
-  );
-  const [completedIds, setCompletedIds] = useState<string[]>([]);
+    async function boot() {
+      setLoading(true);
+      setError('');
+      try {
+        const { data } = await api.get(`/courses/${courseId}`);
+        if (cancelled) return;
+        setCourse(data);
+        const enrollments = await learningService.getEnrollments().catch(() => []);
+        if (cancelled) return;
+        const isEnrolled = enrollments.some((row) => row.courseId === courseId);
+        setEnrolled(isEnrolled);
+        if (isEnrolled) {
+          try {
+            setResume(await learningService.resume(courseId));
+          } catch (resumeError: any) {
+            console.warn('Không đọc được tiến độ:', resumeError);
+          }
+        }
+      } catch (err: any) {
+        console.error('Lỗi tải chi tiết khóa học:', err);
+        if (!cancelled) {
+          setError(
+            err.response?.data?.message ?? 'Không tải được khóa học. Khóa học có thể chưa xuất bản.',
+          );
+        }
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    }
 
-  if (!course) {
+    boot();
+    return () => {
+      cancelled = true;
+    };
+  }, [courseId]);
+
+  const handleEnroll = async () => {
+    if (!courseId) return;
+    setWorking(true);
+    try {
+      await learningService.enroll(courseId);
+      setEnrolled(true);
+      setResume(await learningService.resume(courseId));
+      toast.success('Ghi danh thành công', 'Bạn có thể bắt đầu học từ bài tiếp theo.');
+    } catch (err: any) {
+      console.error('Lỗi ghi danh:', err);
+      const missing = err.response?.data?.missingTopicIds;
+      toast.error(
+        'Chưa đủ điều kiện ghi danh',
+        missing?.length
+          ? `Cần củng cố ${missing.length} kiến thức tiên quyết trước.`
+          : (err.response?.data?.message ?? 'Vui lòng thử lại sau.'),
+      );
+    } finally {
+      setWorking(false);
+    }
+  };
+
+  if (loading) {
     return (
-      <div className="min-h-screen bg-[#fdfbf7] flex flex-col items-center justify-center gap-4 px-4">
-        <p className="text-red-600 font-semibold text-lg">
-          Không tìm thấy khóa học này.
-        </p>
-        <BackButton to="/" label="Về trang chủ" />
+      <div className="flex min-h-screen items-center justify-center bg-[#fdfbf7]">
+        <p className="text-lg font-medium text-gray-600">Đang tải chi tiết khóa học...</p>
       </div>
     );
   }
 
-  const currentLesson =
-    allLessons.find((l) => l.id === activeLessonId) ?? allLessons[0];
-  const currentIndex = allLessons.findIndex((l) => l.id === currentLesson?.id);
-  const progress = allLessons.length
-    ? Math.round((completedIds.length / allLessons.length) * 100)
+  if (error || !course || !courseId) {
+    return (
+      <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-[#fdfbf7] px-4">
+        <p className="text-center text-lg font-semibold text-red-600">{error || 'Không tìm thấy khóa học này.'}</p>
+        <BackButton to="/courses" label="Về danh sách khóa học" />
+      </div>
+    );
+  }
+
+  const lessons = (course.chapters ?? []).flatMap((chapter) =>
+    (chapter.lessons ?? []).map((lesson) => ({ ...lesson, chapterTitle: chapter.title })),
+  );
+  const nextId = resume?.nextLesson?.id;
+  const progress = resume?.totalLessons
+    ? Math.round((resume.completedLessons / resume.totalLessons) * 100)
     : 0;
 
-  const toggleComplete = (id: string) => {
-    setCompletedIds((prev) =>
-      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id],
-    );
-  };
-
   return (
-    <div className="min-h-screen bg-[#fdfbf7] py-8 px-4">
-      <div className="max-w-6xl mx-auto space-y-6">
-        <BackButton to="/" label="Về trang chủ" />
+    <div className="min-h-screen bg-[#fdfbf7] px-4 py-8">
+      <div className="mx-auto max-w-6xl space-y-6">
+        <BackButton to="/courses" label="Về danh sách khóa học" />
 
-        {/* Header khóa học theo style HomePage */}
-        <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-6 md:p-8 flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
+        <div className="flex flex-col justify-between gap-6 rounded-2xl border border-gray-200 bg-white p-6 shadow-sm md:flex-row md:items-center md:p-8">
           <div>
-            <span className="inline-block px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold uppercase tracking-wider mb-3">
-              {course.badge}
-            </span>
-            <h1 className="text-2xl md:text-3xl font-extrabold text-blue-900 mb-2">
-              {course.title}
-            </h1>
-            <p className="text-gray-600 text-sm md:text-base">
-              {course.description}
+            <h1 className="text-2xl font-extrabold text-blue-900 md:text-3xl">{course.title}</h1>
+            <p className="mt-2 text-sm text-gray-600 md:text-base">
+              {course.description || 'Khóa học luyện thi đánh giá năng lực.'}
             </p>
+            <p className="mt-3 text-xs font-semibold text-gray-500">
+              Trạng thái: {course.status}
+              {course.instructor ? ` • Giảng viên: ${course.instructor.fullName || course.instructor.email}` : ''}
+            </p>
+            {course.courseTopics?.length ? (
+              <p className="mt-2 text-sm text-gray-600">
+                Chủ đề: {course.courseTopics.map((row) => row.topic?.name).filter(Boolean).join(', ')}
+              </p>
+            ) : null}
           </div>
 
-          <div className="w-full md:w-56 bg-amber-50/70 border border-amber-200 rounded-xl p-4">
-            <div className="flex justify-between text-xs font-bold text-gray-700 mb-2">
-              <span>Tiến độ học</span>
-              <span className="text-amber-600">{progress}%</span>
-            </div>
-            <div className="w-full h-2.5 bg-gray-200 rounded-full overflow-hidden">
-              <div
-                className="h-full bg-amber-500 transition-all duration-300"
-                style={{ width: `${progress}%` }}
-              />
-            </div>
-            <p className="text-xs text-gray-500 mt-2">
-              Đã xong {completedIds.length}/{allLessons.length} bài học
-            </p>
+          <div className="w-full rounded-xl border border-amber-200 bg-amber-50/70 p-4 md:w-72">
+            {enrolled ? (
+              <>
+                <div className="flex justify-between text-xs font-bold text-gray-700">
+                  <span>Tiến độ học</span>
+                  <span className="text-amber-600">{progress}%</span>
+                </div>
+                <div className="mt-2 h-2.5 w-full overflow-hidden rounded-full bg-gray-200">
+                  <div className="h-full bg-amber-500" style={{ width: `${progress}%` }} />
+                </div>
+                <p className="mt-2 text-xs text-gray-500">
+                  Đã xong {resume?.completedLessons ?? 0}/{resume?.totalLessons ?? lessons.length} bài học
+                </p>
+                {nextId ? (
+                  <Link to={`/courses/${courseId}/lessons/${nextId}`} className="mt-3 block rounded-xl bg-amber-500 px-4 py-2.5 text-center text-sm font-bold text-white">
+                    Tiếp tục: {resume?.nextLesson?.title}
+                  </Link>
+                ) : (
+                  <Link
+                    to="/recommendations"
+                    className="mt-3 block w-full rounded-xl bg-green-600 px-4 py-2.5 text-center text-sm font-bold text-white hover:bg-green-700"
+                  >
+                    Đã xong khóa học • Luyện theo gợi ý
+                  </Link>
+                )}
+              </>
+            ) : (
+              <>
+                <p className="text-sm font-bold text-gray-800">Bạn chưa ghi danh khóa này</p>
+                <p className="mt-1 text-xs text-gray-500">
+                  Hệ thống kiểm tra khóa xuất bản và kiến thức tiên quyết trước khi ghi danh.
+                </p>
+                <button
+                  type="button"
+                  disabled={working}
+                  onClick={handleEnroll}
+                  className="mt-3 w-full rounded-xl bg-amber-500 px-4 py-2.5 text-sm font-bold text-white hover:bg-amber-600 disabled:opacity-50"
+                >
+                  {working ? 'Đang ghi danh...' : 'Ghi danh và bắt đầu học'}
+                </button>
+              </>
+            )}
           </div>
         </div>
 
-        {/* Nội dung 2 cột */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          {/* Cột trái: Nội dung bài học */}
-          <div className="lg:col-span-2 bg-white rounded-2xl border border-gray-200 shadow-sm p-6 md:p-8 flex flex-col justify-between">
-            <div>
-              <div className="flex items-center justify-between gap-4 border-b border-gray-100 pb-4 mb-6">
-                <h2 className="text-xl font-bold text-blue-900">
-                  {currentLesson?.title}
-                </h2>
-                <span className="text-xs font-semibold text-gray-500 bg-gray-100 px-3 py-1 rounded-full shrink-0">
-                  ⏱ {currentLesson?.duration}
-                </span>
-              </div>
-
-              <div className="text-gray-700 leading-relaxed space-y-4 mb-8">
-                <p>{currentLesson?.content}</p>
-              </div>
-
-              {currentLesson?.pdfUrl && (
-                <div className="p-4 rounded-xl bg-blue-50/60 border border-blue-100 flex items-center justify-between gap-4 mb-8">
-                  <div>
-                    <p className="text-sm font-bold text-blue-900">
-                      Tài liệu PDF đính kèm
-                    </p>
-                    <p className="text-xs text-gray-500">
-                      Tải về để xem công thức và bài tập tự luyện
-                    </p>
-                  </div>
-                  <a
-                    href={currentLesson.pdfUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="px-4 py-2 bg-white border border-blue-200 text-blue-900 text-sm font-bold rounded-xl hover:bg-blue-50 transition"
+        <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm md:p-8">
+          <h2 className="border-b border-gray-100 pb-3 text-lg font-bold text-blue-900">
+            Nội dung khóa học
+          </h2>
+          {lessons.length === 0 ? (
+            <p className="py-8 text-center text-gray-500">Khóa học chưa có bài học.</p>
+          ) : (
+            <ol className="mt-4 space-y-3">
+              {lessons.map((lesson, index) => {
+                const done = nextId
+                  ? lessons.findIndex((row) => row.id === nextId) > index
+                  : false;
+                const isNext = lesson.id === nextId;
+                return (
+                  <li
+                    key={lesson.id}
+                    className={`rounded-xl border p-4 text-sm ${
+                      isNext ? 'border-amber-400 bg-amber-50' : 'border-gray-200 bg-gray-50/50'
+                    }`}
                   >
-                    Mở PDF
-                  </a>
-                </div>
-              )}
-            </div>
-
-            {/* Thanh điều hướng bài học */}
-            <div className="pt-5 border-t border-gray-100 flex flex-wrap items-center justify-between gap-3">
-              <button
-                type="button"
-                onClick={() => currentLesson && toggleComplete(currentLesson.id)}
-                className={`px-4 py-2.5 rounded-xl text-sm font-bold transition ${
-                  completedIds.includes(currentLesson?.id ?? '')
-                    ? 'bg-green-100 text-green-700 border border-green-300'
-                    : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-                }`}
-              >
-                {completedIds.includes(currentLesson?.id ?? '')
-                  ? '✓ Đã hoàn thành'
-                  : 'Đánh dấu hoàn thành'}
-              </button>
-
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  disabled={currentIndex <= 0}
-                  onClick={() =>
-                    setActiveLessonId(allLessons[currentIndex - 1].id)
-                  }
-                  className="px-4 py-2.5 rounded-xl text-sm font-bold border border-gray-200 text-gray-700 hover:bg-gray-50 disabled:opacity-40"
-                >
-                  Bài trước
-                </button>
-                <button
-                  type="button"
-                  disabled={currentIndex >= allLessons.length - 1}
-                  onClick={() =>
-                    setActiveLessonId(allLessons[currentIndex + 1].id)
-                  }
-                  className="px-4 py-2.5 rounded-xl text-sm font-bold bg-amber-500 hover:bg-amber-600 text-white disabled:opacity-40 transition"
-                >
-                  Bài tiếp theo
-                </button>
-              </div>
-            </div>
-          </div>
-
-          {/* Cột phải: Mục lục khóa học */}
-          <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-5 h-fit space-y-5">
-            <h3 className="text-base font-extrabold text-blue-900 border-b border-gray-100 pb-3">
-              Nội dung khóa học
-            </h3>
-
-            <div className="space-y-4">
-              {course.chapters.map((chapter) => (
-                <div key={chapter.id}>
-                  <p className="text-xs font-bold text-gray-500 uppercase tracking-wide mb-2">
-                    {chapter.title}
-                  </p>
-                  <div className="space-y-1.5">
-                    {chapter.lessons.map((lesson) => {
-                      const isActive = lesson.id === currentLesson?.id;
-                      const isDone = completedIds.includes(lesson.id);
-                      return (
-                        <button
-                          key={lesson.id}
-                          type="button"
-                          onClick={() => setActiveLessonId(lesson.id)}
-                          className={`w-full text-left p-3 rounded-xl text-sm transition flex items-start justify-between gap-2 ${
-                            isActive
-                              ? 'bg-amber-50 border border-amber-300 text-blue-900 font-bold'
-                              : 'hover:bg-gray-50 text-gray-700 border border-transparent'
-                          }`}
-                        >
-                          <span>{lesson.title}</span>
-                          {isDone && (
-                            <span className="text-green-600 font-bold shrink-0">
-                              ✓
-                            </span>
-                          )}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            <div className="pt-4 border-t border-gray-100">
-              <Link
-                to="/exams"
-                className="block w-full text-center py-3 bg-amber-500 hover:bg-amber-600 text-white font-bold text-sm rounded-xl shadow-sm transition"
-              >
-                Luyện đề V-ACT ngay
-              </Link>
-            </div>
-          </div>
+                    <p className="font-bold text-gray-800">
+                      Bài {index + 1}: {lesson.title}
+                    </p>
+                    <p className="mt-1 text-xs text-gray-500">{lesson.chapterTitle}</p>
+                    <p className="mt-2 text-xs font-semibold text-gray-600">
+                      {done ? '✓ Đã hoàn thành' : isNext ? 'Bài tiếp theo cần học' : enrolled ? 'Chưa mở: hãy học theo thứ tự' : 'Ghi danh để mở nội dung chi tiết'}
+                    </p>
+                  </li>
+                );
+              })}
+            </ol>
+          )}
         </div>
       </div>
     </div>

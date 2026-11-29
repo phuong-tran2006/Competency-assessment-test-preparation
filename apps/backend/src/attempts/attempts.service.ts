@@ -4,11 +4,13 @@ import {
   BadRequestException,
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
+import { selectProportionalQuestions } from './exam-blueprint';
 import { CreateAttemptDto } from './dto/create-attempt.dto';
 import { CreatePlacementDto } from './dto/create-placement.dto';
 import { SubmitAnswerDto } from './dto/submit-answer.dto';
 import { isAnswerCorrect, questionWeight, roundScore } from './scoring';
 import { Prisma } from '@prisma/client';
+import { GradedEvent, updateAfterGrading } from '../mastery/mastery.service';
 import {
   answerQuestion,
   questionSnapshot,
@@ -19,14 +21,14 @@ import {
 export class AttemptsService {
   constructor(private readonly prisma: PrismaService) {}
 
-  private resolveTimeLimit(dto: { timeLimit?: number; durationMin?: number }, fallback: number) {
+  private resolveTimeLimit(dto: { timeLimit?: number; durationMin?: number }, questionCount: number) {
     if (dto.timeLimit !== undefined) return dto.timeLimit;
     if (dto.durationMin !== undefined) return dto.durationMin * 60;
-    return fallback;
+    // Official pace: 150 minutes / 120 questions = 75 seconds per question.
+    return questionCount * 75;
   }
 
   async startAttempt(userId: string | null, dto: CreateAttemptDto) {
-    const timeLimit = this.resolveTimeLimit(dto, 9000);
 
     if (dto.examId) {
       const exam = await this.prisma.exam.findUnique({
@@ -44,7 +46,7 @@ export class AttemptsService {
         userId,
         questionIds,
         dto.examId,
-        timeLimit,
+        this.resolveTimeLimit(dto, questionIds.length),
         questionIds.length,
       );
     }
@@ -65,14 +67,13 @@ export class AttemptsService {
       userId,
       questionIds,
       null,
-      timeLimit,
+      this.resolveTimeLimit(dto, questionIds.length),
       requestedCount,
     );
   }
 
   async startPlacement(userId: string, dto: CreatePlacementDto) {
     const requestedCount = dto.questionCount ?? 20;
-    const timeLimit = this.resolveTimeLimit(dto, 9000);
 
     const topicIds = dto.topicIds?.length
       ? dto.topicIds
@@ -96,7 +97,7 @@ export class AttemptsService {
       userId,
       questionIds,
       null,
-      timeLimit,
+      this.resolveTimeLimit(dto, questionIds.length),
       requestedCount,
     );
   }
@@ -181,6 +182,16 @@ export class AttemptsService {
       if (filters.difficultyMax !== undefined) {
         where.difficulty.lte = filters.difficultyMax;
       }
+    }
+
+    // A full-bank practice exam follows the official subject proportions.
+    // Explicit topic filters remain topic-specific practice, not a full exam.
+    if (!filters.topicIds?.length) {
+      const rows = await this.prisma.question.findMany({
+        where,
+        select: { id: true, topic: { select: { name: true } } },
+      });
+      return selectProportionalQuestions(rows, filters.count, (ids) => this.shuffle(ids));
     }
 
     const rows = await this.prisma.question.findMany({
@@ -328,10 +339,7 @@ export class AttemptsService {
       where: { id: attemptId, userId },
     });
     if (!attempt) throw new NotFoundException('Không tìm thấy lượt làm bài');
-    if (attempt.status !== 'IN_PROGRESS') {
-      throw new BadRequestException('Bài thi đã được nộp');
-    }
-
+    // A retry returns the previously committed result without grading twice.
     return this.finalizeAttempt(attemptId);
   }
 
@@ -373,6 +381,7 @@ export class AttemptsService {
 
     const byQuestion = new Map(questions.map((question) => [question.id, question]));
 
+    const masteryEvents: GradedEvent[] = [];
     let score = 0;
     let weightedScore = 0;
     const updates: Prisma.PrismaPromise<unknown>[] = [];
@@ -402,6 +411,10 @@ export class AttemptsService {
         correctOptionIds,
       );
       const weight = questionWeight(question.difficulty);
+      // Blank answers affect the exam score, but are not Elo evidence.
+      if (answer.selectedOptionIds.length) {
+        masteryEvents.push({ topicId: question.topicId, difficulty: question.difficulty, correct: isCorrect });
+      }
 
       const topic = topicStats.get(question.topicId) ?? {
         topicId: question.topicId,
@@ -446,6 +459,9 @@ export class AttemptsService {
     await Promise.all(updates);
     await tx.attemptTopicResult.deleteMany({ where: { attemptId } });
     if (topicRows.length) await tx.attemptTopicResult.createMany({ data: topicRows });
+    if (attempt.userId && !attempt.masteryUpdatedAt) {
+      await updateAfterGrading(tx, attempt.userId, masteryEvents);
+    }
     await tx.examAttempt.update({
       where: { id: attemptId },
       data: {
@@ -454,6 +470,7 @@ export class AttemptsService {
         score,
         weightedScore: roundedWeightedScore,
         total,
+        masteryUpdatedAt: attempt.userId ? now : null,
       },
     });
 

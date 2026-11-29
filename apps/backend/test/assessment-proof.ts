@@ -110,6 +110,7 @@ async function main() {
   const account = { email: 'assessment-proof@example.test', password: 'AssessmentProof@123', fullName: 'Assessment proof' };
   await request('POST', '/auth/register', account, 201);
   token = (await request('POST', '/auth/login', account, 201)).accessToken;
+  const user = await request('GET', '/users/me');
   for (const exam of seed.exams) {
     const publicExam = await request('GET', '/exams/' + exam.id);
     assert.equal(publicExam.questions.length, 120);
@@ -136,7 +137,10 @@ async function main() {
     assert.equal(result.score, 120);
     assert.equal(result.total, 120);
     assert.equal(result.weightedScore, roundScore(frozen.reduce((sum, question) => sum + questionWeight(question.difficulty), 0)));
-    await request('POST', '/attempts/' + attempt.attemptId + '/submit', {}, 400);
+    const masteryBeforeRetry = await prisma.topicMastery.findMany({ where: { userId: user.id }, orderBy: { topicId: 'asc' } });
+    const retried = await request('POST', '/attempts/' + attempt.attemptId + '/submit', {}, 201);
+    assert.equal(retried.score, result.score);
+    assert.deepEqual(await prisma.topicMastery.findMany({ where: { userId: user.id }, orderBy: { topicId: 'asc' } }), masteryBeforeRetry);
     const beforeReseed = await request('GET', '/attempts/' + attempt.attemptId + '/results');
     await seedAssessment(prisma);
     assert.deepEqual(await request('GET', '/attempts/' + attempt.attemptId + '/results'), beforeReseed);

@@ -40,8 +40,8 @@ export class AuthService {
       where: { email: dto.email },
     });
     if (!user) throw new UnauthorizedException('Sai email hoặc mật khẩu');
-    if (user.status === 'LOCKED')
-      throw new UnauthorizedException('Tài khoản đã bị khóa');
+    if (user.status !== 'ACTIVE')
+      throw new UnauthorizedException('Tài khoản chưa được kích hoạt hoặc đã bị khóa');
 
     const ok = await bcrypt.compare(dto.password, user.passwordHash);
     if (!ok) throw new UnauthorizedException('Sai email hoặc mật khẩu');

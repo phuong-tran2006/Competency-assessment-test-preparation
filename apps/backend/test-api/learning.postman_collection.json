@@ -1,0 +1,20 @@
+{
+  "info": { "name": "Assessment learning backend", "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json" },
+  "variable": [{ "key": "baseUrl", "value": "http://localhost:3000/api" }, { "key": "token", "value": "" }, { "key": "topicId", "value": "" }, { "key": "courseId", "value": "" }, { "key": "lessonId", "value": "" }, { "key": "attemptId", "value": "" }],
+  "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] },
+  "item": [
+    { "name": "My mastery", "request": { "method": "GET", "url": "{{baseUrl}}/users/me/mastery" } },
+    { "name": "Topic mastery", "request": { "method": "GET", "url": "{{baseUrl}}/users/me/mastery/{{topicId}}" } },
+    { "name": "Recommendations", "request": { "method": "GET", "url": "{{baseUrl}}/users/me/recommendations?minutes=30" } },
+    { "name": "Recommendation detail", "request": { "method": "GET", "url": "{{baseUrl}}/users/me/recommendations/{{topicId}}" } },
+    { "name": "Start practice", "request": { "method": "POST", "url": "{{baseUrl}}/attempts", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"topicIds\":[\"{{topicId}}\"],\"questionCount\":10,\"durationMin\":30}" } } },
+    { "name": "Submit / retry", "request": { "method": "POST", "url": "{{baseUrl}}/attempts/{{attemptId}}/submit" } },
+    { "name": "Enroll", "request": { "method": "POST", "url": "{{baseUrl}}/courses/{{courseId}}/enroll" } },
+    { "name": "Resume", "request": { "method": "GET", "url": "{{baseUrl}}/courses/{{courseId}}/resume" } },
+    { "name": "Read lesson", "request": { "method": "GET", "url": "{{baseUrl}}/lessons/{{lessonId}}" } },
+    { "name": "Complete lesson", "request": { "method": "POST", "url": "{{baseUrl}}/lessons/{{lessonId}}/complete" } },
+    { "name": "Admin stats", "request": { "method": "GET", "url": "{{baseUrl}}/admin/stats" } },
+    { "name": "Admin audit", "request": { "method": "GET", "url": "{{baseUrl}}/admin/audit-logs?page=1&limit=20" } },
+    { "name": "Instructor courses", "request": { "method": "GET", "url": "{{baseUrl}}/instructor/courses" } }
+  ]
+}

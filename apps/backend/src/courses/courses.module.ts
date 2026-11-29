@@ -8,7 +8,10 @@ import { LessonsService } from './lessons.service';
 import { MaterialsController } from './materials.controller';
 import { MaterialsService } from './materials.service';
 
+import { LearningModule } from '../learning/learning.module';
+
 @Module({
+  imports: [LearningModule],
   controllers: [
     CoursesController,
     ChaptersController,

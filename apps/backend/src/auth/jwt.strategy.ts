@@ -28,7 +28,7 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
       where: { id: payload.sub },
       select: { id: true, email: true, role: true, status: true },
     });
-    if (!user || user.status === 'LOCKED') return null;
+    if (!user || user.status !== 'ACTIVE') return null;
     return user;
   }
 }

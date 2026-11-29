@@ -9,12 +9,17 @@ import { HomePage } from "./features/home/HomePage";
 import { UserProfile } from "./features/profile/UserProfile";
 import { ProtectedRoute } from "./features/auth/ProtectedRoute";
 import { InstructorDashboard } from "./features/instructor/InstructorDashboard";
+import { MasteryPage } from "./features/learning/MasteryPage";
+import { RecommendationsPage } from "./features/learning/RecommendationsPage";
+import { RecommendationDetailPage } from "./features/learning/RecommendationDetailPage";
+import { TopicPracticePage } from "./features/learning/TopicPracticePage";
 import { ExamList } from "./features/attempts/ExamList";
 import { ResultPage } from "./features/attempts/ResultPage";
 import { HistoryPage } from "./features/attempts/HistoryPage";
 import { Toaster } from "./components/Toaster";
 import { ConfirmDialog } from "./components/ConfirmDialog";
 import { CourseDetailPage } from "./features/courses/CourseDetailPage";
+import { LessonPlayer } from "./features/courses/LessonPlayer";
 
 function App() {
   return (
@@ -35,6 +40,12 @@ function App() {
         {/* 2. Nhóm trang dành cho HỌC VIÊN (LEARNER) */}
         <Route element={<ProtectedRoute allowedRoles={["LEARNER"]} />}>
           <Route path="/profile" element={<UserProfile />} />
+          <Route path="/courses/:courseId/lessons/:lessonId" element={<LessonPlayer />} />
+          <Route path="/mastery" element={<MasteryPage />} />
+          <Route path="/recommendations" element={<RecommendationsPage />} />
+          <Route path="/recommendations/:topicId" element={<RecommendationDetailPage />} />
+          <Route path="/practice-topic" element={<TopicPracticePage />} />
+          <Route path="/practice-topic/:attemptId" element={<TopicPracticePage />} />
           <Route path="/practice/:examId" element={<QuizPage />} />
           <Route path="/results/:attemptId" element={<ResultPage />} />
           <Route path="/history" element={<HistoryPage />} />

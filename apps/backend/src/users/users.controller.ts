@@ -25,8 +25,8 @@ export class UsersController {
   @UseGuards(AuthGuard('jwt'), RolesGuard)
   @Roles(Role.ADMIN)
   @Patch(':id/status')
-  updateStatus(@Param('id') id: string, @Body('status') status: UserStatus) {
-    return this.users.updateStatus(id, status);
+  updateStatus(@Param('id') id: string, @Body('status') status: UserStatus, @Req() req: any) {
+    return this.users.updateStatus(id, status, req.user.id);
   }
 
   @UseGuards(AuthGuard('jwt'), RolesGuard)
@@ -39,7 +39,7 @@ export class UsersController {
   @UseGuards(AuthGuard('jwt'), RolesGuard)
   @Roles(Role.ADMIN) // Chỉ Admin mới được thực hiện
   @Patch(':id/toggle-lock')
-  toggleLock(@Param('id') id: string) {
-    return this.users.toggleLock(id);
+  toggleLock(@Param('id') id: string, @Req() req: any) {
+    return this.users.toggleLock(id, req.user.id);
   }
 }

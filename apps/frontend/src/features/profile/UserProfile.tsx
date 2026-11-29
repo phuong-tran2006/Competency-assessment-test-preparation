@@ -7,6 +7,7 @@ import { authService } from '../../services/auth.service';
 import { attemptService } from '../../services/attempt.service';
 import type { HistoryItem } from '../../services/attempt.service';
 import api from '../../services/api';
+import { ProfileMasteryPanel } from './ProfileMasteryPanel';
 
 interface UserMe {
   id: string;
@@ -172,6 +173,8 @@ export const UserProfile = () => {
               >
                 Lịch sử làm bài
               </Link>
+              <Link to="/recommendations" className="block py-2 text-center text-sm font-bold text-amber-700">Gợi ý luyện tập</Link>
+              <Link to="/mastery" className="block py-2 text-center text-sm font-bold text-gray-700">Mastery theo chủ đề</Link>
               <button
                 type="button"
                 onClick={handleLogout}
@@ -185,6 +188,8 @@ export const UserProfile = () => {
 
         {/* CỘT PHẢI: QUẢN LÝ BÀI THI (dữ liệu thật từ GET /attempts/history) */}
         <div className="md:col-span-3 space-y-6">
+
+          <ProfileMasteryPanel />
 
           {/* Chỉ số tổng quan năng lực */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

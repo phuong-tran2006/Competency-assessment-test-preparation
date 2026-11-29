@@ -100,10 +100,10 @@ export const ResultPage = () => {
               Lịch sử làm bài
             </Link>
             <Link
-              to="/courses"
+              to="/recommendations"
               className="px-5 py-2.5 bg-amber-500 hover:bg-amber-600 text-white font-bold rounded-xl text-sm"
             >
-              Tiếp tục học
+              Nhận gợi ý mới
             </Link>
           </div>
         </div>

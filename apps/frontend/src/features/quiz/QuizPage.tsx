@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import { useQuizStore } from "../../store/quizStore";
 import { quizService } from "../../services/quiz.service";
 import { attemptService } from "../../services/attempt.service";
@@ -58,11 +58,15 @@ function formatContent(html: string): string {
 }
 
 function mapQuestions(data: any[]) {
-  const sorted = [...data].sort((a, b) => {
-    const idA = String(a.id ?? a.questionId ?? "");
-    const idB = String(b.id ?? b.questionId ?? "");
-    return idA.localeCompare(idB, undefined, { numeric: true });
-  });
+  const sectionOrder = [
+    "Tiếng Việt", "Tiếng Anh", "Toán", "Logic - Suy luận", "Suy luận khoa học",
+  ];
+  const rank = (q: any) => {
+    const index = sectionOrder.indexOf(q.topic?.name ?? q.topic ?? "");
+    return index < 0 ? sectionOrder.length : index;
+  };
+  // Stable sort keeps the supplied order within each section instead of sorting IDs.
+  const sorted = [...data].sort((a, b) => rank(a) - rank(b));
 
   return sorted.map((q: any) => ({
     id: q.id ?? q.questionId,
@@ -207,6 +211,7 @@ const QuizResult = () => {
 
 // --- COMPONENT TỔNG QUẢN LÝ ---
 export const QuizPage = () => {
+  const navigate = useNavigate();
   const {
     currentStep,
     attemptId,
@@ -241,6 +246,18 @@ export const QuizPage = () => {
       attemptService
         .getAttempt(attemptId)
         .then((detail) => {
+          if (detail.status === 'SUBMITTED') {
+            navigate(`/results/${attemptId}`, { replace: true });
+            return;
+          }
+          const local = useQuizStore.getState().answers;
+          const recovered: Record<string, string> = {};
+          for (const question of detail.questions ?? []) {
+            const id = question.questionId;
+            const selected = local[id] ?? question.selectedOptionIds?.[0];
+            if (selected) recovered[id] = selected;
+          }
+          useQuizStore.setState({ answers: recovered });
           if (Array.isArray(detail.questions) && detail.questions.length) {
             setQuestions(mapQuestions(detail.questions));
           }
@@ -290,7 +307,9 @@ export const QuizPage = () => {
       }
 
       localStorage.setItem("vact_active_exam_id", examId);
-      setTimeLeft(detail.remainingSeconds ?? created.timeLimit ?? 9000);
+      setTimeLeft(
+        detail.remainingSeconds ?? created.timeLimit ?? (detail.questions?.length ?? 0) * 75,
+      );
       setStep("playing");
       toast.info(
         "Bài thi đã bắt đầu",

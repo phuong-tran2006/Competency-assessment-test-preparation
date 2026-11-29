@@ -16,10 +16,11 @@ import { RolesGuard } from '../common/guards/roles.guard';
 import { LessonsService } from './lessons.service';
 import { CreateLessonDto } from './dto/create-lesson.dto';
 import { UpdateLessonDto } from './dto/update-lesson.dto';
+import { LearningService } from '../learning/learning.service';
 
 @Controller()
 export class LessonsController {
-  constructor(private readonly lessons: LessonsService) {}
+  constructor(private readonly lessons: LessonsService, private readonly learning: LearningService) {}
 
   // ===== Public: đọc nội dung =====
   @Get('chapters/:chapterId/lessons')
@@ -27,9 +28,10 @@ export class LessonsController {
     return this.lessons.findByChapter(chapterId);
   }
 
+  @UseGuards(AuthGuard('jwt'))
   @Get('lessons/:id')
-  findOne(@Param('id') id: string) {
-    return this.lessons.findOne(id);
+  findOne(@Param('id') id: string, @Req() req: any) {
+    return this.learning.lesson(id, req.user);
   }
 
   // ===== Instructor / Admin: ghi =====

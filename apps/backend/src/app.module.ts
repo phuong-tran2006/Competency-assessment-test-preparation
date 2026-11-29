@@ -12,6 +12,10 @@ import { UsersModule } from './users/users.module';
 import { ExamsModule } from './exams/exams.module';
 import { AttemptsModule } from './attempts/attempts.module';
 import { AssessmentsModule } from './assessments/assessments.module';
+import { MasteryModule } from './mastery/mastery.module';
+import { LearningModule } from './learning/learning.module';
+import { ManagementModule } from './management/management.module';
+import { ApiContractController } from './common/api-contract';
 
 @Module({
   imports: [
@@ -25,8 +29,11 @@ import { AssessmentsModule } from './assessments/assessments.module';
     ExamsModule,
     AttemptsModule,
     AssessmentsModule,
+    MasteryModule,
+    LearningModule,
+    ManagementModule,
   ],
-  controllers: [AppController, HealthController],
+  controllers: [AppController, HealthController, ApiContractController],
   providers: [AppService],
 })
 export class AppModule {}

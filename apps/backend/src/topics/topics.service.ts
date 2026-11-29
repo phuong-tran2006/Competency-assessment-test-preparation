@@ -125,17 +125,20 @@ export class TopicsService {
     if (existing)
       throw new ConflictException('Quan hệ prerequisite đã tồn tại');
 
-    // Phát hiện chu trình
-    const hasCycle = await this.wouldCreateCycle(topicId, prerequisiteId);
-    if (hasCycle) {
-      throw new BadRequestException(
-        'Không thể thêm: quan hệ này tạo chu trình trong đồ thị prerequisite',
-      );
-    }
-
-    return this.prisma.topicPrerequisite.create({
-      data: { topicId, prerequisiteId },
-      include: { prerequisite: true },
+    // Serialize graph mutations: concurrent opposite edges must not both pass.
+    return this.prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT pg_advisory_xact_lock(45001)`;
+      const edges = await tx.topicPrerequisite.findMany();
+      const queue = [prerequisiteId];
+      const seen = new Set<string>();
+      while (queue.length) {
+        const id = queue.pop()!;
+        if (id === topicId) throw new BadRequestException('Quan hệ tạo chu trình prerequisite');
+        if (seen.has(id)) continue;
+        seen.add(id);
+        queue.push(...edges.filter((e) => e.topicId === id).map((e) => e.prerequisiteId));
+      }
+      return tx.topicPrerequisite.create({ data: { topicId, prerequisiteId }, include: { prerequisite: true } });
     });
   }
 

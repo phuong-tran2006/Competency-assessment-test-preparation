@@ -25,6 +25,7 @@ function createService() {
       createMany: jest.fn(),
       findMany: jest.fn(),
     },
+    topicMastery: { findMany: jest.fn().mockResolvedValue([]), upsert: jest.fn() },
     $queryRaw: jest.fn().mockResolvedValue([]),
     $transaction: jest.fn(),
   };
@@ -37,6 +38,39 @@ const past = () => new Date(Date.now() - 60_000);
 const future = () => new Date(Date.now() + 3_600_000);
 
 describe('AttemptsService (M1)', () => {
+  describe('thời gian theo số câu thực tế', () => {
+    it.each([[26, 1950], [36, 2700], [120, 9000]])(
+      'đề %i câu có thời gian %i giây', async (count, seconds) => {
+        const { service, prisma } = createService();
+        const questions = Array.from({ length: count }, (_, i) => ({ questionId: `q${i}` }));
+        prisma.exam.findUnique.mockResolvedValue({ id: 'e1', questions });
+        const create = jest.spyOn(service as any, 'createAttempt').mockResolvedValue({});
+        await service.startAttempt('u1', { examId: 'e1' });
+        expect(create).toHaveBeenCalledWith('u1', questions.map((q) => q.questionId), 'e1', seconds, count);
+      },
+    );
+
+    it.each([
+      [{ timeLimit: 600 }, 600],
+      [{ durationMin: 10 }, 600],
+      [{ timeLimit: 300, durationMin: 10 }, 300],
+    ])('giữ thời lượng chỉ định riêng %j', async (duration, seconds) => {
+      const { service, prisma } = createService();
+      prisma.exam.findUnique.mockResolvedValue({ id: 'e1', questions: [{ questionId: 'q1' }] });
+      const create = jest.spyOn(service as any, 'createAttempt').mockResolvedValue({});
+      await service.startAttempt('u1', { examId: 'e1', ...duration });
+      expect(create).toHaveBeenCalledWith('u1', ['q1'], 'e1', seconds, 1);
+    });
+
+    it('tính theo số câu lấy được khi luyện tập thiếu câu', async () => {
+      const { service, prisma } = createService();
+      prisma.question.findMany.mockResolvedValue([{ id: 'q1' }, { id: 'q2' }]);
+      const create = jest.spyOn(service as any, 'createAttempt').mockResolvedValue({});
+      await service.startAttempt('u1', { topicIds: ['t1'], questionCount: 10 });
+      expect(create).toHaveBeenCalledWith('u1', expect.any(Array), null, 150, 10);
+    });
+  });
+
   describe('startAttempt — validation bộ lọc', () => {
     it('báo lỗi khi difficultyMin > difficultyMax', async () => {
       const { service } = createService();
@@ -75,6 +109,7 @@ describe('AttemptsService (M1)', () => {
       prisma.examAnswer.createMany.mockResolvedValue({ count: 1 });
 
       const res = await service.startAttempt('u1', {
+        topicIds: ['t1'],
         questionCount: 1,
         timeLimit: 600,
       });
@@ -174,15 +209,13 @@ describe('AttemptsService (M1)', () => {
   });
 
   describe('submitAttempt — nộp bài', () => {
-    it('báo lỗi khi nộp bài đã nộp', async () => {
+    it('trả kết quả cũ khi nộp lại và không cập nhật mastery hai lần', async () => {
       const { service, prisma } = createService();
-      prisma.examAttempt.findFirst.mockResolvedValue({
-        id: 'a1',
-        status: 'SUBMITTED',
-      });
-      await expect(service.submitAttempt('a1', 'u1')).rejects.toThrow(
-        BadRequestException,
-      );
+      const attempt = { id: 'a1', status: 'SUBMITTED', answers: [], total: 10, score: 7 };
+      prisma.examAttempt.findFirst.mockResolvedValue(attempt);
+      prisma.examAttempt.findUnique.mockResolvedValue(attempt);
+      await expect(service.submitAttempt('a1', 'u1')).resolves.toMatchObject({ status: 'SUBMITTED', score: 7 });
+      expect(prisma.topicMastery.upsert).not.toHaveBeenCalled();
     });
   });
 

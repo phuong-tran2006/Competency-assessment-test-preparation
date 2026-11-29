@@ -30,6 +30,7 @@
     "audit:assessment": "ts-node prisma/audit_assessment.ts",
     "check:types": "tsc --noEmit --incremental false",
     "test:assessment:integration": "ts-node test/assessment-proof.ts",
+    "test:load:submit": "node test/submit-load.mjs",
     "test:seed:integration": "ts-node test/seed-proof.ts",
     "db:backup": "ts-node prisma/backup_database.ts",
     "db:restore": "ts-node prisma/restore_database.ts"

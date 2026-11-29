@@ -16,20 +16,26 @@ import { RolesGuard } from '../common/guards/roles.guard';
 import { MaterialsService } from './materials.service';
 import { CreateMaterialDto } from './dto/create-material.dto';
 import { UpdateMaterialDto } from './dto/update-material.dto';
+import { LearningService } from '../learning/learning.service';
 
 @Controller()
 export class MaterialsController {
-  constructor(private readonly materials: MaterialsService) {}
+  constructor(private readonly materials: MaterialsService, private readonly learning: LearningService) {}
 
   // ===== Public =====
+  @UseGuards(AuthGuard('jwt'))
   @Get('lessons/:lessonId/materials')
-  findByLesson(@Param('lessonId') lessonId: string) {
+  async findByLesson(@Param('lessonId') lessonId: string, @Req() req: any) {
+    await this.learning.lesson(lessonId, req.user);
     return this.materials.findByLesson(lessonId);
   }
 
+  @UseGuards(AuthGuard('jwt'))
   @Get('materials/:id')
-  findOne(@Param('id') id: string) {
-    return this.materials.findOne(id);
+  async findOne(@Param('id') id: string, @Req() req: any) {
+    const material = await this.materials.findOne(id);
+    await this.learning.lesson(material.lessonId, req.user);
+    return material;
   }
 
   // ===== Instructor / Admin =====
