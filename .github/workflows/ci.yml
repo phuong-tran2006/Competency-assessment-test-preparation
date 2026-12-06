@@ -156,6 +156,7 @@ jobs:
           docker compose --env-file deploy/.env.production -f deploy/compose.yml --profile maintenance run --rm seed
           docker compose --env-file deploy/.env.production -f deploy/compose.yml up -d --wait backend frontend
           docker compose --env-file deploy/.env.production -f deploy/compose.yml exec -T backend node --input-type=module < scripts/smoke-release-containers.mjs
+          docker compose --env-file deploy/.env.production -f deploy/compose.yml run --rm --no-deps gateway caddy validate --config /etc/caddy/Caddyfile
       - name: Stop production test containers
         if: always()
         run: |

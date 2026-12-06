@@ -16,6 +16,7 @@ import { restoreDatabase } from '../prisma/lib/postgres-tools';
 import { auditAssessment } from '../prisma/lib/audit-assessment';
 import { SnapshotQuestion } from '../src/attempts/question-snapshot';
 import { INITIAL_RATING, updateRating } from '../src/mastery/elo';
+import { dropProofDatabase } from './postgres-cleanup.cjs';
 
 const exec = promisify(execFile);
 const root = path.resolve(__dirname, '..');
@@ -167,7 +168,7 @@ main().catch((error) => { console.error(error); process.exitCode = 1; }).finally
   for (const pool of pools) await pool.end();
   for (const name of databases) {
     assert.match(name, /^seed_(demo|production|restore)_[a-f0-9]{12}$/);
-    await admin.query('DROP DATABASE ' + identifier(name) + ' WITH (FORCE)');
+    await dropProofDatabase(admin, name);
   }
   await admin.end();
 });

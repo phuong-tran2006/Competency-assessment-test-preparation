@@ -17,6 +17,7 @@ import { questionWeight, roundScore } from '../src/attempts/scoring';
 import { seedAssessment } from '../prisma/lib/seed-assessment';
 import { auditAssessment } from '../prisma/lib/audit-assessment';
 import { backupDatabase, restoreDatabase } from '../prisma/lib/postgres-tools';
+import { dropProofDatabase } from './postgres-cleanup.cjs';
 
 const exec = promisify(execFile);
 const root = path.resolve(__dirname, '..');
@@ -171,7 +172,7 @@ main().catch((error) => { console.error(error); process.exitCode = 1; }).finally
   if (pool) await pool.end();
   for (const name of created) {
     assert.match(name, /^assessment_(verify|restore)_[a-f0-9]{12}$/);
-    await admin.query('DROP DATABASE ' + identifier(name) + ' WITH (FORCE)');
+    await dropProofDatabase(admin, name);
   }
   await admin.end();
 });

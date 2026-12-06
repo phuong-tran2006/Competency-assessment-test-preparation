@@ -13,6 +13,7 @@ const { PrismaPg } = require('@prisma/adapter-pg');
 const { NestFactory, ModulesContainer } = require('@nestjs/core');
 const { RequestMethod } = require('@nestjs/common');
 const { PATH_METADATA, METHOD_METADATA, GUARDS_METADATA } = require('@nestjs/common/constants');
+const { dropProofDatabase } = require('./postgres-cleanup.cjs');
 const exec = promisify(execFile);
 const root = path.resolve(__dirname, '..');
 const suffix = randomUUID().replaceAll('-', '').slice(0, 12);
@@ -229,6 +230,6 @@ async function main() {
 }
 main().catch((error)=>{ console.error(error); process.exitCode=1; }).finally(async()=>{
   if(app) await app.close(); await prisma.$disconnect(); await pool.end();
-  if(created){assert.match(database,/^release_verify_[a-f0-9]{12}$/);await admin.query('DROP DATABASE "'+database+'" WITH (FORCE)');}
+  if(created) await dropProofDatabase(admin, database);
   await admin.end();
 });
