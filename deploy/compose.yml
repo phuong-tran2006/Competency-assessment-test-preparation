@@ -1,0 +1,76 @@
+name: vact-release
+x-backend: &backend
+  image: vact-backend:${RELEASE_TAG:-local}
+  build: ../apps/backend
+  environment: &backend-env
+    NODE_ENV: production
+    PORT: "3000"
+    DATABASE_URL: postgresql://vact:${APP_DATABASE_PASSWORD:?required}@database:5432/vact?schema=public
+    JWT_SECRET: ${JWT_SECRET:?required}
+    JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-1h}
+    CORS_ORIGINS: https://${APP_DOMAIN:?required}
+    ENABLE_API_DOCS: "false"
+  volumes:
+    - backups:/app/backups
+  depends_on:
+    database:
+      condition: service_healthy
+services:
+  database:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_ADMIN_PASSWORD:?required}
+      APP_DATABASE_PASSWORD: ${APP_DATABASE_PASSWORD:?required}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./init-database.sh:/docker-entrypoint-initdb.d/01-vact.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d postgres"]
+      interval: 5s
+      retries: 20
+  backend:
+    <<: *backend
+    restart: unless-stopped
+  seed:
+    <<: *backend
+    profiles: ["maintenance"]
+    environment:
+      <<: *backend-env
+      SEED_ADMIN_EMAIL: ${SEED_ADMIN_EMAIL:?required}
+      SEED_ADMIN_PASSWORD: ${SEED_ADMIN_PASSWORD:?required}
+      SEED_INSTRUCTOR_EMAIL: ${SEED_INSTRUCTOR_EMAIL:?required}
+      SEED_INSTRUCTOR_PASSWORD: ${SEED_INSTRUCTOR_PASSWORD:?required}
+      SEED_STUDENT_EMAIL: ${SEED_STUDENT_EMAIL:?required}
+      SEED_STUDENT_PASSWORD: ${SEED_STUDENT_PASSWORD:?required}
+      SEED_BACKUP_DIR: /app/backups
+    command: ["npm", "run", "seed:production"]
+  frontend:
+    image: vact-frontend:${RELEASE_TAG:-local}
+    build: ../apps/frontend
+    restart: unless-stopped
+  gateway:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    environment:
+      APP_DOMAIN: ${APP_DOMAIN:?required}
+    ports: ["80:80", "443:443", "443:443/udp"]
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on: [backend, frontend]
+  uptime:
+    image: louislam/uptime-kuma:2
+    profiles: ["monitoring"]
+    restart: unless-stopped
+    ports: ["127.0.0.1:3001:3001"]
+    volumes:
+      - uptime_data:/app/data
+volumes:
+  postgres_data:
+  backups:
+  caddy_data:
+  caddy_config:
+  uptime_data:

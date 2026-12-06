@@ -1,3 +1,4 @@
+import { errorText } from '../management/request';
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api from '../../services/api';
@@ -7,7 +8,6 @@ import { toast } from '../../store/uiStore';
 export const CreateExamPage = () => {
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
-  const [durationMinutes, setDurationMinutes] = useState(45);
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
 
@@ -19,16 +19,15 @@ export const CreateExamPage = () => {
       const response = await api.post('/exams', {
         title,
         description,
-        durationMinutes: Number(durationMinutes),
       });
 
       toast.success('Tạo bộ đề thi thành công', `Mã đề: ${response.data.id}`);
       setTitle('');
       setDescription('');
-      navigate('/courses');
-    } catch (err: any) {
+      navigate('/exams');
+    } catch (err) {
       console.error('Lỗi khi tạo đề:', err);
-      const errorMsg = err.response?.data?.message || 'Tạo đề thi thất bại. Vui lòng kiểm tra lại.';
+      const errorMsg = errorText(err);
       toast.error('Tạo đề thi thất bại', Array.isArray(errorMsg) ? errorMsg.join(', ') : errorMsg);
     } finally {
       setLoading(false);
@@ -56,16 +55,6 @@ export const CreateExamPage = () => {
             />
           </div>
 
-          <div>
-            <label className="block text-sm font-bold text-gray-700 mb-2">Thời gian làm bài (Phút)</label>
-            <input 
-              type="number" 
-              value={durationMinutes}
-              onChange={(e) => setDurationMinutes(Number(e.target.value))}
-              className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500 text-sm"
-              required 
-            />
-          </div>
 
           <div>
             <label className="block text-sm font-bold text-gray-700 mb-2">Mô tả cấu trúc / Hướng dẫn</label>

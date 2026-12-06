@@ -1,4 +1,5 @@
-import { Body, Controller, Get, Patch, Param, UseGuards, Req } from '@nestjs/common';
+import { Body, Controller, Get, Patch, Param, Query, UseGuards, Req } from '@nestjs/common';
+import { UserPageDto } from './dto/user-page.dto';
 import { AuthGuard } from '@nestjs/passport';
 import { UserStatus, Role } from '@prisma/client';
 import { Roles } from '../common/decorators/roles.decorator';
@@ -32,8 +33,8 @@ export class UsersController {
   @UseGuards(AuthGuard('jwt'), RolesGuard)
   @Roles(Role.ADMIN) // Chỉ Admin mới được xem danh sách này
   @Get()
-  findAll() {
-    return this.users.findAll();
+  findAll(@Query() query: UserPageDto) {
+    return this.users.findAll(query.page, query.limit);
   }
   
   @UseGuards(AuthGuard('jwt'), RolesGuard)

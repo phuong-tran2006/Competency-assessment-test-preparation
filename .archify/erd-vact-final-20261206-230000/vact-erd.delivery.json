@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "be1d885c-47c2-4f5d-93c6-8e0f63775c42",
+  "status": "current",
+  "command": "deliver",
+  "type": "erd",
+  "input": "C:\\Users\\ASUS\\Competency-assessment-test-preparation\\.archify\\erd-vact-final-20261206-230000\\candidate.json",
+  "output": "C:\\Users\\ASUS\\Competency-assessment-test-preparation\\.archify\\erd-vact-final-20261206-230000\\vact-erd.html",
+  "specification": {
+    "sha256": "111463beea5ce880c997cabde098ec216b710e9c095e155439dc891dc5c368ef",
+    "bytes": 39177
+  },
+  "artifact": {
+    "sha256": "7ef9f6620488768d64e4d44ceb0545be55673d26fc80ad3eee16abdbb71215b9",
+    "bytes": 957212
+  }
+}

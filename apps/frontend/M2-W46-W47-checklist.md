@@ -1,28 +1,43 @@
-# Checklist kiểm chứng M2 tuần 46–47
+# Kiểm chứng frontend bản nộp cuối
 
-Các thay đổi frontend chưa được chạy build/browser do permission mode chặn thực thi. Đây là checklist cần chạy, không phải báo cáo PASS.
+Đã chạy build và ESLint thành công ngày 06/12/2026. Báo cáo tổng hợp, phạm vi và giới hạn nằm ở [release-evidence.json](../backend/docs/release-evidence.json).
 
-## Lệnh
+## Kết quả kiểm thử trình duyệt
 
-- `npm run build` trong apps/frontend.
-- `npm run lint` trong apps/frontend; phân biệt lỗi tồn tại và lỗi mới.
+Playwright chạy với backend HTTP/JWT và PostgreSQL thật, dùng database kiểm thử riêng. Chromium, WebKit desktop và WebKit mobile đều đạt: 6 ca mỗi cấu hình, tổng 18/18.
 
-## Luồng tích hợp
+1. Trang chủ hiển thị đề/khóa học từ API; không có danh sách dự phòng giả.
+2. Student nhận ít nhất 3 gợi ý từ seed demo, bắt đầu luyện, lưu đáp án, F5 khôi phục cùng attempt rồi nộp bài.
+3. Instructor tạo, sửa và xóa câu hỏi; dữ liệu giữ nguyên khi tải lại trang.
+4. Student học theo thứ tự bài, hoàn thành bài trước để mở bài sau; hồ sơ có thể tiếp tục bài luyện đang làm.
+5. Admin duyệt khóa học mới tạo, đọc stats/audit từ DB; dashboard không tràn ngang màn hình mobile.
+6. Loading/error/retry/empty được kiểm tra bằng giả lập mạng chỉ trong mã test. Giao diện sản phẩm không có mock data.
 
-1. Đăng nhập student, vào /profile, /mastery và /recommendations; đối chiếu điểm/topic với API thật.
-2. Profile tải được lịch sử và mastery độc lập; lỗi mastery không chặn lịch sử.
-3. Recommendation hiển thị eligible/blocked; prerequisite thiếu có liên kết chi tiết. Chưa có lịch sử dùng trạng thái khởi đầu, không giả dữ liệu.
-4. Chọn thời gian, bấm bắt đầu một lần; kiểm tra POST /api/attempts không bị lặp /api/api. Mount/F5 trang practice-topic chỉ GET, không tạo bài mới.
-5. Làm bài, đổi đáp án nhanh, F5; thời gian lấy lại từ server, đáp án local chưa gửi vẫn được giữ khi cùng attempt.
-6. Giả lập save-answer thất bại: cảnh báo đồng bộ; submit thủ công phải chặn khi không gửi được đáp án, không âm thầm chấm thiếu.
-7. Hết giờ: server/client auto-submit; nếu server nộp trước, đọc lại phải về results. Thử lại sau mất mạng, không tạo attempt mới.
-8. Result hiển thị đúng/sai/bỏ trống và giải thích; bấm Nhận gợi ý mới để GET recommendation sau chấm bài.
-9. API recommendation/mastery chậm/lỗi/rỗng: thông báo và retry thích hợp; không biến API lỗi thành dữ liệu mô phỏng.
-10. Kiểm tra mobile 375px và desktop, tab/keyboard, radio disabled khi nộp, radar fallback khi <3 topic.
-11. Khóa học metadata lấy từ DB; ghi danh và mở bài bằng API. 403 do prerequisite được hiển thị, không bypass qua danh sách tài liệu.
+Firefox trên Windows hiện lỗi trước khi mở ứng dụng: `NS_ERROR_FAILURE` tại `nsIWindowsRegKey.create` trong runtime Mozilla. Không tính là PASS. CI Ubuntu giữ đủ Chromium, Firefox, WebKit và mobile; kiểm tra kết quả CI trước nghiệm thu cross-browser.
 
-## Giới hạn cần nghiệm thu tiếp
+## Chạy lại
 
-- Chưa chạy browser E2E/staging, cross-browser hay xác nhận không có console error.
-- Radar dùng thang hiển thị 800–2000, clipping tại biên, không phải phần trăm xác suất trả lời đúng. Điểm số chính xác hiển thị trong danh sách.
-- Các yêu cầu UI bổ sung/phân quyền cần chạy cùng backend mới; không tuyên bố hoàn thành tuần 46–47 khi build/test chưa chạy.
+Từ thư mục gốc, cấu hình TEST_DATABASE_URL cho PostgreSQL kiểm thử có quyền tạo DB:
+
+```powershell
+npm run verify
+npm --prefix apps/backend run test:release:integration -- --serve
+```
+
+Giữ terminal fixture đang chạy; ở terminal thứ hai:
+
+```powershell
+cd apps/frontend
+npx playwright install chromium firefox webkit
+npm run test:e2e
+```
+
+Nếu cần tái hiện phần đã chạy trên máy Windows này: `npm run test:e2e -- --project=chromium --project=webkit --project=mobile`. Dừng fixture bằng Ctrl+C để dọn DB kiểm thử.
+
+## Nghiệm thu trên môi trường công khai
+
+- [ ] Chạy các luồng trên domain staging/production thật, bao gồm F5 và mất mạng trong khi lưu đáp án.
+- [ ] Kiểm tra trình duyệt/thiết bị của người nghiệm thu và thông báo tiếng Việt.
+- [ ] Xác nhận HTTPS và các security header khi frontend đi qua gateway thật.
+
+Radar dùng thang hiển thị 800–2000, có clipping tại biên; không phải xác suất trả lời đúng. Giá trị rating chính xác được hiển thị trong danh sách.

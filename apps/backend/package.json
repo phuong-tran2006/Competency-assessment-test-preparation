@@ -31,6 +31,7 @@
     "check:types": "tsc --noEmit --incremental false",
     "test:assessment:integration": "ts-node test/assessment-proof.ts",
     "test:load:submit": "node test/submit-load.mjs",
+    "test:release:integration": "npm run build && node test/release-proof.cjs",
     "test:seed:integration": "ts-node test/seed-proof.ts",
     "db:backup": "ts-node prisma/backup_database.ts",
     "db:restore": "ts-node prisma/restore_database.ts"
@@ -43,6 +44,7 @@
     "@nestjs/mapped-types": "^12.0.0",
     "@nestjs/passport": "^12.0.0",
     "@nestjs/platform-express": "^12.1.3",
+    "@nestjs/swagger": "^12.1.3",
     "@prisma/adapter-pg": "^7.10.0",
     "@prisma/client": "^7.10.0",
     "bcrypt": "^6.0.0",
@@ -89,8 +91,12 @@
       "ts"
     ],
     "rootDir": "src",
-    "extensionsToTreatAsEsm": [".ts"],
-    "setupFilesAfterEnv": ["<rootDir>/../test/jest.setup.mjs"],
+    "extensionsToTreatAsEsm": [
+      ".ts"
+    ],
+    "setupFilesAfterEnv": [
+      "<rootDir>/../test/jest.setup.mjs"
+    ],
     "testRegex": ".*\\.spec\\.ts$",
     "transform": {
       "^.+\\.(t|j)s$": [
@@ -112,5 +118,10 @@
     ],
     "coverageDirectory": "../coverage",
     "testEnvironment": "node"
+  },
+  "overrides": {
+    "effect": "^3.22.1",
+    "glob": "^15.0.0",
+    "minimatch": "^11.0.10"
   }
 }

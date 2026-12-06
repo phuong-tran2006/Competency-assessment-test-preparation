@@ -49,8 +49,9 @@ export class UsersService {
     });
   }
 
-  findAll() {
-    return this.prisma.user.findMany({
+  async findAll(page?: number, limit = 20) {
+    const items = await this.prisma.user.findMany({
+      ...(page === undefined ? {} : { skip: (page - 1) * limit, take: limit }),
       select: {
         id: true,
         email: true,
@@ -59,8 +60,9 @@ export class UsersService {
         status: true,
         createdAt: true,
       },
-      orderBy: { createdAt: 'desc' }, // Người mới đăng ký lên đầu
+      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
     });
+    return page === undefined ? items : { items, page, limit, total: await this.prisma.user.count() };
   }
 
   async toggleLock(userId: string, adminId: string) {

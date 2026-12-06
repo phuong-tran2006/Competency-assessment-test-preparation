@@ -1,109 +1,88 @@
-## 1. Mẫu file `README.md` ở thư mục gốc dự án
+# Luyện thi Đánh giá năng lực V ACT
 
-Bạn tạo file `README.md` ngay tại thư mục gốc (`Competency-assessment-test-preparation/`) với nội dung bên dưới. Thành viên mới chỉ cần đọc file này là có thể tự dựng môi trường chạy code:
+Ứng dụng gồm NestJS/Prisma/PostgreSQL và React/Vite. Học viên làm bài, xem kết quả, mastery và gợi ý luyện tập; giảng viên quản lý câu hỏi, khóa học và xem kết quả học viên; quản trị viên duyệt nội dung, quản lý tài khoản và đọc audit log.
 
-```markdown
-# 🚀 Dự án Luyện thi Đánh giá năng lực (Monorepo)
+## Khởi chạy bản demo
 
-Chào mừng bạn đến với nhóm phát triển! Dưới đây là hướng dẫn thiết lập môi trường làm việc trên máy cá nhân.
+Cần Node.js 22.22.3 trở lên và PostgreSQL 16 trở lên. Có thể dùng Docker Desktop để chạy database local.
 
----
-
-## 🛠️ Yêu cầu tiền đề (Prerequisites)
-
-Trước khi bắt đầu, hãy đảm bảo máy tính của bạn đã cài đặt:
-- **Node.js**: phiên bản `>= 20.x`
-- **Docker Desktop**: đã bật và đang chạy (`Engine running`)
-- **VS Code**: Trình biên dịch khuyên dùng
-- **Git**: Quản lý mã nguồn
-
----
-
-## ⚙️ Hướng dẫn khởi chạy dự án (Quick Start)
-
-### 1. Clone repository & Cài đặt Extensions
-```bash
-git clone https://github.com/phuong-tran2006/Competency-assessment-test-preparation
-cd Competency-assessment-test-preparation
-
+```powershell
+npm ci --prefix apps/backend
+npm ci --prefix apps/frontend
+docker compose up -d postgres
+Copy-Item apps/backend/.env.example apps/backend/.env
+npm run seed
 ```
 
-> **Lưu ý:** Khi mở dự án bằng VS Code, hãy nhấn **Install** khi VS Code gợi ý cài đặt các extension trong file `.vscode/extensions.json` (Prisma, Tailwind, ESLint).
----
+Điều chỉnh DATABASE_URL trong apps/backend/.env nếu dùng database riêng. Lệnh seed tự migrate, generate Prisma Client, seed và audit. Không dùng db push/reset trên database chứa dữ liệu cần giữ.
 
-### 2. Khởi chạy Database & Redis (Docker)
+Chạy hai terminal:
 
-Mở Docker Desktop, sau đó chạy lệnh:
-
-```bash
-docker compose up -d
-
+```powershell
+npm --prefix apps/backend run start:dev
+npm --prefix apps/frontend run dev
 ```
 
-*Lệnh này sẽ khởi chạy PostgreSQL (Cổng 5432) và Redis (Cổng 6379) chạy ngầm.*
+Frontend: http://localhost:5173. Backend: http://localhost:3000/api. Swagger UI: http://localhost:3000/api/docs. OpenAPI: http://localhost:3000/api/openapi.json.
 
----
+Tài khoản demo dùng mật khẩu **admin123**:
 
-### 3. Thiết lập CSDL & Chạy Backend (NestJS)
+| Vai trò | Email |
+| --- | --- |
+| ADMIN | admin@vact.com |
+| INSTRUCTOR | instructor@vact.com |
+| STUDENT | learner@vact.com |
 
-```bash
-# Di chuyển vào thư mục backend
-cd apps/backend
+Seed tạo 5 chủ đề, 492 câu hỏi, 3 đề 120 câu, khóa học có học liệu/ghi danh/tiến độ, 3 bài làm demo và Elo tương ứng. Dữ liệu Elo demo là mô phỏng. Lượt làm mới cập nhật Elo thật trong transaction khi nộp. Demo seed không chạy trong NODE_ENV=production.
 
-# Cài đặt thư viện
-npm install
+## Kiểm chứng
 
-# Khởi tạo biến môi trường (Tạo file .env từ .env.example)
-cp .env.example .env
-
-# Đồng bộ CSDL với Prisma
-npx prisma db push
-npx prisma generate
-
-# Chạy Backend ở chế độ Development
-npm run start:dev
-
+```powershell
+npm run verify
 ```
 
-📍 **Backend URL:** `http://localhost:3000`
+Lệnh kiểm tra type/build/unit backend, validate ngân hàng, build và lint frontend. Báo cáo nghiệm thu và các giới hạn môi trường ở [backend-delivery.md](apps/backend/docs/backend-delivery.md).
 
----
+Các kiểm tra có PostgreSQL phải dùng server kiểm thử có quyền CREATE DATABASE. Chúng tự tạo DB ngẫu nhiên và chỉ xóa DB vừa tạo.
 
-### 4. Khởi chạy Frontend (React + Vite)
+```powershell
+# Đặt TEST_DATABASE_URL qua môi trường; trên Windows đặt PG_BIN nếu cần.
+npm --prefix apps/backend run test:seed:integration
+npm --prefix apps/backend run test:assessment:integration
+npm --prefix apps/backend run test:release:integration
+```
 
-Mở một cửa sổ Terminal mới trên VS Code:
+Release integration kiểm tra mọi controller endpoint, phân quyền, DAG, học đúng thứ tự, question CRUD, admin audit, 50 concurrent submit, retry và Elo so với chấm tuần tự.
 
-```bash
-# Di chuyển vào thư mục frontend
+Kiểm thử trình duyệt thật:
+
+```powershell
+# Terminal 1: tạo fixture DB riêng và giữ API tại 127.0.0.1:3300
+npm --prefix apps/backend run test:release:integration -- --serve
+# Terminal 2
 cd apps/frontend
-
-# Cài đặt thư viện
-npm install
-
-# Chạy Frontend
-npm run dev
-
+npx playwright install chromium firefox webkit
+npm run test:e2e
 ```
 
-📍 **Frontend URL:** `http://localhost:5173`
+Dừng terminal fixture bằng Ctrl+C sau kiểm thử. Không trỏ bộ integration hoặc load test vào production. Cấu hình Playwright gồm Chromium, Firefox, WebKit và iPhone. CI chạy chúng trên Ubuntu.
 
----
+## Hướng dẫn sử dụng
 
-## 🌲 Quy tắc làm việc với Git (Git Flow)
+- Học viên: đăng nhập, chọn đề để bắt đầu hoặc mở Gợi ý để luyện theo chủ đề. Đáp án được lưu; trang hồ sơ liệt kê bài đang làm và bài đã nộp. F5 khôi phục đúng attempt.
+- Khóa học: ghi danh khi đủ prerequisite, chọn Tiếp tục và hoàn thành bài trước để mở bài sau. Nội dung chưa đủ điều kiện trả 403 từ backend.
+- Giảng viên: vào /instructor. Tạo/sửa/ẩn khóa học, quản lý câu hỏi bằng form đáp án, chọn khóa để xem học viên/kết quả. Khóa mới là bản nháp, admin duyệt xuất bản.
+- Quản trị viên: vào /admin/dashboard. Duyệt/khóa user, xuất bản/ẩn khóa học, quản lý câu hỏi, xử lý report và xem thống kê/audit log.
+- Hướng dẫn, thông báo lỗi, empty state và nút Thử lại có trong giao diện. Dữ liệu chức năng frontend lấy từ API.
 
-1. **Không push trực tiếp lên nhánh `main**`.
-2. **Tạo nhánh mới cho từng tính năng:**
-* Cú pháp: `feature/<tên-tính-năng>` hoặc `fix/<tên-lỗi>`
-* Ví dụ: `feature/login-page`, `fix/prisma-connection`
+## Database và triển khai
 
+- [Schema và seed](apps/backend/README.md)
+- [ERD tương tác](.archify/erd-vact-final-20261206-230000/vact-erd.html) — 22 bảng nghiệp vụ, 140 cột, 30 FK. Mở HTML trong trình duyệt; nguồn/schema và candidate đi kèm.
+- [Runbook, go-live và rollback](apps/backend/docs/operations.md)
+- [Docker Compose production](deploy/compose.yml)
+- [Danh mục API đã đóng băng](apps/backend/docs/api-operations.v1.json)
 
-3. **Quy tắc đặt tên Commit (Conventional Commits):**
-* `feat: ...` (Thêm tính năng mới)
-* `fix: ...` (Sửa lỗi)
-* `docs: ...` (Cập nhật tài liệu)
-* `refactor: ...` (Tối ưu lại code)
+Nhóm chưa cung cấp hosting/domain. Cấu hình triển khai và công cụ tạo secret đã chuẩn bị; việc cấp HTTPS, lưu backup ngoài host, bật người nhận alert và ký go-live phải thực hiện trên môi trường được chọn.
 
-
-4. Tạo **Pull Request (PR)** trên GitHub và nhờ Lead/Member khác review trước khi merge vào `main`.
-
-```
+Không commit .env, token hoặc backup. Làm thay đổi trên nhánh riêng, chạy CI và review trước khi merge main.

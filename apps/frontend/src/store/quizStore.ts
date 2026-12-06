@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
+import type { AttemptResults } from '../services/attempt.service';
 import type { QuizState, Question } from "../types/quiz.types";
 
 // Mở rộng giao diện QuizStore để bao gồm đầy đủ các hàm, trạng thái và dữ liệu kết quả từ BE
@@ -18,8 +19,8 @@ interface QuizStore extends QuizState {
   resetQuiz: () => void;
 
   // State lưu kết quả thi trả về từ Backend
-  resultData: any;
-  setResultData: (data: any) => void;
+  resultData: AttemptResults | null;
+  setResultData: (data: AttemptResults | null) => void;
 
   // Mã lượt làm bài (ExamAttempt) đang mở, dùng để lưu đáp án và nộp bài
   attemptId: string | null;

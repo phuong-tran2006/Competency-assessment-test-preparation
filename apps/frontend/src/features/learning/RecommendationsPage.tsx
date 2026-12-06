@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useApi, errorText } from '../management/request';
+import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { BackButton } from '../../components/BackButton';
 import { learningService } from '../../services/learning.service';
@@ -133,55 +134,11 @@ function RecommendationCard({
 export const RecommendationsPage = () => {
   const navigate = useNavigate();
   const [minutes, setMinutes] = useState(30);
-  const [data, setData] = useState<RecommendationResponse | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [refreshing, setRefreshing] = useState(false);
-  const [error, setError] = useState('');
+  const request = useApi<RecommendationResponse>('/users/me/recommendations?minutes=' + minutes);
+  const { data, loading, error } = request;
+  const refreshing = loading;
+  const refresh = request.refresh;
   const [practicingId, setPracticingId] = useState('');
-
-  useEffect(() => {
-    let cancelled = false;
-    setLoading(true);
-    setError('');
-    learningService
-      .getRecommendations(minutes)
-      .then((result) => {
-        if (!cancelled) setData(result);
-      })
-      .catch((err) => {
-        console.error('Lỗi tải gợi ý:', err);
-        if (!cancelled) {
-          setError(
-            err.response?.data?.message ??
-              'Không tải được gợi ý luyện tập. Vui lòng đăng nhập và thử lại.',
-          );
-        }
-      })
-      .finally(() => {
-        if (!cancelled) setLoading(false);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [minutes]);
-
-  const refresh = async () => {
-    setRefreshing(true);
-    setError('');
-    try {
-      const result = await learningService.getRecommendations(minutes);
-      setData(result);
-      toast.success('Đã cập nhật gợi ý', 'Điểm mastery mới đã được dùng cho lần đề xuất này.');
-    } catch (err: any) {
-      console.error('Lỗi làm mới gợi ý:', err);
-      setError(
-        err.response?.data?.message ??
-          'Không làm mới được gợi ý. Vui lòng thử lại.',
-      );
-    } finally {
-      setRefreshing(false);
-    }
-  };
 
   const startPractice = async (item: RecommendationItem) => {
     if (!item.practice) return;
@@ -191,11 +148,11 @@ export const RecommendationsPage = () => {
       const attemptId = attempt.attemptId ?? attempt.id;
       if (!attemptId) throw new Error('Máy chủ không trả về lượt làm bài');
       navigate(`/practice-topic/${attemptId}`);
-    } catch (err: any) {
+    } catch (err) {
       console.error('Lỗi tạo bài luyện:', err);
       toast.error(
         'Không tạo được bài luyện',
-        err.response?.data?.message ?? 'Vui lòng kiểm tra kho câu hỏi và thử lại.',
+        errorText(err),
       );
     } finally {
       setPracticingId('');

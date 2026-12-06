@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { INITIAL_RATING, ratingToLevel, updateRating } from './elo';
@@ -57,6 +57,7 @@ export class MasteryService {
   }
 
   async recommendations(userId: string, minutes = 30) {
+    if (!Number.isInteger(minutes) || minutes < 1 || minutes > 180) throw new BadRequestException('Thời gian luyện phải là số nguyên từ 1 đến 180 phút');
     // A constant number of queries: never one question query per topic.
     const [mastery, edges, counts] = await Promise.all([
       this.list(userId),

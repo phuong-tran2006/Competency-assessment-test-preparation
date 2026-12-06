@@ -1,4 +1,6 @@
 {
+  "include": ["src/**/*.ts", "prisma/**/*.ts", "test/**/*.ts"],
+  "exclude": ["node_modules", "dist", "test-results", "coverage"],
   "compilerOptions": {
     "module": "NodeNext",
     "moduleResolution": "NodeNext",

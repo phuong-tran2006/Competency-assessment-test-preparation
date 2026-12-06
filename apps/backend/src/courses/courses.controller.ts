@@ -15,6 +15,9 @@ import { Role, CourseStatus } from '@prisma/client';
 import { Roles } from '../common/decorators/roles.decorator';
 import { RolesGuard } from '../common/guards/roles.guard';
 import { CoursesService } from './courses.service';
+import { OptionalJwtGuard } from '../common/guards/optional-jwt.guard';
+import { CourseQuery } from '../common/list-query.dto';
+import { AddPrerequisiteDto } from '../topics/dto/add-prerequisite.dto';
 import { CreateCourseDto } from './dto/create-course.dto';
 import { UpdateCourseDto } from './dto/update-course.dto';
 import { AttachTopicsDto } from './dto/attach-topics.dto';
@@ -23,13 +26,22 @@ import { AttachTopicsDto } from './dto/attach-topics.dto';
 export class CoursesController {
   constructor(private readonly courses: CoursesService) {}
 
+  @UseGuards(AuthGuard('jwt'), RolesGuard)
+  @Roles(Role.INSTRUCTOR, Role.ADMIN)
+  @Get(':id/edit')
+  async edit(@Param('id') id: string, @Req() req: any) {
+    return this.courses.findForEditing(id, req.user.id, req.user.role);
+  }
+
   // ===== Public =====
   @Get()
-  findAll(@Query() query: any, @Req() req: any) {
+  @UseGuards(OptionalJwtGuard)
+  findAll(@Query() query: CourseQuery, @Req() req: any) {
     return this.courses.findAll(query, req.user);
   }
 
   @Get(':id')
+  @UseGuards(OptionalJwtGuard)
   findOne(@Param('id') id: string, @Req() req: any) {
     return this.courses.findOne(id, req.user);
   }
@@ -44,12 +56,12 @@ export class CoursesController {
   @Post(':id/prerequisites')
   addPrerequisite(
     @Param('id') id: string,
-    @Body('prerequisiteId') prereqId: string,
+    @Body() dto: AddPrerequisiteDto,
     @Req() req: any,
   ) {
     return this.courses.addPrerequisite(
       id,
-      prereqId,
+      dto.prerequisiteId,
       req.user.id,
       req.user.role,
     );

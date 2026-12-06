@@ -1,0 +1,199 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "erd",
+  "quality": "standard",
+  "specification": {
+    "path": "C:\\Users\\ASUS\\Competency-assessment-test-preparation\\.archify\\erd-vact-final-20261206-230000\\candidate.json",
+    "sha256": "111463beea5ce880c997cabde098ec216b710e9c095e155439dc891dc5c368ef",
+    "bytes": 39177
+  },
+  "artifact": {
+    "path": "C:\\Users\\ASUS\\Competency-assessment-test-preparation\\.archify\\erd-vact-final-20261206-230000\\vact-erd.html",
+    "sha256": "7ef9f6620488768d64e4d44ceb0545be55673d26fc80ad3eee16abdbb71215b9",
+    "bytes": 957212
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "pass"
+  },
+  "diagnostics": [],
+  "diagnosticSummary": {
+    "total": 0,
+    "shown": 0,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "C:\\Users\\ASUS\\Competency-assessment-test-preparation\\.archify\\erd-vact-final-20261206-230000\\review-5\\vact-erd.finalize.json",
+    "summaryReceipt": "C:\\Users\\ASUS\\Competency-assessment-test-preparation\\.archify\\erd-vact-final-20261206-230000\\review-5\\vact-erd.finalize-summary.json",
+    "browserCheckReceipt": "C:\\Users\\ASUS\\Competency-assessment-test-preparation\\.archify\\erd-vact-final-20261206-230000\\review-5\\vact-erd.browser-check.json"
+  },
+  "update": {
+    "status": "update_available",
+    "installedVersion": "3.2.0",
+    "availableVersion": "3.3.4",
+    "releaseNotes": "https://github.com/tt-a1i/archify/releases/tag/v3.3.4",
+    "severity": "normal",
+    "summary": "Defaults Explainer to lightweight offer mode with opt-in proactive and opt-out on-demand, and links contributor card replies to archify.si.",
+    "checkedAt": "2026-12-06T15:13:07.949Z",
+    "source": "cache",
+    "noticeRequired": true,
+    "noticeText": "Archify update: 3.2.0 → 3.3.4. A previous check at 2026-12-06T15:13:07.949Z found a newer release. Release notes: https://github.com/tt-a1i/archify/releases/tag/v3.3.4. Would you like me to update Archify?",
+    "eventKey": "archify@sha256:5fe3dc8ea44ba520fb85bdd7ab7f0ceff6ee8c8957eef91d6540dc947d8c5f99"
+  },
+  "visualReview": "not-requested",
+  "durationMs": 5503,
+  "browserCheck": {
+    "requested": true,
+    "ran": true
+  },
+  "visualReviewRecommendation": {
+    "action": "inspect-route-readability",
+    "signals": {
+      "routesOverSuggestedBends": 30,
+      "routesOverSuggestedStretch": 19
+    },
+    "reason": "Automated gates passed, but crossings or detours still need perceptual review before claiming visual quality.",
+    "affectedRoutes": {
+      "crossings": [],
+      "detours": [
+        {
+          "relationship": {
+            "id": "Notification_userId",
+            "from": "Notification",
+            "to": "User",
+            "label": "",
+            "collectionIndex": 0,
+            "artifactIndex": 1
+          },
+          "bends": 3,
+          "stretch": 2.158
+        },
+        {
+          "relationship": {
+            "id": "AuditLog_adminId",
+            "from": "AuditLog",
+            "to": "User",
+            "label": "",
+            "collectionIndex": 1,
+            "artifactIndex": 2
+          },
+          "bends": 3,
+          "stretch": 1.637,
+          "directCorridorBlockers": [
+            {
+              "id": "Notification",
+              "label": "notifications",
+              "box": [
+                32,
+                292,
+                270,
+                132
+              ]
+            }
+          ]
+        },
+        {
+          "relationship": {
+            "id": "Report_reporterId",
+            "from": "Report",
+            "to": "User",
+            "label": "",
+            "collectionIndex": 2,
+            "artifactIndex": 3
+          },
+          "bends": 3,
+          "stretch": 1.418,
+          "directCorridorBlockers": [
+            {
+              "id": "Notification",
+              "label": "notifications",
+              "box": [
+                32,
+                292,
+                270,
+                132
+              ]
+            },
+            {
+              "id": "AuditLog",
+              "label": "audit_logs",
+              "box": [
+                32,
+                496,
+                270,
+                116
+              ]
+            }
+          ]
+        },
+        {
+          "relationship": {
+            "id": "Course_instructorId",
+            "from": "Course",
+            "to": "User",
+            "label": "",
+            "collectionIndex": 3,
+            "artifactIndex": 4
+          },
+          "bends": 4,
+          "stretch": 1.748
+        },
+        {
+          "relationship": {
+            "id": "Chapter_courseId",
+            "from": "Chapter",
+            "to": "Course",
+            "label": "",
+            "collectionIndex": 4,
+            "artifactIndex": 5
+          },
+          "bends": 3,
+          "stretch": 1.975
+        },
+        {
+          "relationship": {
+            "id": "Lesson_chapterId",
+            "from": "Lesson",
+            "to": "Chapter",
+            "label": "",
+            "collectionIndex": 5,
+            "artifactIndex": 6
+          },
+          "bends": 3,
+          "stretch": 4.453
+        },
+        {
+          "relationship": {
+            "id": "Material_lessonId",
+            "from": "Material",
+            "to": "Lesson",
+            "label": "",
+            "collectionIndex": 6,
+            "artifactIndex": 7
+          },
+          "bends": 3,
+          "stretch": 5.847
+        },
+        {
+          "relationship": {
+            "id": "CourseTopic_courseId",
+            "from": "CourseTopic",
+            "to": "Course",
+            "label": "",
+            "collectionIndex": 7,
+            "artifactIndex": 8
+          },
+          "bends": 4,
+          "stretch": 1.456
+        }
+      ],
+      "truncated": true
+    },
+    "repair": "Advisory only: this mode places or routes these relationships itself. Report them; do not remove relationships or meaning to reduce crossings."
+  }
+}

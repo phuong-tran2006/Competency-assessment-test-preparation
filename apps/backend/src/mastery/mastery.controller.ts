@@ -3,8 +3,10 @@ import { AuthGuard } from '@nestjs/passport';
 import { Type } from 'class-transformer';
 import { IsInt, IsOptional, Max, Min } from 'class-validator';
 import { MasteryService } from './mastery.service';
+import { ApiPropertyOptional } from '@nestjs/swagger';
 
 export class RecommendationQuery {
+  @ApiPropertyOptional({ minimum: 1, maximum: 180, default: 30, type: Number })
   @IsOptional() @Type(() => Number) @IsInt() @Min(1) @Max(180)
   minutes = 30;
 }

@@ -1,0 +1,6 @@
+*.sh text eol=lf
+*.mjs text eol=lf
+*.cjs text eol=lf
+Dockerfile text eol=lf
+.archify/** text eol=lf
+.archify/**/*.html linguist-generated=true whitespace=-blank-at-eol

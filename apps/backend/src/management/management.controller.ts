@@ -6,11 +6,12 @@ import { IsEnum, IsInt, IsOptional, Max, Min } from 'class-validator';
 import { Roles } from '../common/decorators/roles.decorator';
 import { RolesGuard } from '../common/guards/roles.guard';
 import { ManagementService } from './management.service';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 export class PageQuery {
-  @IsOptional() @Type(() => Number) @IsInt() @Min(1) page = 1;
-  @IsOptional() @Type(() => Number) @IsInt() @Min(1) @Max(100) limit = 20;
+  @ApiPropertyOptional({ minimum: 1, default: 1 }) @IsOptional() @Type(() => Number) @IsInt() @Min(1) page = 1;
+  @ApiPropertyOptional({ minimum: 1, maximum: 100, default: 20 }) @IsOptional() @Type(() => Number) @IsInt() @Min(1) @Max(100) limit = 20;
 }
-export class ModerateCourseDto { @IsEnum(CourseStatus) status!: CourseStatus; }
+export class ModerateCourseDto { @ApiProperty({ enum: CourseStatus }) @IsEnum(CourseStatus) status!: CourseStatus; }
 @Controller('admin')
 @UseGuards(AuthGuard('jwt'), RolesGuard)
 @Roles(Role.ADMIN)

@@ -1,3 +1,4 @@
+import DOMPurify from 'dompurify';
 import React, { useEffect, useState, useRef } from "react";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
@@ -28,7 +29,8 @@ export const QuizEngine = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const questionRefs = useRef<(HTMLDivElement | null)[]>([]);
   const hasSubmittedRef = useRef(false);
-  const lastInteractionRef = useRef(Date.now());
+  const lastInteractionRef = useRef<number | null>(null);
+  useEffect(() => { lastInteractionRef.current = performance.now(); }, []);
   const saveQueue = useRef<Promise<unknown>>(Promise.resolve());
   const [saveError, setSaveError] = useState('');
 
@@ -173,11 +175,11 @@ export const QuizEngine = () => {
   };
 
   // Lưu đáp án lên server ngay khi chọn, kèm thời gian đã dùng cho câu đó
-  const handleSelect = (questionId: string, optionId: string) => {
+  const handleSelect = (questionId: string, optionId: string, now: number) => {
     if (!attemptId || isSubmitting || timeLeft <= 0) return;
 
-    const now = Date.now();
-    const last = lastInteractionRef.current;
+
+    const last = lastInteractionRef.current ?? now;
     lastInteractionRef.current = now;
     const timeSpent = Math.min(
       600,
@@ -205,9 +207,9 @@ export const QuizEngine = () => {
   // Section header động theo topic của câu hỏi, thay vì hardcode mốc index.
   // Các câu liên tiếp cùng topic được gom chung một header.
   const getSectionTitles = (index: number) => {
-    const topic = (questions[index] as any)?.topic;
+    const topic = questions[index]?.topic;
     if (!topic) return [];
-    if (index > 0 && (questions[index - 1] as any)?.topic === topic) return [];
+    if (index > 0 && questions[index - 1]?.topic === topic) return [];
     const sectionLabels: Record<string, string> = {
       "Toán": "Toán học",
       "Logic - Suy luận": "Logic, phân tích số liệu",
@@ -269,7 +271,7 @@ export const QuizEngine = () => {
           const sectionTitles = getSectionTitles(idx);
 
           const questionDetail = resultData?.details?.find(
-            (d: any) => String(d.questionId) === String(q.id),
+            (d) => String(d.questionId) === String(q.id),
           );
           const explanation = questionDetail?.explanation || q.explanation;
           const selectedOptionId = answers[q.id];
@@ -287,9 +289,7 @@ export const QuizEngine = () => {
             ((correctOption &&
               String(correctOption.id) === String(selectedOptionId)) ||
               questionDetail?.isCorrect === true ||
-              String(questionDetail?.correctOptionId) ===
-                String(selectedOptionId) ||
-              questionDetail?.correctAnswers?.includes(selectedOptionId));
+              questionDetail?.correctOptionIds?.includes(selectedOptionId));
 
           return (
             <div key={q.id}>
@@ -325,10 +325,10 @@ export const QuizEngine = () => {
                   className="text-left text-gray-700 text-base mb-6 leading-relaxed font-medium"
                   dangerouslySetInnerHTML={{
                     // Keep the current question number in the card header only.
-                    __html: q.content.replace(
-                      /^((?:\s|&nbsp;|<[^>]+>)*)Câu\s*\d+\s*[:.)\-]?\s*/iu,
+                    __html: DOMPurify.sanitize(q.content.replace(
+                      /^((?:\s|&nbsp;|<[^>]+>)*)Câu\s*\d+\s*[:.)-]?\s*/iu,
                       "$1",
-                    ),
+                    )),
                   }}
                 />
 
@@ -341,11 +341,7 @@ export const QuizEngine = () => {
                       opt.isCorrect === "true" ||
                       opt.isCorrect === 1 ||
                       (isReviewMode && questionDetail && opt.id !== undefined
-                        ? String(questionDetail.correctOptionId) ===
-                            String(opt.id) ||
-                          String(questionDetail.correctAnswer) ===
-                            String(opt.id) ||
-                          questionDetail.correctAnswers?.includes(opt.id)
+                        ? questionDetail.correctOptionIds.includes(opt.id)
                         : false);
 
                     let itemClass =
@@ -374,10 +370,10 @@ export const QuizEngine = () => {
                           type="radio"
                           name={`q-${q.id}`}
                           checked={isSelected}
-                          onChange={() => {
+                          onChange={(event) => {
                             if (isReviewMode || isSubmitting || timeLeft <= 0) return;
                             setAnswer(q.id, opt.id);
-                            handleSelect(q.id, opt.id);
+                            handleSelect(q.id, opt.id, event.timeStamp);
                           }}
                           disabled={isReviewMode || isSubmitting || timeLeft <= 0}
                           readOnly={isReviewMode}
@@ -411,7 +407,7 @@ export const QuizEngine = () => {
                       <div className="mt-1">
                         <span className="font-semibold">Giải thích: </span>
                         <span
-                          dangerouslySetInnerHTML={{ __html: explanation }}
+                          dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(explanation) }}
                         />
                       </div>
                     )}
@@ -486,7 +482,7 @@ export const QuizEngine = () => {
                 if (isReviewMode) {
                   const selectedOptionId = answers[q.id];
                   const questionDetail = resultData?.details?.find(
-                    (d: any) => String(d.questionId) === String(q.id),
+                    (d) => String(d.questionId) === String(q.id),
                   );
                   const correctOption = q.options.find(
                     (opt) =>
@@ -500,9 +496,7 @@ export const QuizEngine = () => {
                     ((correctOption &&
                       String(correctOption.id) === String(selectedOptionId)) ||
                       questionDetail?.isCorrect === true ||
-                      String(questionDetail?.correctOptionId) ===
-                        String(selectedOptionId) ||
-                      questionDetail?.correctAnswers?.includes(
+                      questionDetail?.correctOptionIds?.includes(
                         selectedOptionId,
                       ));
 

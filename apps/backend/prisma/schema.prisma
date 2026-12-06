@@ -430,5 +430,6 @@ model AuditLog {
 
   admin User? @relation(fields: [adminId], references: [id], onDelete: SetNull)
 
+  @@index([createdAt, id])
   @@map("audit_logs")
 }

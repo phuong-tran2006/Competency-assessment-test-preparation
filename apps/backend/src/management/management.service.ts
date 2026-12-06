@@ -57,7 +57,7 @@ export class ManagementService {
     await this.own(courseId, user);
     // Only expose course-related topic aggregates, never unrelated exam answers.
     const where = { topic: { courseTopics: { some: { courseId } } }, attempt: { status: 'SUBMITTED' as const, user: { enrollments: { some: { courseId } } } } };
-    const [items, total] = await Promise.all([this.prisma.attemptTopicResult.findMany({ where, skip: (page - 1) * limit, take: limit, orderBy: [{ createdAt: 'desc' }, { id: 'desc' }], select: { attemptId: true, topicId: true, correct: true, total: true, weightedScore: true, timeSpent: true, attempt: { select: { submittedAt: true, user: { select: { id: true, fullName: true } } } } } }), this.prisma.attemptTopicResult.count({ where })]);
+    const [items, total] = await Promise.all([this.prisma.attemptTopicResult.findMany({ where, skip: (page - 1) * limit, take: limit, orderBy: [{ createdAt: 'desc' }, { id: 'desc' }], select: { attemptId: true, topicId: true, topic: { select: { name: true } }, correct: true, total: true, weightedScore: true, timeSpent: true, attempt: { select: { submittedAt: true, user: { select: { id: true, fullName: true } } } } } }), this.prisma.attemptTopicResult.count({ where })]);
     return { items, total, page, limit };
   }
 }
