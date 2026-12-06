@@ -93,6 +93,14 @@ export class QuestionsService {
     return publicQuestion(question);
   }
 
+  async findForEditing(id: string) {
+    const question = await this.prisma.question.findUnique({
+      where: { id }, include: { options: { orderBy: { order: 'asc' } }, topic: { select: { id: true, name: true } } },
+    });
+    if (!question) throw new NotFoundException('Không tìm thấy câu hỏi');
+    return question;
+  }
+
   async update(id: string, dto: UpdateQuestionDto) {
     const existing = await this.prisma.question.findUnique({
       where: { id },
@@ -145,7 +153,11 @@ export class QuestionsService {
     const existing = await this.prisma.question.findUnique({ where: { id } });
     if (!existing) throw new NotFoundException('Không tìm thấy câu hỏi');
 
-    await this.prisma.question.delete({ where: { id } });
+    await this.prisma.$transaction(async (tx) => {
+      await tx.questionOption.deleteMany({ where: { questionId: id } });
+      // Restrict still protects exam links and learner answers; rollback restores options.
+      await tx.question.delete({ where: { id } });
+    });
     return { message: 'Đã xóa câu hỏi' };
   }
 

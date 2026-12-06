@@ -18,8 +18,8 @@ describe('HealthController', () => {
     const controller = createController(
       jest.fn().mockRejectedValue(new Error('connection refused')),
     );
-    const res = await controller.check();
-    expect(res).toMatchObject({ status: 'degraded', database: 'disconnected' });
-    expect(res.error).toContain('connection refused');
+    await expect(controller.check()).rejects.toMatchObject({
+      status: 503, response: expect.objectContaining({ status: 'degraded', database: 'disconnected' }),
+    });
   });
 });

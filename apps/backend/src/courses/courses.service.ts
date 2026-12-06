@@ -53,23 +53,16 @@ export class CoursesService {
         include: {
           instructor: { select: { id: true, fullName: true, email: true } },
           _count: { select: { chapters: true } },
+          chapters: { select: { _count: { select: { lessons: true } } } },
         },
       }),
       this.prisma.course.count({ where }),
     ]);
 
-    const itemsWithCounts = await Promise.all(
-      items.map(async (course) => {
-        const lessonsCount = await this.prisma.lesson.count({
-          where: { chapter: { courseId: course.id } },
-        });
-        return {
-          ...course,
-          thumbnail: null, // Fix lỗi thiếu thumbnail cho FE
-          lessonsCount,
-        };
-      }),
-    );
+    const itemsWithCounts = items.map(({ chapters, ...course }) => ({
+      ...course, thumbnail: null,
+      lessonsCount: chapters.reduce((sum, chapter) => sum + chapter._count.lessons, 0),
+    }));
     return {
       items: itemsWithCounts,
       total,
@@ -99,7 +92,7 @@ export class CoursesService {
     if (!course) throw new NotFoundException('Không tìm thấy khóa học');
     if (
       course.status !== CourseStatus.PUBLISHED &&
-      (!user || (user.role === Role.STUDENT && course.instructorId !== user.id))
+      (!user || (user.role !== Role.ADMIN && !(user.role === Role.INSTRUCTOR && course.instructorId === user.id)))
     ) {
       throw new NotFoundException(
         'Không tìm thấy khóa học (hoặc chưa xuất bản)',
@@ -109,6 +102,11 @@ export class CoursesService {
   }
 
   // API lấy lessons theo course (Fix Lỗi 6 & 14)
+  async findForEditing(id: string, userId: string, role: Role) {
+    await this.assertOwnerOrAdmin(id, userId, role);
+    return this.findOne(id, { id: userId, role });
+  }
+
   async findLessonsByCourse(courseId: string) {
     const course = await this.prisma.course.findUnique({
       where: { id: courseId },
@@ -134,7 +132,7 @@ export class CoursesService {
       throw new BadRequestException('Không thể tự phụ thuộc chính mình');
 
     return this.prisma.$transaction(async (tx) => {
-      await tx.$queryRaw`SELECT pg_advisory_xact_lock(48001)`;
+      await tx.$queryRaw`SELECT pg_advisory_xact_lock(48001)::text`;
       if (!await tx.course.findUnique({ where: { id: prerequisiteId } })) throw new NotFoundException('Không tìm thấy khóa học tiên quyết');
       const edges = await tx.coursePrerequisite.findMany();
       const queue = [prerequisiteId];

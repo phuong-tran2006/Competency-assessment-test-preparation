@@ -2,13 +2,13 @@ name: Continuous Integration
 
 on:
   push:
-    branches: [main, develop]
+    branches: [main, develop, "fix/**"]
   pull_request:
     branches: [main, develop]
 
 jobs:
   backend-checks:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     services:
       postgres:
@@ -20,7 +20,7 @@ jobs:
         ports:
           - 5432:5432
         options: >-
-          --health-cmd pg_isready
+          --health-cmd "pg_isready -U postgres -d postgres"
           --health-interval 5s
           --health-timeout 5s
           --health-retries 10
@@ -78,7 +78,7 @@ jobs:
           if-no-files-found: ignore
 
   frontend-checks:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -92,3 +92,86 @@ jobs:
 
       - name: Build Frontend
         run: cd apps/frontend && npm run build
+
+      - name: Lint frontend
+        run: cd apps/frontend && npm run lint
+
+      - name: Audit frontend dependencies
+        run: cd apps/frontend && npm audit --audit-level=high
+
+  release-proof:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: postgres
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres -d postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/postgres
+      TEST_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/postgres
+      E2E_API_URL: http://127.0.0.1:3300/api
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.22.3"
+          cache: npm
+          cache-dependency-path: |
+            apps/backend/package-lock.json
+            apps/frontend/package-lock.json
+      - run: npm ci --prefix apps/backend && npm ci --prefix apps/frontend
+      - run: cd apps/backend && npx prisma generate && npm run build
+      - run: cd apps/backend && npm audit --audit-level=high
+      - run: node --test scripts/release-env.test.mjs
+      - run: cd apps/frontend && npx playwright install --with-deps chromium firefox webkit
+      - name: Start disposable HTTP and concurrency proof
+        run: |
+          mkdir -p apps/backend/test-results
+          cd apps/backend
+          node test/release-proof.cjs --serve > test-results/browser-server.log 2>&1 &
+      - name: Wait for verified browser fixture
+        run: node scripts/wait-browser-fixture.mjs
+      - name: Browser and mobile acceptance
+        run: cd apps/frontend && npm run test:e2e
+      - name: Check frozen API operation list
+        run: node scripts/check-api-freeze.mjs
+      - name: Validate deployment configuration
+        run: |
+          node scripts/create-release-env.mjs production ci.example.test deploy/.env.production
+          docker compose --env-file deploy/.env.production -f deploy/compose.yml config --quiet
+      - name: Build production images
+        run: docker compose --env-file deploy/.env.production -f deploy/compose.yml build backend frontend
+      - name: Seed and smoke production containers
+        run: |
+          docker compose --env-file deploy/.env.production -f deploy/compose.yml up -d --wait database
+          docker compose --env-file deploy/.env.production -f deploy/compose.yml --profile maintenance run --rm seed
+          docker compose --env-file deploy/.env.production -f deploy/compose.yml up -d --wait backend frontend
+          docker compose --env-file deploy/.env.production -f deploy/compose.yml exec -T backend node --input-type=module < scripts/smoke-release-containers.mjs
+          docker compose --env-file deploy/.env.production -f deploy/compose.yml run --rm --no-deps gateway caddy validate --config /etc/caddy/Caddyfile
+      - name: Stop production test containers
+        if: always()
+        run: |
+          if [ -f deploy/.env.production ]; then
+            docker compose --env-file deploy/.env.production -f deploy/compose.yml down
+          fi
+      - name: Upload release evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: final-release-evidence
+          path: |
+            apps/backend/test-results/**/report.json
+            apps/backend/test-results/**/load-report.json
+            apps/backend/test-results/**/openapi.json
+            apps/backend/test-results/browser-server.log
+            apps/frontend/test-results/
+            apps/frontend/playwright-report/

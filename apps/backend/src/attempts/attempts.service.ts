@@ -813,10 +813,10 @@ export class AttemptsService {
     }));
   }
 
-  async getHistory(userId: string) {
+  async getHistory(userId: string, status: 'SUBMITTED' | 'IN_PROGRESS' = 'SUBMITTED') {
     return this.prisma.examAttempt.findMany({
-      where: { userId, status: 'SUBMITTED' },
-      orderBy: { submittedAt: 'desc' },
+      where: { userId, status },
+      orderBy: status === 'SUBMITTED' ? { submittedAt: 'desc' } : { startedAt: 'desc' },
       select: {
         id: true,
         score: true,

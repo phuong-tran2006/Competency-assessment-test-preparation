@@ -1,4 +1,4 @@
-import { PartialType } from '@nestjs/mapped-types';
+import { PartialType } from '@nestjs/swagger';
 import { CreateCourseDto } from './create-course.dto';
 import { IsEnum, IsOptional } from 'class-validator';
 import { CourseStatus } from '@prisma/client';

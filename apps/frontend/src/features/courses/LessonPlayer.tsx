@@ -1,7 +1,6 @@
+import { useApi } from '../management/request';
 import { Link, useParams } from 'react-router-dom';
-import { useEffect, useState } from 'react';
 import { BackButton } from '../../components/BackButton';
-import api from '../../services/api';
 import { learningService } from '../../services/learning.service';
 import { toast } from '../../store/uiStore';
 
@@ -24,37 +23,10 @@ interface LessonDetail {
 
 export const LessonPlayer = () => {
   const { lessonId } = useParams<{ courseId: string; lessonId: string }>();
-  const [lesson, setLesson] = useState<LessonDetail | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
-
-  useEffect(() => {
-    let cancelled = false;
-    if (!lessonId) {
-      setError('Không tìm thấy mã bài học.');
-      setLoading(false);
-      return undefined;
-    }
-    api.get<LessonDetail>(`/lessons/${lessonId}`)
-      .then(({ data }) => {
-        if (!cancelled) setLesson(data);
-      })
-      .catch((err) => {
-        console.error('Lỗi tải bài học:', err);
-        if (!cancelled) {
-          setError(
-            err.response?.data?.message ??
-              'Không mở được bài học. Có thể bạn chưa ghi danh, chưa đủ kiến thức tiên quyết hoặc chưa học đúng thứ tự.',
-          );
-        }
-      })
-      .finally(() => {
-        if (!cancelled) setLoading(false);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [lessonId]);
+  const request = useApi<LessonDetail>(lessonId ? '/lessons/' + lessonId : null);
+  const lesson = request.data;
+  const loading = request.loading;
+  const error = lessonId ? request.error : 'Không tìm thấy mã bài học.';
 
   if (loading) {
     return (

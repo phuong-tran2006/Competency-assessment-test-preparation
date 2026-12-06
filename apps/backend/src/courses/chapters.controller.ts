@@ -32,6 +32,8 @@ export class ChaptersController {
   }
 
   @Patch('chapters/:id')
+  @UseGuards(AuthGuard('jwt'), RolesGuard)
+  @Roles(Role.INSTRUCTOR, Role.ADMIN)
   update(
     @Param('id') id: string,
     @Req() req: any,
@@ -41,7 +43,16 @@ export class ChaptersController {
   }
 
   @Delete('chapters/:id')
+  @UseGuards(AuthGuard('jwt'), RolesGuard)
+  @Roles(Role.INSTRUCTOR, Role.ADMIN)
   remove(@Param('id') id: string, @Req() req: any) {
     return this.chapters.remove(id, req.user.id, req.user.role);
+  }
+
+  @UseGuards(AuthGuard('jwt'), RolesGuard)
+  @Roles(Role.INSTRUCTOR, Role.ADMIN)
+  @Post('courses/:courseId/chapters')
+  create(@Param('courseId') courseId: string, @Req() req: any, @Body() dto: CreateChapterDto) {
+    return this.chapters.create(courseId, req.user.id, req.user.role, dto);
   }
 }

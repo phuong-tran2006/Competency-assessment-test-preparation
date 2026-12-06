@@ -1,3 +1,4 @@
+import { errorText } from '../management/request';
 import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { authService } from '../../services/auth.service';
@@ -42,11 +43,10 @@ export const Register = () => {
       await authService.register(name, email, password);
       toast.success('Đăng ký thành công', 'Bạn có thể đăng nhập ngay bây giờ.');
       navigate('/login', { replace: true });
-    } catch (err: any) {
+    } catch (err) {
       console.error(err);
       const message =
-        err.response?.data?.message ||
-        'Đăng ký thất bại. Vui lòng kiểm tra lại thông tin.';
+        errorText(err);
       const text = Array.isArray(message) ? message.join(' ') : message;
       setError(text);
       toast.error('Đăng ký thất bại', text);

@@ -17,6 +17,7 @@ import { TopicsService } from './topics.service';
 import { CreateTopicDto } from './dto/create-topic.dto';
 import { UpdateTopicDto } from './dto/update-topic.dto';
 import { AddPrerequisiteDto } from './dto/add-prerequisite.dto';
+import { ListQuery } from '../common/list-query.dto';
 
 @Controller('topics')
 export class TopicsController {
@@ -25,17 +26,7 @@ export class TopicsController {
   // ==================== Public ====================
 
   @Get()
-  findAll(
-    @Query('search') search?: string,
-    @Query('page') page?: string,
-    @Query('limit') limit?: string,
-  ) {
-    return this.topics.findAll({
-      search,
-      page: page ? parseInt(page, 10) : undefined,
-      limit: limit ? parseInt(limit, 10) : undefined,
-    });
-  }
+  findAll(@Query() query: ListQuery) { return this.topics.findAll(query); }
 
   @Get(':id')
   findOne(@Param('id') id: string) {

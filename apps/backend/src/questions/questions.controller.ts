@@ -22,6 +22,11 @@ import { QueryQuestionDto } from './dto/query-question.dto';
 export class QuestionsController {
   constructor(private readonly questions: QuestionsService) {}
 
+  @UseGuards(AuthGuard('jwt'), RolesGuard)
+  @Roles(Role.INSTRUCTOR, Role.ADMIN)
+  @Get(':id/edit')
+  edit(@Param('id') id: string) { return this.questions.findForEditing(id); }
+
   // ==================== Public (learner xem) ====================
 
   @Get()

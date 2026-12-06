@@ -8,6 +8,9 @@ build/
 .env
 .env.local
 .env.production
+.env.*
+!.env.example
+!.env.*.example
 
 # IDE & OS
 .DS_Store
@@ -20,4 +23,6 @@ test-results/
 playwright-report/
 backups/
 tmp/pdfs/
+tmp/final-release-tools/
+*.tsbuildinfo
 __pycache__/

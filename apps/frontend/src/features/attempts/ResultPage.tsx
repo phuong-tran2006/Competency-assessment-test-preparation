@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react';
+import DOMPurify from 'dompurify';
+import { useApi } from '../management/request';
 import { Link, useParams } from 'react-router-dom';
-import { attemptService } from '../../services/attempt.service';
+
 import type { AttemptResults, AttemptDetail } from '../../services/attempt.service';
 import { BackButton } from '../../components/BackButton';
 
@@ -31,29 +32,10 @@ function formatSeconds(total: number) {
 
 export const ResultPage = () => {
   const { attemptId } = useParams();
-  const [data, setData] = useState<AttemptResults | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
-
-  useEffect(() => {
-    if (!attemptId) {
-      setError('Không tìm thấy mã lượt làm bài.');
-      setLoading(false);
-      return;
-    }
-
-    attemptService
-      .getResults(attemptId)
-      .then(setData)
-      .catch((err) => {
-        console.error('Lỗi tải kết quả:', err);
-        setError(
-          err.response?.data?.message ||
-            'Không tải được kết quả bài làm. Bài có thể chưa được nộp.',
-        );
-      })
-      .finally(() => setLoading(false));
-  }, [attemptId]);
+  const request = useApi<AttemptResults>(attemptId ? '/attempts/' + attemptId + '/results' : null);
+  const data = request.data;
+  const loading = request.loading;
+  const error = attemptId ? request.error : 'Không tìm thấy mã lượt làm bài.';
 
   if (loading) {
     return (
@@ -274,7 +256,7 @@ export const ResultPage = () => {
 
                 <div
                   className="text-gray-700 text-base mb-4 leading-relaxed font-medium"
-                  dangerouslySetInnerHTML={{ __html: d.content }}
+                  dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(d.content) }}
                 />
 
                 <div className="space-y-2">
@@ -305,7 +287,7 @@ export const ResultPage = () => {
                 {d.explanation && (
                   <div className="mt-4 p-4 rounded-lg bg-blue-50 border border-blue-200 text-sm text-blue-900">
                     <span className="font-bold">Giải thích: </span>
-                    <span dangerouslySetInnerHTML={{ __html: d.explanation }} />
+                    <span dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(d.explanation) }} />
                   </div>
                 )}
               </div>

@@ -7,11 +7,13 @@ import {
   Param,
   Req,
   UseGuards,
+  Query,
 } from '@nestjs/common';
 import { AuthGuard } from '@nestjs/passport';
 import { AttemptsService } from './attempts.service';
 import { CreateAttemptDto } from './dto/create-attempt.dto';
 import { SubmitAnswerDto } from './dto/submit-answer.dto';
+import { HistoryQueryDto } from './dto/history-query.dto';
 
 @Controller('attempts')
 export class AttemptsController {
@@ -42,8 +44,8 @@ export class AttemptsController {
 
   @UseGuards(AuthGuard('jwt'))
   @Get('history')
-  getHistory(@Req() req: any) {
-    return this.attemptsService.getHistory(req.user.id);
+  getHistory(@Req() req: any, @Query() query: HistoryQueryDto) {
+    return this.attemptsService.getHistory(req.user.id, query.status);
   }
 
   @UseGuards(AuthGuard('jwt'))

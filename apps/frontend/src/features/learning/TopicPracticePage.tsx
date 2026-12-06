@@ -23,13 +23,7 @@ export const TopicPracticePage = () => {
 
   useEffect(() => {
     let cancelled = false;
-    setLoading(true);
-    setError('');
-    if (!attemptId) {
-      setError('Chọn một chủ đề từ trang gợi ý để bắt đầu luyện tập.');
-      setLoading(false);
-      return;
-    }
+    if (!attemptId) return;
     attemptService.getAttempt(attemptId).then((detail) => {
       if (cancelled) return;
       if (detail.status === 'SUBMITTED') {
@@ -63,7 +57,7 @@ export const TopicPracticePage = () => {
   if (loading) return <div className="p-10 text-center" role="status">Đang khôi phục bài luyện...</div>;
   if (error) return <div className="mx-auto max-w-xl space-y-4 p-8 text-center">
     <p role="alert">{error}</p>
-    <button onClick={() => setRetry((n) => n + 1)} className="rounded-xl border p-3">Thử lại</button>
+    <button onClick={() => { setLoading(true); setError(''); setRetry((n) => n + 1); }} className="rounded-xl border p-3">Thử lại</button>
     <Link to="/recommendations" className="ml-4 underline">Về gợi ý</Link>
   </div>;
   return <main className="min-h-screen bg-gray-50 px-4 py-6"><QuizEngine key={attemptId} /></main>;

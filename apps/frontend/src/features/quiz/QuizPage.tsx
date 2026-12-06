@@ -1,3 +1,5 @@
+import type { RunningQuestion } from '../../services/attempt.service';
+import { errorText } from '../management/request';
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useQuizStore } from "../../store/quizStore";
@@ -57,28 +59,10 @@ function formatContent(html: string): string {
   return `${formattedExcerpt}${authorPart}<div style="margin-top: 1rem;">${questionPart}</div>`;
 }
 
-function mapQuestions(data: any[]) {
-  const sectionOrder = [
-    "Tiếng Việt", "Tiếng Anh", "Toán", "Logic - Suy luận", "Suy luận khoa học",
-  ];
-  const rank = (q: any) => {
-    const index = sectionOrder.indexOf(q.topic?.name ?? q.topic ?? "");
-    return index < 0 ? sectionOrder.length : index;
-  };
-  // Stable sort keeps the supplied order within each section instead of sorting IDs.
-  const sorted = [...data].sort((a, b) => rank(a) - rank(b));
-
-  return sorted.map((q: any) => ({
-    id: q.id ?? q.questionId,
-    content: formatContent(q.content),
-    options: (q.options ?? []).map((opt: any, index: number) => ({
-      id: opt.id !== undefined ? String(opt.id) : String(index),
-      text: opt.text || opt.content || String(opt),
-      isCorrect: opt.isCorrect === true,
-    })),
-    explanation: q.explanation || "",
-    topic: q.topic?.name ?? q.topic ?? "",
-  }));
+function mapQuestions(data: RunningQuestion[]) {
+  const sectionOrder = ['Tiếng Việt', 'Tiếng Anh', 'Toán', 'Logic - Suy luận', 'Suy luận khoa học'];
+  const rank = (question: RunningQuestion) => { const index = sectionOrder.indexOf(question.topic?.name ?? ''); return index < 0 ? sectionOrder.length : index; };
+  return [...data].sort((a,b) => rank(a)-rank(b)).map((question) => ({ id: question.questionId, content: formatContent(question.content), topic: question.topic?.name ?? '', options: question.options.map((option) => ({ id: option.id, text: option.content })) }));
 }
 
 // --- MÀN HÌNH 1: GIỚI THIỆU & CHỌN BẮT ĐẦU ĐỀ THI ---
@@ -214,12 +198,10 @@ export const QuizPage = () => {
   const navigate = useNavigate();
   const {
     currentStep,
-    attemptId,
     setQuestions,
     setStep,
     setAttemptId,
     setTimeLeft,
-    resetQuiz,
   } = useQuizStore();
   const [loading, setLoading] = useState(true);
   const [starting, setStarting] = useState(false);
@@ -231,62 +213,32 @@ export const QuizPage = () => {
   const { examId } = useParams();
 
   useEffect(() => {
-    if (!examId) {
-      setLoading(false);
-      return;
+    if (!examId) return;
+    let cancelled = false;
+    const saved = useQuizStore.getState();
+    const savedExamId = localStorage.getItem('vact_active_exam_id');
+    async function recover() {
+      if (saved.attemptId && saved.currentStep === 'playing' && savedExamId === examId) {
+        const detail = await attemptService.getAttempt(saved.attemptId);
+        if (cancelled) return;
+        if (detail.status === 'SUBMITTED') { navigate('/results/' + saved.attemptId, { replace: true }); return; }
+        const answers: Record<string,string> = {};
+        for (const question of detail.questions) {
+          const selected = saved.answers[question.questionId] ?? question.selectedOptionIds[0];
+          if (selected && question.options.some((option) => option.id === selected)) answers[question.questionId] = selected;
+        }
+        useQuizStore.setState({ answers, questions: mapQuestions(detail.questions), timeLeft: detail.remainingSeconds ?? 0 });
+      } else {
+        const metadata = await quizService.getExamMeta(examId!);
+        if (cancelled) return;
+        useQuizStore.getState().resetQuiz();
+        localStorage.removeItem('vact_active_exam_id');
+        setExamMeta(metadata);
+      }
     }
-
-    const savedExamId = localStorage.getItem("vact_active_exam_id");
-    const isResumingSameExam =
-      Boolean(attemptId) && currentStep === "playing" && savedExamId === examId;
-
-    // Nếu F5 khi đang làm dở chính đề này -> Giữ nguyên bài, đồng bộ lại thời gian từ backend
-    if (isResumingSameExam && attemptId) {
-      setLoading(true);
-      attemptService
-        .getAttempt(attemptId)
-        .then((detail) => {
-          if (detail.status === 'SUBMITTED') {
-            navigate(`/results/${attemptId}`, { replace: true });
-            return;
-          }
-          const local = useQuizStore.getState().answers;
-          const recovered: Record<string, string> = {};
-          for (const question of detail.questions ?? []) {
-            const id = question.questionId;
-            const selected = local[id] ?? question.selectedOptionIds?.[0];
-            if (selected) recovered[id] = selected;
-          }
-          useQuizStore.setState({ answers: recovered });
-          if (Array.isArray(detail.questions) && detail.questions.length) {
-            setQuestions(mapQuestions(detail.questions));
-          }
-          if (typeof detail.remainingSeconds === "number") {
-            setTimeLeft(detail.remainingSeconds);
-          }
-        })
-        .catch((err) => console.error("Lỗi khôi phục lượt thi:", err))
-        .finally(() => setLoading(false));
-      return;
-    }
-
-    // Nếu mở đề khác hoặc chưa thi -> Reset như bình thường và tải metadata đề
-    resetQuiz();
-    localStorage.removeItem("vact_active_exam_id");
-
-    setLoading(true);
-    quizService
-      .getExamMeta(examId)
-      .then(setExamMeta)
-      .catch((err) => {
-        console.error("Lỗi tải đề:", err);
-        toast.error(
-          "Không tải được đề thi",
-          "Vui lòng kiểm tra kết nối và thử lại.",
-        );
-      })
-      .finally(() => setLoading(false));
-  }, [examId]);
+    recover().catch((error: unknown) => { if (!cancelled) setStartError(errorText(error)); }).finally(() => { if (!cancelled) setLoading(false); });
+    return () => { cancelled = true; };
+  }, [examId, navigate]);
 
   // Tạo ExamAttempt thật trên backend rồi mới vào phòng thi
   const handleStart = async () => {
@@ -315,11 +267,10 @@ export const QuizPage = () => {
         "Bài thi đã bắt đầu",
         "Chúc bạn làm bài tốt. Hết giờ hệ thống sẽ tự nộp.",
       );
-    } catch (err: any) {
+    } catch (err) {
       console.error("Lỗi tạo lượt làm bài:", err);
       const message =
-        err.response?.data?.message ||
-        "Không tạo được lượt làm bài. Vui lòng đăng nhập và thử lại.";
+        errorText(err);
       setStartError(message);
       // Lỗi ở đây đã hiển thị ngay trên màn hình, không cần toast
     } finally {

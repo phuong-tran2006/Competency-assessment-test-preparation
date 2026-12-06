@@ -1,53 +1,16 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuthStore } from "../../store/authStore";
 import { toast, confirmDialog } from "../../store/uiStore";
 import { authService } from "../../services/auth.service";
-import { quizService } from "../../services/quiz.service";
+import { RequestState } from "../management/shared";
+import { useApi } from "../management/request";
+import type { PageData } from "../management/shared";
 import "./home.css";
 import { BRAND, ROUTES, STR } from "./strings";
 import ExamCard from "../../components/ExamCard";
 
-const FALLBACK_EXAMS = [
-  {
-    id: "vact-exam-2026",
-    title: "Đề minh họa ĐGNL ĐHQG TPHCM năm 2026",
-    description: "Bộ đề thi chuẩn cấu trúc mới nhất năm 2026.",
-    questionCount: 30,
-  },
-  {
-    id: "vact-exam-2025",
-    title: "Đề minh họa ĐGNL ĐHQG TPHCM năm 2025",
-    description:
-      "Đề thi chính thức và minh họa lưu trữ năm 2025, rèn luyện tư duy logic và phân tích số liệu.",
-    questionCount: 6,
-  },
-  {
-    id: "vact-exam-2024",
-    title: "Đề minh họa ĐGNL ĐHQG TPHCM năm 2024",
-    description:
-      "Bộ đề ôn tập nền tảng từ kỳ thi ĐGNL năm 2024, củng cố kiến thức cơ bản.",
-    questionCount: 6,
-  },
-];
 
-const FEATURED_COURSES = [
-  {
-    id: "toan-tu-duy",
-    title: "Toán tư duy",
-    text: "Ôn tập toàn diện kiến thức Toán học theo cấu trúc mới.",
-  },
-  {
-    id: "phan-tich-so-lieu-logic",
-    title: "Phân tích số liệu & Logic",
-    text: "Rèn luyện kỹ năng suy luận logic và đọc biểu đồ.",
-  },
-  {
-    id: "tieng-anh",
-    title: "Tiếng Anh",
-    text: "Hệ thống lại ngữ pháp và từ vựng thường gặp trong đề.",
-  },
-];
 
 /* ---------- sections ---------- */
 
@@ -284,7 +247,8 @@ function ExamStructure() {
 
 function FeaturedExams() {
   const { user } = useAuthStore();
-  const exams = FALLBACK_EXAMS;
+  const request = useApi<{ id: string; title: string; description: string | null; _count: { questions: number } }[]>('/exams');
+  const exams = (request.data ?? []).slice(0, 3).map((exam) => ({ ...exam, description: exam.description ?? '', questionCount: exam._count.questions }));
 
 
   if (user?.role === "INSTRUCTOR") {
@@ -349,6 +313,7 @@ function FeaturedExams() {
           Bộ đề luyện tập
         </h2>
 
+        <RequestState {...request} retry={request.refresh}>
         {exams.length > 0 ? (
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-12">
             {exams.map((exam) => (
@@ -359,6 +324,7 @@ function FeaturedExams() {
           <p className="text-gray-500 mb-8">Chưa có bộ đề nào để hiển thị.</p>
         )}
 
+        </RequestState>
         <Link to={ROUTES.exams}>
           <button className="border-2 border-orange-400 text-orange-500 hover:bg-orange-50 font-bold py-3 px-8 rounded-lg transition-colors">
             Xem tất cả bộ đề
@@ -371,31 +337,13 @@ function FeaturedExams() {
 
 function Courses() {
   const { user } = useAuthStore();
-  if (user?.role === "INSTRUCTOR") return null;
-
-  return (
-    <section id="courses" className="section">
-      <div className="container">
-        <h2 className="section__title text-center">Khóa học</h2>
-        <div className="grid grid--3">
-          {FEATURED_COURSES.map((course) => (
-            <article key={course.id} className="card">
-              <h3 className="card__title font-bold text-center">
-                {course.title}
-              </h3>
-              <p className="card__text">{course.text}</p>
-
-              <div className="flex justify-center w-full mt-4">
-                <Link to={`/courses/${course.id}`} className="btn btn--primary">
-                  {STR.courses.open}
-                </Link>
-              </div>
-            </article>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
+  const request = useApi<PageData<{ id: string; title: string; description: string | null }>>('/courses?limit=3');
+  if (user?.role === 'INSTRUCTOR') return null;
+  return <section id="courses" className="section"><div className="container">
+    <h2 className="section__title text-center">Khóa học</h2>
+    <RequestState {...request} retry={request.refresh} empty={request.data?.items.length === 0 ? 'Chưa có khóa học được xuất bản. Vui lòng quay lại sau.' : undefined}>
+      <div className="grid grid--3">{request.data?.items.map((course) => <article key={course.id} className="card"><h3 className="card__title">{course.title}</h3><p className="card__text">{course.description}</p><Link to={'/courses/' + course.id} className="btn btn--primary">Xem khóa học</Link></article>)}</div>
+    </RequestState></div></section>;
 }
 
 function Footer() {

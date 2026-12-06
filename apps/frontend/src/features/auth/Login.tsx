@@ -1,3 +1,4 @@
+import { errorText } from '../management/request';
 import React, { useState } from "react";
 import { useNavigate, Link, useSearchParams } from "react-router-dom";
 import { authService } from "../../services/auth.service";
@@ -42,11 +43,10 @@ export const Login = () => {
         `Xin chào ${response.user?.fullName || response.user?.email}.`,
       );
       navigate(landing, { replace: true });
-    } catch (err: any) {
+    } catch (err) {
       console.error("Lỗi đăng nhập:", err);
       const message =
-        err.response?.data?.message ||
-        "Email hoặc mật khẩu không chính xác. Vui lòng kiểm tra lại.";
+        errorText(err);
       const text = Array.isArray(message) ? message.join(" ") : message;
       setError(text);
       toast.error("Đăng nhập thất bại", text);

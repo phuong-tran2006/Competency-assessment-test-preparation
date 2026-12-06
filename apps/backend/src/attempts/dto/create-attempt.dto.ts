@@ -47,13 +47,13 @@ export class CreateAttemptDto {
   @Type(() => Number)
   @IsNumber()
   @Min(0)
-  @Max(10)
+  @Max(1)
   difficultyMin?: number;
 
   @IsOptional()
   @Type(() => Number)
   @IsNumber()
   @Min(0)
-  @Max(10)
+  @Max(1)
   difficultyMax?: number;
 }
