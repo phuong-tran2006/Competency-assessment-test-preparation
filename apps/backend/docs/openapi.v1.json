@@ -1,0 +1,4882 @@
+{
+  "openapi": "3.0.0",
+  "paths": {
+    "/api": {
+      "get": {
+        "operationId": "AppController_getHello",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "App"
+        ]
+      }
+    },
+    "/api/health": {
+      "get": {
+        "operationId": "HealthController_check",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "400": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "401": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "403": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "404": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "409": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "429": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "503": {
+            "description": "Lỗi; body có statusCode và message"
+          }
+        },
+        "tags": [
+          "Health"
+        ],
+        "security": []
+      }
+    },
+    "/api/auth/register": {
+      "post": {
+        "operationId": "AuthController_register",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          },
+          "400": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "401": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "403": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "404": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "409": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "429": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "503": {
+            "description": "Lỗi; body có statusCode và message"
+          }
+        },
+        "tags": [
+          "Auth"
+        ],
+        "security": []
+      }
+    },
+    "/api/auth/login": {
+      "post": {
+        "operationId": "AuthController_login",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          },
+          "400": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "401": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "403": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "404": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "409": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "429": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "503": {
+            "description": "Lỗi; body có statusCode và message"
+          }
+        },
+        "tags": [
+          "Auth"
+        ],
+        "security": []
+      }
+    },
+    "/api/auth/status": {
+      "get": {
+        "operationId": "AuthController_getStatus",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "400": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "401": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "403": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "404": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "409": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "429": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "503": {
+            "description": "Lỗi; body có statusCode và message"
+          }
+        },
+        "tags": [
+          "Auth"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/auth/logout": {
+      "post": {
+        "operationId": "AuthController_logout",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          },
+          "400": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "401": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "403": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "404": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "409": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "429": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "503": {
+            "description": "Lỗi; body có statusCode và message"
+          }
+        },
+        "tags": [
+          "Auth"
+        ],
+        "security": []
+      }
+    },
+    "/api/users/me": {
+      "get": {
+        "operationId": "UsersController_me",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "400": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "401": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "403": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "404": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "409": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "429": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "503": {
+            "description": "Lỗi; body có statusCode và message"
+          }
+        },
+        "tags": [
+          "Users"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      },
+      "patch": {
+        "operationId": "UsersController_update",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateUserDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "400": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "401": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "403": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "404": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "409": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "429": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "503": {
+            "description": "Lỗi; body có statusCode và message"
+          }
+        },
+        "tags": [
+          "Users"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/users/{id}/status": {
+      "patch": {
+        "operationId": "UsersController_updateStatus",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "400": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "401": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "403": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "404": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "409": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "429": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "503": {
+            "description": "Lỗi; body có statusCode và message"
+          }
+        },
+        "tags": [
+          "Users"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/users": {
+      "get": {
+        "operationId": "UsersController_findAll",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "401": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "403": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "404": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "409": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "429": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "503": {
+            "description": "Lỗi; body có statusCode và message"
+          }
+        },
+        "tags": [
+          "Users"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/users/{id}/toggle-lock": {
+      "patch": {
+        "operationId": "UsersController_toggleLock",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "400": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "401": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "403": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "404": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "409": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "429": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "503": {
+            "description": "Lỗi; body có statusCode và message"
+          }
+        },
+        "tags": [
+          "Users"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/courses/{id}/edit": {
+      "get": {
+        "operationId": "CoursesController_edit",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "401": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "403": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "404": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "409": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "429": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "503": {
+            "description": "Lỗi; body có statusCode và message"
+          }
+        },
+        "tags": [
+          "Courses"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/courses": {
+      "get": {
+        "operationId": "CoursesController_findAll",
+        "parameters": [
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "DRAFT",
+                "PUBLISHED",
+                "HIDDEN"
+              ]
+            }
+          },
+          {
+            "name": "page",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "object"
+            }
+          },
+          {
+            "name": "limit",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "object"
+            }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "400": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "401": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "403": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "404": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "409": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "429": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "503": {
+            "description": "Lỗi; body có statusCode và message"
+          }
+        },
+        "tags": [
+          "Courses"
+        ],
+        "security": []
+      },
+      "post": {
+        "operationId": "CoursesController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateCourseDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "401": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "403": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "404": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "409": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "429": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "503": {
+            "description": "Lỗi; body có statusCode và message"
+          }
+        },
+        "tags": [
+          "Courses"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/courses/{id}": {
+      "get": {
+        "operationId": "CoursesController_findOne",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "401": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "403": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "404": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "409": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "429": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "503": {
+            "description": "Lỗi; body có statusCode và message"
+          }
+        },
+        "tags": [
+          "Courses"
+        ],
+        "security": []
+      },
+      "patch": {
+        "operationId": "CoursesController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateCourseDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "400": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "401": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "403": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "404": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "409": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "429": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "503": {
+            "description": "Lỗi; body có statusCode và message"
+          }
+        },
+        "tags": [
+          "Courses"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      },
+      "delete": {
+        "operationId": "CoursesController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "400": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "401": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "403": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "404": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "409": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "429": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "503": {
+            "description": "Lỗi; body có statusCode và message"
+          }
+        },
+        "tags": [
+          "Courses"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/courses/{id}/lessons": {
+      "get": {
+        "operationId": "CoursesController_getLessons",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "400": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "401": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "403": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "404": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "409": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "429": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "503": {
+            "description": "Lỗi; body có statusCode và message"
+          }
+        },
+        "tags": [
+          "Courses"
+        ],
+        "security": []
+      }
+    },
+    "/api/courses/{id}/prerequisites": {
+      "post": {
+        "operationId": "CoursesController_addPrerequisite",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddPrerequisiteDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          },
+          "400": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "401": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "403": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "404": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "409": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "429": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "503": {
+            "description": "Lỗi; body có statusCode và message"
+          }
+        },
+        "tags": [
+          "Courses"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/courses/{id}/prerequisites/{prerequisiteId}": {
+      "delete": {
+        "operationId": "CoursesController_removePrerequisite",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "prerequisiteId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "400": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "401": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "403": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "404": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "409": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "429": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "503": {
+            "description": "Lỗi; body có statusCode và message"
+          }
+        },
+        "tags": [
+          "Courses"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/courses/{id}/topics": {
+      "post": {
+        "operationId": "CoursesController_attachTopics",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AttachTopicsDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "401": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "403": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "404": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "409": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "429": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "503": {
+            "description": "Lỗi; body có statusCode và message"
+          }
+        },
+        "tags": [
+          "Courses"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/courses/{id}/topics/{topicId}": {
+      "delete": {
+        "operationId": "CoursesController_detachTopic",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "topicId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "400": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "401": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "403": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "404": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "409": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "429": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "503": {
+            "description": "Lỗi; body có statusCode và message"
+          }
+        },
+        "tags": [
+          "Courses"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/courses/{courseId}/chapters": {
+      "get": {
+        "operationId": "ChaptersController_getChaptersByCourse",
+        "parameters": [
+          {
+            "name": "courseId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "401": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "403": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "404": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "409": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "429": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "503": {
+            "description": "Lỗi; body có statusCode và message"
+          }
+        },
+        "tags": [
+          "Chapters"
+        ],
+        "security": []
+      },
+      "post": {
+        "operationId": "ChaptersController_create",
+        "parameters": [
+          {
+            "name": "courseId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateChapterDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          },
+          "400": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "401": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "403": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "404": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "409": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "429": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "503": {
+            "description": "Lỗi; body có statusCode và message"
+          }
+        },
+        "tags": [
+          "Chapters"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/chapters/{id}": {
+      "get": {
+        "operationId": "ChaptersController_getChapter",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "401": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "403": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "404": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "409": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "429": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "503": {
+            "description": "Lỗi; body có statusCode và message"
+          }
+        },
+        "tags": [
+          "Chapters"
+        ],
+        "security": []
+      },
+      "patch": {
+        "operationId": "ChaptersController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateChapterDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "400": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "401": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "403": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "404": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "409": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "429": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "503": {
+            "description": "Lỗi; body có statusCode và message"
+          }
+        },
+        "tags": [
+          "Chapters"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      },
+      "delete": {
+        "operationId": "ChaptersController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "400": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "401": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "403": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "404": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "409": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "429": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "503": {
+            "description": "Lỗi; body có statusCode và message"
+          }
+        },
+        "tags": [
+          "Chapters"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/chapters/{chapterId}/lessons": {
+      "get": {
+        "operationId": "LessonsController_findByChapter",
+        "parameters": [
+          {
+            "name": "chapterId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "400": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "401": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "403": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "404": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "409": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "429": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "503": {
+            "description": "Lỗi; body có statusCode và message"
+          }
+        },
+        "tags": [
+          "Lessons"
+        ],
+        "security": []
+      },
+      "post": {
+        "operationId": "LessonsController_create",
+        "parameters": [
+          {
+            "name": "chapterId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateLessonDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "401": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "403": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "404": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "409": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "429": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "503": {
+            "description": "Lỗi; body có statusCode và message"
+          }
+        },
+        "tags": [
+          "Lessons"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/lessons/{id}": {
+      "get": {
+        "operationId": "LessonsController_findOne",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "401": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "403": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "404": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "409": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "429": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "503": {
+            "description": "Lỗi; body có statusCode và message"
+          }
+        },
+        "tags": [
+          "Lessons"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      },
+      "patch": {
+        "operationId": "LessonsController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateLessonDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "401": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "403": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "404": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "409": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "429": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "503": {
+            "description": "Lỗi; body có statusCode và message"
+          }
+        },
+        "tags": [
+          "Lessons"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      },
+      "delete": {
+        "operationId": "LessonsController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "400": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "401": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "403": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "404": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "409": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "429": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "503": {
+            "description": "Lỗi; body có statusCode và message"
+          }
+        },
+        "tags": [
+          "Lessons"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/lessons/{lessonId}/materials": {
+      "get": {
+        "operationId": "MaterialsController_findByLesson",
+        "parameters": [
+          {
+            "name": "lessonId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "400": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "401": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "403": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "404": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "409": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "429": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "503": {
+            "description": "Lỗi; body có statusCode và message"
+          }
+        },
+        "tags": [
+          "Materials"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      },
+      "post": {
+        "operationId": "MaterialsController_create",
+        "parameters": [
+          {
+            "name": "lessonId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateMaterialDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          },
+          "400": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "401": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "403": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "404": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "409": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "429": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "503": {
+            "description": "Lỗi; body có statusCode và message"
+          }
+        },
+        "tags": [
+          "Materials"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/materials/{id}": {
+      "get": {
+        "operationId": "MaterialsController_findOne",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "400": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "401": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "403": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "404": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "409": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "429": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "503": {
+            "description": "Lỗi; body có statusCode và message"
+          }
+        },
+        "tags": [
+          "Materials"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      },
+      "patch": {
+        "operationId": "MaterialsController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateMaterialDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "400": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "401": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "403": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "404": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "409": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "429": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "503": {
+            "description": "Lỗi; body có statusCode và message"
+          }
+        },
+        "tags": [
+          "Materials"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      },
+      "delete": {
+        "operationId": "MaterialsController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "400": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "401": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "403": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "404": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "409": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "429": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "503": {
+            "description": "Lỗi; body có statusCode và message"
+          }
+        },
+        "tags": [
+          "Materials"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/users/me/enrollments": {
+      "get": {
+        "operationId": "LearningController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "401": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "403": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "404": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "409": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "429": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "503": {
+            "description": "Lỗi; body có statusCode và message"
+          }
+        },
+        "tags": [
+          "Learning"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/courses/{id}/enroll": {
+      "post": {
+        "operationId": "LearningController_enroll",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          },
+          "400": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "401": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "403": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "404": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "409": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "429": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "503": {
+            "description": "Lỗi; body có statusCode và message"
+          }
+        },
+        "tags": [
+          "Learning"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/courses/{id}/resume": {
+      "get": {
+        "operationId": "LearningController_resume",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "400": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "401": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "403": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "404": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "409": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "429": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "503": {
+            "description": "Lỗi; body có statusCode và message"
+          }
+        },
+        "tags": [
+          "Learning"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/lessons/{id}/complete": {
+      "post": {
+        "operationId": "LearningController_complete",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          },
+          "400": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "401": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "403": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "404": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "409": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "429": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "503": {
+            "description": "Lỗi; body có statusCode và message"
+          }
+        },
+        "tags": [
+          "Learning"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/topics": {
+      "get": {
+        "operationId": "TopicsController_findAll",
+        "parameters": [
+          {
+            "name": "page",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "object"
+            }
+          },
+          {
+            "name": "limit",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "object"
+            }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "400": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "401": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "403": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "404": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "409": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "429": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "503": {
+            "description": "Lỗi; body có statusCode và message"
+          }
+        },
+        "tags": [
+          "Topics"
+        ],
+        "security": []
+      },
+      "post": {
+        "operationId": "TopicsController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateTopicDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          },
+          "400": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "401": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "403": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "404": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "409": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "429": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "503": {
+            "description": "Lỗi; body có statusCode và message"
+          }
+        },
+        "tags": [
+          "Topics"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/topics/{id}": {
+      "get": {
+        "operationId": "TopicsController_findOne",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "401": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "403": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "404": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "409": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "429": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "503": {
+            "description": "Lỗi; body có statusCode và message"
+          }
+        },
+        "tags": [
+          "Topics"
+        ],
+        "security": []
+      },
+      "patch": {
+        "operationId": "TopicsController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateTopicDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "400": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "401": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "403": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "404": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "409": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "429": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "503": {
+            "description": "Lỗi; body có statusCode và message"
+          }
+        },
+        "tags": [
+          "Topics"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      },
+      "delete": {
+        "operationId": "TopicsController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "400": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "401": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "403": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "404": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "409": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "429": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "503": {
+            "description": "Lỗi; body có statusCode và message"
+          }
+        },
+        "tags": [
+          "Topics"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/topics/{id}/graph": {
+      "get": {
+        "operationId": "TopicsController_getGraph",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "400": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "401": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "403": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "404": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "409": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "429": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "503": {
+            "description": "Lỗi; body có statusCode và message"
+          }
+        },
+        "tags": [
+          "Topics"
+        ],
+        "security": []
+      }
+    },
+    "/api/topics/{id}/prerequisites": {
+      "post": {
+        "operationId": "TopicsController_addPrerequisite",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddPrerequisiteDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "401": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "403": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "404": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "409": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "429": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "503": {
+            "description": "Lỗi; body có statusCode và message"
+          }
+        },
+        "tags": [
+          "Topics"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/topics/{id}/prerequisites/{prerequisiteId}": {
+      "delete": {
+        "operationId": "TopicsController_removePrerequisite",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "prerequisiteId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "400": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "401": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "403": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "404": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "409": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "429": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "503": {
+            "description": "Lỗi; body có statusCode và message"
+          }
+        },
+        "tags": [
+          "Topics"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/questions/{id}/edit": {
+      "get": {
+        "operationId": "QuestionsController_edit",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "401": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "403": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "404": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "409": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "429": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "503": {
+            "description": "Lỗi; body có statusCode và message"
+          }
+        },
+        "tags": [
+          "Questions"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/questions": {
+      "get": {
+        "operationId": "QuestionsController_findAll",
+        "parameters": [
+          {
+            "name": "topicId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "type",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "MULTIPLE_CHOICE"
+              ]
+            }
+          },
+          {
+            "name": "difficultyMin",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 0,
+              "maximum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "difficultyMax",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 0,
+              "maximum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "400": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "401": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "403": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "404": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "409": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "429": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "503": {
+            "description": "Lỗi; body có statusCode và message"
+          }
+        },
+        "tags": [
+          "Questions"
+        ],
+        "security": []
+      },
+      "post": {
+        "operationId": "QuestionsController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateQuestionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "401": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "403": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "404": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "409": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "429": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "503": {
+            "description": "Lỗi; body có statusCode và message"
+          }
+        },
+        "tags": [
+          "Questions"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/questions/{id}": {
+      "get": {
+        "operationId": "QuestionsController_findOne",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "401": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "403": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "404": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "409": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "429": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "503": {
+            "description": "Lỗi; body có statusCode và message"
+          }
+        },
+        "tags": [
+          "Questions"
+        ],
+        "security": []
+      },
+      "patch": {
+        "operationId": "QuestionsController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateQuestionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "401": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "403": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "404": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "409": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "429": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "503": {
+            "description": "Lỗi; body có statusCode và message"
+          }
+        },
+        "tags": [
+          "Questions"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      },
+      "delete": {
+        "operationId": "QuestionsController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "400": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "401": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "403": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "404": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "409": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "429": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "503": {
+            "description": "Lỗi; body có statusCode và message"
+          }
+        },
+        "tags": [
+          "Questions"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/exams": {
+      "get": {
+        "operationId": "ExamsController_getAllExams",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "401": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "403": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "404": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "409": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "429": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "503": {
+            "description": "Lỗi; body có statusCode và message"
+          }
+        },
+        "tags": [
+          "Exams"
+        ],
+        "security": []
+      },
+      "post": {
+        "operationId": "ExamsController_createExam",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateExamDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          },
+          "400": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "401": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "403": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "404": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "409": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "429": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "503": {
+            "description": "Lỗi; body có statusCode và message"
+          }
+        },
+        "tags": [
+          "Exams"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/exams/{id}": {
+      "get": {
+        "operationId": "ExamsController_getExamById",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "400": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "401": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "403": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "404": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "409": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "429": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "503": {
+            "description": "Lỗi; body có statusCode và message"
+          }
+        },
+        "tags": [
+          "Exams"
+        ],
+        "security": []
+      }
+    },
+    "/api/exams/{id}/questions": {
+      "get": {
+        "operationId": "ExamsController_getQuestionsByExamId",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "401": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "403": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "404": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "409": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "429": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "503": {
+            "description": "Lỗi; body có statusCode và message"
+          }
+        },
+        "tags": [
+          "Exams"
+        ],
+        "security": []
+      }
+    },
+    "/api/attempts": {
+      "post": {
+        "operationId": "AttemptsController_start",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateAttemptDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          },
+          "400": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "401": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "403": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "404": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "409": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "429": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "503": {
+            "description": "Lỗi; body có statusCode và message"
+          }
+        },
+        "tags": [
+          "Attempts"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/attempts/{id}/answers/{questionId}": {
+      "put": {
+        "operationId": "AttemptsController_saveAnswer",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "questionId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SubmitAnswerDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "400": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "401": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "403": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "404": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "409": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "429": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "503": {
+            "description": "Lỗi; body có statusCode và message"
+          }
+        },
+        "tags": [
+          "Attempts"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/attempts/{id}/submit": {
+      "post": {
+        "operationId": "AttemptsController_submit",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "401": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "403": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "404": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "409": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "429": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "503": {
+            "description": "Lỗi; body có statusCode và message"
+          }
+        },
+        "tags": [
+          "Attempts"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/attempts/history": {
+      "get": {
+        "operationId": "AttemptsController_getHistory",
+        "parameters": [
+          {
+            "name": "status",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "default": "SUBMITTED",
+              "type": "string",
+              "enum": [
+                "IN_PROGRESS",
+                "SUBMITTED"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "400": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "401": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "403": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "404": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "409": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "429": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "503": {
+            "description": "Lỗi; body có statusCode và message"
+          }
+        },
+        "tags": [
+          "Attempts"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/attempts/{id}/results": {
+      "get": {
+        "operationId": "AttemptsController_getResults",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "400": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "401": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "403": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "404": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "409": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "429": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "503": {
+            "description": "Lỗi; body có statusCode và message"
+          }
+        },
+        "tags": [
+          "Attempts"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/attempts/{id}/analysis": {
+      "get": {
+        "operationId": "AttemptsController_getAnalysis",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "400": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "401": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "403": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "404": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "409": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "429": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "503": {
+            "description": "Lỗi; body có statusCode và message"
+          }
+        },
+        "tags": [
+          "Attempts"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/attempts/{id}": {
+      "get": {
+        "operationId": "AttemptsController_getOne",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "400": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "401": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "403": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "404": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "409": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "429": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "503": {
+            "description": "Lỗi; body có statusCode và message"
+          }
+        },
+        "tags": [
+          "Attempts"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/assessments/placement": {
+      "post": {
+        "operationId": "AssessmentsController_createPlacement",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreatePlacementDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          },
+          "400": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "401": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "403": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "404": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "409": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "429": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "503": {
+            "description": "Lỗi; body có statusCode và message"
+          }
+        },
+        "tags": [
+          "Assessments"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/users/me/mastery": {
+      "get": {
+        "operationId": "MasteryController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "400": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "401": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "403": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "404": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "409": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "429": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "503": {
+            "description": "Lỗi; body có statusCode và message"
+          }
+        },
+        "tags": [
+          "Mastery"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/users/me/mastery/{topicId}": {
+      "get": {
+        "operationId": "MasteryController_detail",
+        "parameters": [
+          {
+            "name": "topicId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "400": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "401": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "403": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "404": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "409": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "429": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "503": {
+            "description": "Lỗi; body có statusCode và message"
+          }
+        },
+        "tags": [
+          "Mastery"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/users/me/recommendations": {
+      "get": {
+        "operationId": "MasteryController_recommendations",
+        "parameters": [
+          {
+            "name": "minutes",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 180,
+              "default": 30,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "400": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "401": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "403": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "404": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "409": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "429": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "503": {
+            "description": "Lỗi; body có statusCode và message"
+          }
+        },
+        "tags": [
+          "Mastery"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/users/me/recommendations/{topicId}": {
+      "get": {
+        "operationId": "MasteryController_recommendation",
+        "parameters": [
+          {
+            "name": "topicId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "minutes",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 180,
+              "default": 30,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "400": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "401": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "403": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "404": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "409": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "429": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "503": {
+            "description": "Lỗi; body có statusCode và message"
+          }
+        },
+        "tags": [
+          "Mastery"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/mastery/me": {
+      "get": {
+        "operationId": "MasteryCompatibilityController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "400": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "401": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "403": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "404": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "409": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "429": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "503": {
+            "description": "Lỗi; body có statusCode và message"
+          }
+        },
+        "tags": [
+          "MasteryCompatibility"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/mastery/recommendations": {
+      "get": {
+        "operationId": "MasteryCompatibilityController_recommendations",
+        "parameters": [
+          {
+            "name": "minutes",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 180,
+              "default": 30,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "400": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "401": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "403": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "404": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "409": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "429": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "503": {
+            "description": "Lỗi; body có statusCode và message"
+          }
+        },
+        "tags": [
+          "MasteryCompatibility"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/admin/stats": {
+      "get": {
+        "operationId": "AdminController_stats",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "400": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "401": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "403": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "404": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "409": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "429": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "503": {
+            "description": "Lỗi; body có statusCode và message"
+          }
+        },
+        "tags": [
+          "Admin"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/admin/audit-logs": {
+      "get": {
+        "operationId": "AdminController_audit",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "object"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "object"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "400": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "401": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "403": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "404": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "409": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "429": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "503": {
+            "description": "Lỗi; body có statusCode và message"
+          }
+        },
+        "tags": [
+          "Admin"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/admin/reports": {
+      "get": {
+        "operationId": "AdminController_reports",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "object"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "object"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "400": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "401": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "403": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "404": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "409": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "429": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "503": {
+            "description": "Lỗi; body có statusCode và message"
+          }
+        },
+        "tags": [
+          "Admin"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/admin/reports/{id}/resolve": {
+      "patch": {
+        "operationId": "AdminController_resolve",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "400": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "401": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "403": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "404": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "409": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "429": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "503": {
+            "description": "Lỗi; body có statusCode và message"
+          }
+        },
+        "tags": [
+          "Admin"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/admin/courses": {
+      "get": {
+        "operationId": "AdminController_courses",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "object"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "object"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "400": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "401": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "403": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "404": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "409": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "429": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "503": {
+            "description": "Lỗi; body có statusCode và message"
+          }
+        },
+        "tags": [
+          "Admin"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/admin/courses/{id}/status": {
+      "patch": {
+        "operationId": "AdminController_moderate",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ModerateCourseDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "400": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "401": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "403": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "404": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "409": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "429": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "503": {
+            "description": "Lỗi; body có statusCode và message"
+          }
+        },
+        "tags": [
+          "Admin"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/instructor/courses": {
+      "get": {
+        "operationId": "InstructorController_courses",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "object"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "object"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "400": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "401": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "403": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "404": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "409": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "429": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "503": {
+            "description": "Lỗi; body có statusCode và message"
+          }
+        },
+        "tags": [
+          "Instructor"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/instructor/courses/{id}/students": {
+      "get": {
+        "operationId": "InstructorController_students",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "object"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "object"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "400": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "401": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "403": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "404": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "409": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "429": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "503": {
+            "description": "Lỗi; body có statusCode và message"
+          }
+        },
+        "tags": [
+          "Instructor"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/api/instructor/courses/{id}/results": {
+      "get": {
+        "operationId": "InstructorController_results",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "object"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "object"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          },
+          "400": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "401": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "403": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "404": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "409": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "429": {
+            "description": "Lỗi; body có statusCode và message"
+          },
+          "503": {
+            "description": "Lỗi; body có statusCode và message"
+          }
+        },
+        "tags": [
+          "Instructor"
+        ],
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    }
+  },
+  "info": {
+    "title": "V-ACT Assessment API",
+    "description": "API đóng băng bản nộp cuối. Prerequisite >=1300 Elo; submit retry an toàn; lỗi theo statusCode/message.",
+    "version": "1.0.0",
+    "contact": {}
+  },
+  "tags": [],
+  "servers": [],
+  "components": {
+    "securitySchemes": {
+      "bearer": {
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "type": "http"
+      }
+    },
+    "schemas": {
+      "RegisterDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email"
+          },
+          "password": {
+            "type": "string",
+            "minLength": 6
+          },
+          "fullName": {
+            "type": "string"
+          },
+          "targetScore": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "email",
+          "password"
+        ]
+      },
+      "LoginDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email"
+          },
+          "password": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "email",
+          "password"
+        ]
+      },
+      "UpdateUserDto": {
+        "type": "object",
+        "properties": {
+          "fullName": {
+            "type": "string"
+          },
+          "targetScore": {
+            "type": "number"
+          }
+        }
+      },
+      "AddPrerequisiteDto": {
+        "type": "object",
+        "properties": {
+          "prerequisiteId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "prerequisiteId"
+        ]
+      },
+      "CreateCourseDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 3
+          },
+          "description": {
+            "type": "string"
+          },
+          "topicIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "title"
+        ]
+      },
+      "UpdateCourseDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 3
+          },
+          "description": {
+            "type": "string"
+          },
+          "topicIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "DRAFT",
+              "PUBLISHED",
+              "HIDDEN"
+            ]
+          }
+        }
+      },
+      "AttachTopicsDto": {
+        "type": "object",
+        "properties": {
+          "topicIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "topicIds"
+        ]
+      },
+      "UpdateChapterDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "order": {
+            "type": "number",
+            "minimum": 0
+          }
+        }
+      },
+      "CreateChapterDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "order": {
+            "type": "number",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "title"
+        ]
+      },
+      "CreateLessonDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "content": {
+            "type": "string"
+          },
+          "order": {
+            "type": "number",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "title"
+        ]
+      },
+      "UpdateLessonDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "content": {
+            "type": "string"
+          },
+          "order": {
+            "type": "number",
+            "minimum": 0
+          }
+        }
+      },
+      "CreateMaterialDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "TEXT",
+              "PDF"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "order": {
+            "type": "number",
+            "minimum": 0
+          },
+          "content": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string",
+            "format": "uri"
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "UpdateMaterialDto": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "enum": [
+              "TEXT",
+              "PDF"
+            ],
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "order": {
+            "type": "number",
+            "minimum": 0
+          },
+          "content": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string",
+            "format": "uri"
+          }
+        }
+      },
+      "CreateTopicDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 100
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "UpdateTopicDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 100
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 500
+          }
+        }
+      },
+      "QuestionOptionDto": {
+        "type": "object",
+        "properties": {
+          "content": {
+            "type": "string",
+            "minLength": 1
+          },
+          "isCorrect": {
+            "type": "boolean"
+          },
+          "order": {
+            "type": "number",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "content",
+          "isCorrect"
+        ]
+      },
+      "CreateQuestionDto": {
+        "type": "object",
+        "properties": {
+          "content": {
+            "type": "string",
+            "minLength": 5
+          },
+          "explanation": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "MULTIPLE_CHOICE"
+            ]
+          },
+          "difficulty": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "source": {
+            "type": "string"
+          },
+          "license": {
+            "type": "string"
+          },
+          "topicId": {
+            "type": "string"
+          },
+          "options": {
+            "minItems": 2,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QuestionOptionDto"
+            }
+          }
+        },
+        "required": [
+          "content",
+          "type",
+          "topicId",
+          "options"
+        ]
+      },
+      "UpdateQuestionDto": {
+        "type": "object",
+        "properties": {
+          "content": {
+            "type": "string",
+            "minLength": 5
+          },
+          "explanation": {
+            "type": "string"
+          },
+          "type": {
+            "enum": [
+              "MULTIPLE_CHOICE"
+            ],
+            "type": "string"
+          },
+          "difficulty": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "source": {
+            "type": "string"
+          },
+          "license": {
+            "type": "string"
+          },
+          "options": {
+            "minItems": 2,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QuestionOptionDto"
+            }
+          }
+        }
+      },
+      "CreateExamDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 150
+          },
+          "title": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 250
+          },
+          "description": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "title"
+        ]
+      },
+      "CreateAttemptDto": {
+        "type": "object",
+        "properties": {
+          "examId": {
+            "type": "string"
+          },
+          "timeLimit": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 14400
+          },
+          "durationMin": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 240
+          },
+          "topicIds": {
+            "uniqueItems": true,
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "questionCount": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "difficultyMin": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "difficultyMax": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          }
+        }
+      },
+      "SubmitAnswerDto": {
+        "type": "object",
+        "properties": {
+          "selectedOptionIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "timeSpent": {
+            "type": "number",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "selectedOptionIds"
+        ]
+      },
+      "CreatePlacementDto": {
+        "type": "object",
+        "properties": {
+          "topicIds": {
+            "uniqueItems": true,
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "questionCount": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "timeLimit": {
+            "type": "number",
+            "minimum": 60,
+            "maximum": 14400
+          },
+          "durationMin": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 240
+          }
+        }
+      },
+      "ModerateCourseDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "DRAFT",
+              "PUBLISHED",
+              "HIDDEN"
+            ]
+          }
+        },
+        "required": [
+          "status"
+        ]
+      }
+    }
+  }
+}

@@ -15,7 +15,6 @@ import { AssessmentsModule } from './assessments/assessments.module';
 import { MasteryModule } from './mastery/mastery.module';
 import { LearningModule } from './learning/learning.module';
 import { ManagementModule } from './management/management.module';
-import { ApiContractController } from './common/api-contract';
 
 @Module({
   imports: [
@@ -33,7 +32,7 @@ import { ApiContractController } from './common/api-contract';
     LearningModule,
     ManagementModule,
   ],
-  controllers: [AppController, HealthController, ApiContractController],
+  controllers: [AppController, HealthController],
   providers: [AppService],
 })
 export class AppModule {}

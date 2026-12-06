@@ -1,6 +1,6 @@
 import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
-import { unmetPrerequisites } from '../mastery/prerequisites';
+import { prerequisiteGraph, unmetPrerequisites } from '../mastery/prerequisites';
 
 @Injectable()
 export class LearningService {
@@ -21,15 +21,8 @@ export class LearningService {
     if (missing.size) throw new ForbiddenException({ message: 'Chưa đạt kiến thức tiên quyết', missingTopicIds: [...missing] });
     // Check all ancestor courses, not only the immediately preceding course.
     const courseEdges = await this.prisma.coursePrerequisite.findMany();
-    const ancestors = new Set<string>();
-    const queue = courseEdges.filter((e) => e.courseId === courseId).map((e) => e.prerequisiteId);
-    while (queue.length) {
-      const id = queue.pop()!;
-      if (id === courseId) throw new ForbiddenException('Đồ thị khóa học có chu trình');
-      if (ancestors.has(id)) continue;
-      ancestors.add(id);
-      queue.push(...courseEdges.filter((e) => e.courseId === id).map((e) => e.prerequisiteId));
-    }
+    const { ancestors, cyclic } = prerequisiteGraph(courseId, courseEdges.map((edge) => ({ topicId: edge.courseId, prerequisiteId: edge.prerequisiteId })));
+    if (cyclic.size) throw new ForbiddenException('Đồ thị khóa học có chu trình');
     if (ancestors.size) {
       const lessons = await this.prisma.lesson.findMany({ where: { chapter: { courseId: { in: [...ancestors] } } }, select: { id: true, chapter: { select: { courseId: true } } } });
       const done = new Set(completed.map((row) => row.lessonId));

@@ -1,6 +1,10 @@
 import { Controller, Get, Post, Body, Param, UseGuards, Req, UnauthorizedException } from '@nestjs/common';
 import { ExamsService } from './exams.service';
 import { AuthGuard } from '@nestjs/passport';
+import { RolesGuard } from '../common/guards/roles.guard';
+import { Roles } from '../common/decorators/roles.decorator';
+import { Role } from '@prisma/client';
+import { CreateExamDto } from './create-exam.dto';
 
 @Controller('exams')
 export class ExamsController {
@@ -25,10 +29,11 @@ export class ExamsController {
   }
 
   // API Giảng viên/Admin tạo bộ đề thi mới
-  @UseGuards(AuthGuard('jwt'))
+  @UseGuards(AuthGuard('jwt'), RolesGuard)
+  @Roles(Role.ADMIN, Role.INSTRUCTOR)
   @Post()
   async createExam(
-    @Body() body: { id?: string; title: string; description?: string },
+    @Body() body: CreateExamDto,
     @Req() req: any,
   ) {
     const user = req.user;

@@ -2,7 +2,7 @@
 // All homepage text lives here. To add English later, export a second object
 // with the same shape and pick one by language.
 
-export const BRAND = "V-ACT Learning"; // TODO: replace with the group's final platform name
+export const BRAND = "V-ACT Learning";
 
 // Routes taken from App.tsx
 export const ROUTES = {
@@ -37,7 +37,6 @@ export const STR = {
   // Pain points P1-P3 from the proposal. They are marked "to be validated by a
   // survey", so keep the wording as difficulties, not as statistics.
 
-  // Set available: true only for steps that really work in the deployed demo.
   how: {
     title: "Hướng dẫn",
     soon: "Sắp ra mắt",
@@ -50,17 +49,17 @@ export const STR = {
       {
         title: "Xem hồ sơ theo chủ đề",
         text: "Điểm được tổng hợp theo từng chủ đề của đề thi để thấy chỗ mạnh và chỗ yếu.",
-        available: false,
+        available: true,
       },
       {
         title: "Nhận gợi ý",
         text: "Gợi ý bài học và bộ câu hỏi kèm lý do, theo số phút bạn có hôm nay.",
-        available: false,
+        available: true,
       },
       {
         title: "Luyện tập tiếp",
         text: "Làm bộ câu hỏi vừa sức; kết quả mới được cập nhật vào hồ sơ của bạn.",
-        available: false,
+        available: true,
       },
     ],
   },
@@ -86,23 +85,6 @@ export const STR = {
     empty: "Chưa có khóa học nào để hiển thị.",
     loading: "Đang tải khóa học...",
     open: "Vào học",
-    items: [
-      {
-        title: "Toán tư duy",
-        text: "Ôn tập toàn diện kiến thức Toán học theo cấu trúc mới.",
-        link: "/courses/toan-tu-duy",
-      },
-      {
-        title: "Phân tích số liệu & Logic",
-        text: "Rèn luyện kỹ năng suy luận logic và đọc biểu đồ.",
-        link: "/courses/phan-tich-so-lieu-logic",
-      },
-      {
-        title: "Tiếng Anh",
-        text: "Hệ thống lại ngữ pháp và từ vựng thường gặp trong đề.",
-        link: "/courses/tieng-anh",
-      },
-    ],
   },
 
   featured: {

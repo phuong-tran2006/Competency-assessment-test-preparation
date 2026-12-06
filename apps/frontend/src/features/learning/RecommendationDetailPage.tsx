@@ -1,30 +1,15 @@
-import { useEffect, useState } from 'react';
+import { useApi } from '../management/request';
 import { Link, useParams } from 'react-router-dom';
 import { BackButton } from '../../components/BackButton';
-import { learningService } from '../../services/learning.service';
+
 import type { RecommendationItem } from '../../services/learning.service';
 
 export const RecommendationDetailPage = () => {
   const { topicId } = useParams();
-  const [item, setItem] = useState<RecommendationItem | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
-
-  useEffect(() => {
-    if (!topicId) {
-      setError('Không tìm thấy mã chủ đề.');
-      setLoading(false);
-      return;
-    }
-    learningService
-      .getRecommendationDetail(topicId)
-      .then(setItem)
-      .catch((err) => {
-        console.error('Lỗi tải gợi ý chi tiết:', err);
-        setError(err.response?.data?.message ?? 'Không tải được gợi ý cho chủ đề này.');
-      })
-      .finally(() => setLoading(false));
-  }, [topicId]);
+  const request = useApi<RecommendationItem>(topicId ? '/users/me/recommendations/' + topicId : null);
+  const item = request.data;
+  const loading = request.loading;
+  const error = topicId ? request.error : 'Không tìm thấy mã chủ đề.';
 
   if (loading) {
     return (

@@ -36,24 +36,23 @@ export const UserProfile = () => {
 
   const [me, setMe] = useState<UserMe | null>(null);
   const [history, setHistory] = useState<HistoryItem[]>([]);
-  // Backend chưa có endpoint "bài đang làm dở" riêng — suy ra từ attempts
-  // IN_PROGRESS của user qua GET /attempts/history? (hiện chỉ trả SUBMITTED)
-  // nên tạm dùng mảng rỗng thay vì dữ liệu giả.
-  const [ongoing] = useState<HistoryItem[]>([]);
+  // Bài đang làm được đọc từ DB theo status và tiếp tục bằng chính attemptId.
+  const [ongoing, setOngoing] = useState<HistoryItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
   useEffect(() => {
     let cancelled = false;
-    setLoading(true);
     Promise.all([
       api.get<UserMe>('/users/me').then((r) => r.data),
       attemptService.getHistory(),
+      attemptService.getHistory('IN_PROGRESS'),
     ])
-      .then(([meData, historyData]) => {
+      .then(([meData, historyData, ongoingData]) => {
         if (cancelled) return;
         setMe(meData);
         setHistory(historyData);
+        setOngoing(ongoingData);
       })
       .catch((err) => {
         console.error('Lỗi tải hồ sơ:', err);
@@ -272,7 +271,7 @@ export const UserProfile = () => {
                           <p className="text-sm text-gray-500 mt-1">Bắt đầu: {formatDate(item.startedAt)}</p>
                         </div>
                         <div className="flex items-center gap-4 w-full sm:w-auto justify-between sm:justify-end">
-                          <Link to={`/practice/${item.exam?.id ?? ''}`} className="px-5 py-2.5 bg-amber-500 text-white text-sm font-bold rounded-lg hover:bg-amber-600 transition-colors shadow-sm">
+                          <Link to={`/practice-topic/${item.id}`} className="px-5 py-2.5 bg-amber-500 text-white text-sm font-bold rounded-lg hover:bg-amber-600 transition-colors shadow-sm">
                             Tiếp tục làm
                           </Link>
                         </div>

@@ -1,0 +1,10 @@
+import fs from 'node:fs';
+import assert from 'node:assert/strict';
+const { baseUrl } = JSON.parse(fs.readFileSync('apps/backend/test-results/browser-env.json', 'utf8'));
+const response = await fetch(baseUrl + '/openapi.json');
+assert.ok(response.ok);
+const spec = await response.json();
+const actual = Object.entries(spec.paths).flatMap(([path, methods]) => Object.keys(methods).map((method) => method.toUpperCase() + ' ' + path)).sort();
+const expected = JSON.parse(fs.readFileSync('apps/backend/docs/api-operations.v1.json', 'utf8'));
+assert.deepEqual(actual, expected, 'API freeze changed: review the contract/version before changing this baseline');
+console.log('API v1 freeze PASS: ' + actual.length + ' operations');

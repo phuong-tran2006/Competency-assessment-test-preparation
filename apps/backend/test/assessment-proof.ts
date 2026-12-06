@@ -8,7 +8,7 @@ import { randomUUID } from 'node:crypto';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { Pool } from 'pg';
-import { PrismaClient } from '@prisma/client';
+import { PrismaClient, TopicMastery } from '@prisma/client';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { INestApplication, ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
@@ -137,7 +137,7 @@ async function main() {
     assert.equal(result.score, 120);
     assert.equal(result.total, 120);
     assert.equal(result.weightedScore, roundScore(frozen.reduce((sum, question) => sum + questionWeight(question.difficulty), 0)));
-    const masteryBeforeRetry = await prisma.topicMastery.findMany({ where: { userId: user.id }, orderBy: { topicId: 'asc' } });
+    const masteryBeforeRetry: TopicMastery[] = await prisma.topicMastery.findMany({ where: { userId: user.id }, orderBy: { topicId: 'asc' } });
     const retried = await request('POST', '/attempts/' + attempt.attemptId + '/submit', {}, 201);
     assert.equal(retried.score, result.score);
     assert.deepEqual(await prisma.topicMastery.findMany({ where: { userId: user.id }, orderBy: { topicId: 'asc' } }), masteryBeforeRetry);

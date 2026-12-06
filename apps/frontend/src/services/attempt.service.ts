@@ -20,6 +20,9 @@ export interface AttemptDetail {
   options: AttemptOption[];
 }
 
+export interface RunningQuestion { questionId: string; content: string; topic: { id: string; name: string }; options: { id: string; content: string; order: number }[]; selectedOptionIds: string[] }
+export interface RunningAttempt { id: string; status: string; remainingSeconds: number | null; questions: RunningQuestion[] }
+
 export interface TopicSummary {
   topicId: string;
   name: string;
@@ -77,7 +80,7 @@ export const attemptService = {
   },
 
   getAttempt: async (attemptId: string) => {
-    const { data } = await api.get(`/attempts/${attemptId}`);
+    const { data } = await api.get<RunningAttempt>(`/attempts/${attemptId}`);
     return data;
   },
 
@@ -110,8 +113,8 @@ export const attemptService = {
     return data;
   },
 
-  getHistory: async (): Promise<HistoryItem[]> => {
-    const { data } = await api.get('/attempts/history');
+  getHistory: async (status: 'SUBMITTED' | 'IN_PROGRESS' = 'SUBMITTED'): Promise<HistoryItem[]> => {
+    const { data } = await api.get('/attempts/history', { params: { status } });
     return Array.isArray(data) ? data : (data?.items ?? []);
   },
 };

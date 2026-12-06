@@ -1,6 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import api from '../../services/api';
+import { useApi, errorText } from '../management/request';
+import { useAuthStore } from '../../store/authStore';
+import { isAxiosError } from 'axios';
+import type { Enrollment } from '../../services/learning.service';
 import { BackButton } from '../../components/BackButton';
 import { learningService } from '../../services/learning.service';
 import type { ResumeInfo } from '../../services/learning.service';
@@ -24,80 +27,42 @@ interface ApiCourse {
   title: string;
   description: string | null;
   status: string;
-  instructor?: { fullName: string | null; email: string };
+  instructor?: { id: string; fullName: string | null; email: string };
   courseTopics?: { topic?: { id: string; name: string } }[];
   chapters?: ApiChapter[];
 }
 
 export const CourseDetailPage = () => {
   const { courseId } = useParams<{ courseId: string }>();
-  const [course, setCourse] = useState<ApiCourse | null>(null);
-  const [enrolled, setEnrolled] = useState(false);
-  const [resume, setResume] = useState<ResumeInfo | null>(null);
-  const [loading, setLoading] = useState(true);
+  const authenticated = useAuthStore((state) => state.isAuthenticated);
+  const user = useAuthStore((state) => state.user);
+  const courseRequest = useApi<ApiCourse>(courseId ? '/courses/' + courseId : null);
+  const enrollmentRequest = useApi<Enrollment[]>(authenticated ? '/users/me/enrollments' : null);
+  const course = courseRequest.data;
+  const canPreview = user?.role === 'ADMIN' || (user?.role === 'INSTRUCTOR' && course?.instructor?.id === user.id);
+  const enrolled = enrollmentRequest.data?.some((row) => row.courseId === courseId) ?? false;
+  const resumeRequest = useApi<ResumeInfo>(enrolled ? '/courses/' + courseId + '/resume' : null);
+  const resume = resumeRequest.data;
+  const loading = courseRequest.loading || enrollmentRequest.loading;
+  const error = courseRequest.error || enrollmentRequest.error;
   const [working, setWorking] = useState(false);
-  const [error, setError] = useState('');
-
-  useEffect(() => {
-    let cancelled = false;
-    if (!courseId) {
-      setError('Không tìm thấy mã khóa học.');
-      setLoading(false);
-      return undefined;
-    }
-
-    async function boot() {
-      setLoading(true);
-      setError('');
-      try {
-        const { data } = await api.get(`/courses/${courseId}`);
-        if (cancelled) return;
-        setCourse(data);
-        const enrollments = await learningService.getEnrollments().catch(() => []);
-        if (cancelled) return;
-        const isEnrolled = enrollments.some((row) => row.courseId === courseId);
-        setEnrolled(isEnrolled);
-        if (isEnrolled) {
-          try {
-            setResume(await learningService.resume(courseId));
-          } catch (resumeError: any) {
-            console.warn('Không đọc được tiến độ:', resumeError);
-          }
-        }
-      } catch (err: any) {
-        console.error('Lỗi tải chi tiết khóa học:', err);
-        if (!cancelled) {
-          setError(
-            err.response?.data?.message ?? 'Không tải được khóa học. Khóa học có thể chưa xuất bản.',
-          );
-        }
-      } finally {
-        if (!cancelled) setLoading(false);
-      }
-    }
-
-    boot();
-    return () => {
-      cancelled = true;
-    };
-  }, [courseId]);
 
   const handleEnroll = async () => {
     if (!courseId) return;
     setWorking(true);
     try {
       await learningService.enroll(courseId);
-      setEnrolled(true);
-      setResume(await learningService.resume(courseId));
+      enrollmentRequest.refresh();
+      resumeRequest.refresh();
       toast.success('Ghi danh thành công', 'Bạn có thể bắt đầu học từ bài tiếp theo.');
-    } catch (err: any) {
+    } catch (err) {
       console.error('Lỗi ghi danh:', err);
-      const missing = err.response?.data?.missingTopicIds;
+      const missing = isAxiosError(err) ? err.response?.data?.missingTopicIds : undefined;
       toast.error(
         'Chưa đủ điều kiện ghi danh',
         missing?.length
           ? `Cần củng cố ${missing.length} kiến thức tiên quyết trước.`
-          : (err.response?.data?.message ?? 'Vui lòng thử lại sau.'),
+          : errorText(err),
       );
     } finally {
       setWorking(false);
@@ -116,6 +81,7 @@ export const CourseDetailPage = () => {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-[#fdfbf7] px-4">
         <p className="text-center text-lg font-semibold text-red-600">{error || 'Không tìm thấy khóa học này.'}</p>
+        <button type="button" onClick={() => { courseRequest.refresh(); enrollmentRequest.refresh(); }} className="font-bold text-amber-700 underline">Thử lại</button>
         <BackButton to="/courses" label="Về danh sách khóa học" />
       </div>
     );
@@ -152,7 +118,14 @@ export const CourseDetailPage = () => {
           </div>
 
           <div className="w-full rounded-xl border border-amber-200 bg-amber-50/70 p-4 md:w-72">
-            {enrolled ? (
+            {canPreview ? <p className="text-sm font-semibold">Chế độ xem học liệu để biên tập hoặc kiểm duyệt. Chọn bài bên dưới để đọc nội dung.</p> : enrolled && resumeRequest.loading ? (
+              <p role="status" className="text-sm">Đang tải tiến độ học...</p>
+            ) : enrolled && resumeRequest.error ? (
+              <div role="alert" className="text-sm">
+                <p className="text-red-700">{resumeRequest.error}</p>
+                <button type="button" onClick={resumeRequest.refresh} className="mt-2 font-bold text-amber-700 underline">Thử lại tiến độ</button>
+              </div>
+            ) : enrolled ? (
               <>
                 <div className="flex justify-between text-xs font-bold text-gray-700">
                   <span>Tiến độ học</span>
@@ -168,16 +141,16 @@ export const CourseDetailPage = () => {
                   <Link to={`/courses/${courseId}/lessons/${nextId}`} className="mt-3 block rounded-xl bg-amber-500 px-4 py-2.5 text-center text-sm font-bold text-white">
                     Tiếp tục: {resume?.nextLesson?.title}
                   </Link>
-                ) : (
+                ) : resume?.isCompleted ? (
                   <Link
                     to="/recommendations"
                     className="mt-3 block w-full rounded-xl bg-green-600 px-4 py-2.5 text-center text-sm font-bold text-white hover:bg-green-700"
                   >
                     Đã xong khóa học • Luyện theo gợi ý
                   </Link>
-                )}
+                ) : <p className="mt-3 text-sm">Khóa học chưa có bài học để bắt đầu.</p>}
               </>
-            ) : (
+            ) : !authenticated ? <Link to="/login" className="font-bold text-amber-700 underline">Đăng nhập để ghi danh</Link> : (
               <>
                 <p className="text-sm font-bold text-gray-800">Bạn chưa ghi danh khóa này</p>
                 <p className="mt-1 text-xs text-gray-500">
@@ -205,9 +178,9 @@ export const CourseDetailPage = () => {
           ) : (
             <ol className="mt-4 space-y-3">
               {lessons.map((lesson, index) => {
-                const done = nextId
+                const done = resume?.isCompleted || (nextId
                   ? lessons.findIndex((row) => row.id === nextId) > index
-                  : false;
+                  : false);
                 const isNext = lesson.id === nextId;
                 return (
                   <li
@@ -223,6 +196,7 @@ export const CourseDetailPage = () => {
                     <p className="mt-2 text-xs font-semibold text-gray-600">
                       {done ? '✓ Đã hoàn thành' : isNext ? 'Bài tiếp theo cần học' : enrolled ? 'Chưa mở: hãy học theo thứ tự' : 'Ghi danh để mở nội dung chi tiết'}
                     </p>
+                    {(canPreview || (enrolled && (done || isNext))) && <Link to={`/courses/${courseId}/lessons/${lesson.id}`} className="mt-2 inline-block font-bold text-amber-700 underline">Mở bài học</Link>}
                   </li>
                 );
               })}

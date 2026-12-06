@@ -2,6 +2,7 @@
 // Creates CONCURRENCY attempts, answers one question per attempt, submits together,
 // retries submits and verifies that mastery counters increased exactly once.
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 const base = process.env.LOAD_BASE_URL;
 const token = process.env.LOAD_TOKEN;
 const topicId = process.env.LOAD_TOPIC_ID;
@@ -28,12 +29,31 @@ for (let i = 0; i < concurrency; i++) {
   attempts.push(attempt.attemptId);
 }
 const started = performance.now();
-await Promise.all(attempts.map((id) => request('POST', `/attempts/${id}/submit`, {})));
+const latencies = [];
+const submissions = await Promise.allSettled(attempts.map(async (id) => {
+  const start = performance.now();
+  try { return await request('POST', `/attempts/${id}/submit`, {}); }
+  finally { latencies.push(Math.round(performance.now() - start)); }
+}));
 const elapsedMs = Math.round(performance.now() - started);
+const failures = submissions.filter((row) => row.status === 'rejected').length;
+latencies.sort((a,b) => a-b);
+const percentile = (fraction) => latencies[Math.max(0, Math.ceil(latencies.length*fraction)-1)];
+const performanceReport = { concurrency, elapsedMs, requests: submissions.length, failures, errorRate: failures / submissions.length,
+  latencyMs: { p50: percentile(0.5), p95: percentile(0.95), p99: percentile(0.99), max: latencies.at(-1) } };
+if (failures) {
+  const report = { status: 'FAIL', ...performanceReport };
+  if (process.env.LOAD_REPORT_PATH) fs.writeFileSync(process.env.LOAD_REPORT_PATH, JSON.stringify(report,null,2));
+  throw new Error(JSON.stringify(report));
+}
 const after = await request('GET', '/users/me/mastery/' + encodeURIComponent(topicId));
 assert.equal(after.attempts - before.attempts, concurrency, 'Every selected answer must update mastery exactly once');
 await Promise.all(attempts.map((id) => request('POST', `/attempts/${id}/submit`, {})));
+// Concurrent retries of the same attempt must also be serialized/idempotent.
+await Promise.all(Array.from({ length: concurrency }, () => request('POST', `/attempts/${attempts[0]}/submit`, {})));
 const retried = await request('GET', '/users/me/mastery/' + encodeURIComponent(topicId));
 assert.equal(retried.attempts, after.attempts);
 assert.equal(retried.masteryScore, after.masteryScore);
-console.log(JSON.stringify({ status: 'PASS', concurrency, elapsedMs, masteryUpdates: after.attempts - before.attempts, idempotentRetry: true }, null, 2));
+const report = { status: 'PASS', ...performanceReport, masteryUpdates: after.attempts - before.attempts, idempotentRetry: true, sameAttemptConcurrentRetry: true };
+if (process.env.LOAD_REPORT_PATH) fs.writeFileSync(process.env.LOAD_REPORT_PATH, JSON.stringify(report,null,2));
+console.log(JSON.stringify(report, null, 2));

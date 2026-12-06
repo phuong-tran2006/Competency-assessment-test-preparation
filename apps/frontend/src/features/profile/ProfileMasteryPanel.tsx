@@ -1,3 +1,4 @@
+import { errorText } from '../management/request';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { learningService } from '../../services/learning.service';
@@ -32,7 +33,7 @@ export const ProfileMasteryPanel = () => {
       .catch((err) => {
         console.error('Lỗi tải mastery trong hồ sơ:', err);
         setError(
-          err.response?.data?.message ?? 'Không tải được mastery. Vui lòng thử lại sau.',
+          errorText(err),
         );
       })
       .finally(() => setLoading(false));
@@ -43,8 +44,8 @@ export const ProfileMasteryPanel = () => {
     setError('');
     try {
       setItems(await learningService.getMastery());
-    } catch (err: any) {
-      setError(err.response?.data?.message ?? 'Không tải được mastery.');
+    } catch (err) {
+      setError(errorText(err));
     } finally {
       setLoading(false);
     }

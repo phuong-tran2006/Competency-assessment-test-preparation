@@ -127,7 +127,7 @@ export class TopicsService {
 
     // Serialize graph mutations: concurrent opposite edges must not both pass.
     return this.prisma.$transaction(async (tx) => {
-      await tx.$queryRaw`SELECT pg_advisory_xact_lock(45001)`;
+      await tx.$queryRaw`SELECT pg_advisory_xact_lock(45001)::text`;
       const edges = await tx.topicPrerequisite.findMany();
       const queue = [prerequisiteId];
       const seen = new Set<string>();

@@ -1,0 +1,234 @@
+/** Final delivery proof. Creates only release_verify_<random> and drops it on exit. */
+require('dotenv').config({ quiet: true });
+require('reflect-metadata');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const { randomUUID } = require('node:crypto');
+const { execFile } = require('node:child_process');
+const { promisify } = require('node:util');
+const { Pool } = require('pg');
+const { PrismaClient } = require('@prisma/client');
+const { PrismaPg } = require('@prisma/adapter-pg');
+const { NestFactory, ModulesContainer } = require('@nestjs/core');
+const { RequestMethod } = require('@nestjs/common');
+const { PATH_METADATA, METHOD_METADATA, GUARDS_METADATA } = require('@nestjs/common/constants');
+const exec = promisify(execFile);
+const root = path.resolve(__dirname, '..');
+const suffix = randomUUID().replaceAll('-', '').slice(0, 12);
+const database = 'release_verify_' + suffix;
+const source = process.env.TEST_DATABASE_URL || process.env.DATABASE_URL;
+if (!source) throw Error('Cần TEST_DATABASE_URL có quyền CREATE DATABASE');
+const target = new URL(source); target.pathname = '/' + database;
+const admin = new Pool({ connectionString: source, connectionTimeoutMillis: 10000 });
+const pool = new Pool({ connectionString: target.toString() });
+const prisma = new PrismaClient({ adapter: new PrismaPg(pool) });
+const artifacts = path.join(root, 'test-results', 'release', suffix);
+fs.mkdirSync(artifacts, { recursive: true });
+let app, created = false;
+const checks = [], covered = new Set();
+async function main() {
+  if (process.argv.includes('--serve')) fs.rmSync(path.join(root,'test-results','browser-env.json'),{force:true});
+  await admin.query('CREATE DATABASE "' + database + '"'); created = true;
+  await exec(process.execPath, [require.resolve('prisma/build/index.js'), 'migrate', 'deploy'], { cwd: root, env: { ...process.env, DATABASE_URL: target.toString() } });
+  process.env.DATABASE_URL = target.toString();
+  process.env.JWT_SECRET = randomUUID() + randomUUID();
+  process.env.JWT_EXPIRES_IN = '1h';
+  process.env.CORS_ORIGINS = 'http://127.0.0.1:4173';
+  process.env.NODE_ENV = 'test';
+  const { AppModule } = require('../dist/app.module');
+  const { configureApplication } = require('../dist/common/configure-app');
+  await exec(process.execPath, [require.resolve('ts-node/dist/bin.js'), 'prisma/seed.ts'], { cwd: root, env: { ...process.env }, maxBuffer: 4 * 1024 * 1024 });
+  app = await NestFactory.create(AppModule, { logger: false }); configureApplication(app);
+  await app.listen(0, '127.0.0.1');
+  let base = (await app.getUrl()) + '/api';
+  const routes = [];
+  for (const module of app.get(ModulesContainer).values()) for (const wrapper of module.controllers.values()) {
+    const type = wrapper.metatype; if (!type) continue;
+    for (const key of Object.getOwnPropertyNames(type.prototype)) {
+      const handler = type.prototype[key]; if (typeof handler !== 'function') continue;
+      const tail = Reflect.getMetadata(PATH_METADATA, handler), verb = Reflect.getMetadata(METHOD_METADATA, handler);
+      if (tail === undefined || verb === undefined) continue;
+      const route = '/' + [Reflect.getMetadata(PATH_METADATA, type), tail].filter((part) => part && part !== '/').join('/');
+      const guards = [...(Reflect.getMetadata(GUARDS_METADATA,type)||[]), ...(Reflect.getMetadata(GUARDS_METADATA,handler)||[])];
+      routes.push({ method: RequestMethod[verb], path: route, private: guards.some((guard) => guard.name !== 'OptionalJwtGuard') });
+    }
+  }
+  async function request(method, route, token, body, expected = method === 'POST' ? 201 : 200) {
+    const response = await fetch(base + route, { method, headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}) }, body: body === undefined ? undefined : JSON.stringify(body) });
+    const text = await response.text(); let data; try { data=JSON.parse(text); } catch { data=text; }
+    assert.equal(response.status, expected, method + ' ' + route + ': ' + text.slice(0,1000));
+    assert.equal(response.headers.get('x-content-type-options'), 'nosniff');
+    for (const candidate of routes) if (candidate.method === method && new RegExp('^' + candidate.path.replace(/:[^/]+/g, '[^/]+') + '$').test(route.split('?')[0])) covered.add(method + ' ' + candidate.path);
+    checks.push({ method, path: route, status: response.status }); return data;
+  }
+  const login = async (email) => (await request('POST','/auth/login',null,{email,password:'admin123'})).accessToken;
+  const adminToken = await login('admin@vact.com');
+  const instructor = await login('instructor@vact.com');
+  const student = await login('learner@vact.com');
+  const me = await request('GET','/users/me',student);
+  const adminMe = await request('GET','/users/me',adminToken);
+  const instructorMe = await request('GET','/users/me',instructor);
+  await request('GET','/',null);
+  await request('GET','/health',null);
+  await request('GET','/auth/status',student);
+  await request('POST','/auth/logout',student,{});
+  await request('POST','/auth/register',null,{email:'release-'+suffix+'@test.example',password:'StudentProof123!',fullName:'Release student'},201);
+  await request('PATCH','/users/me',student,{fullName:'Học viên Demo',targetScore:900});
+  await request('GET','/users',adminToken);
+  assert.equal((await request('GET','/users?page=1&limit=2',adminToken)).items.length,2);
+  await request('GET','/users?page=0',adminToken,undefined,400);
+  const topics = (await request('GET','/topics?limit=100',null)).items;
+  await request('GET','/courses?limit=3',null);
+  const math = topics.find((topic)=>topic.name==='Toán');
+  await request('GET','/topics/'+math.id,null);
+  await request('GET','/topics/'+math.id+'/graph',null);
+  const recommendations = await request('GET','/users/me/recommendations',student);
+  assert.ok(recommendations.items.length >= 3, 'Demo must show at least three eligible recommendations');
+  await request('GET','/users/me/recommendations/'+math.id,student);
+  await request('GET','/users/me/recommendations?minutes=181',student,undefined,400);
+  await request('GET','/users/me/mastery',student);
+  await request('GET','/users/me/mastery/'+math.id,student);
+  await request('GET','/mastery/me',student);
+  await request('GET','/mastery/recommendations',student);
+  for (const route of routes.filter((route)=>route.private)) {
+    await request(route.method,route.path.replace(/:[^/]+/g,'missing'),null,undefined,401);
+  }
+  for (const [method,route,body] of [['POST','/questions',{}],['POST','/courses',{}],['POST','/exams',{title:'Denied exam'}],['PATCH','/chapters/chapter-1',{}],['DELETE','/chapters/chapter-1'],['GET','/instructor/courses'],['GET','/admin/stats'],['GET','/questions/missing/edit']]) await request(method,route,student,body,403);
+  await request('PATCH','/users/'+me.id+'/status',adminToken,{status:'LOCKED'});
+  await request('GET','/users/me',student,undefined,401);
+  await request('PATCH','/users/'+me.id+'/toggle-lock',adminToken,{});
+  await request('PATCH','/users/'+adminMe.id+'/status',adminToken,{status:'LOCKED'},400);
+
+  // Topic DAG writes execute real PostgreSQL advisory locks and reject reverse edges.
+  const t1=await request('POST','/topics',instructor,{name:'Release basic '+suffix});
+  const t2=await request('POST','/topics',instructor,{name:'Release advanced '+suffix});
+  await request('PATCH','/topics/'+t1.id,instructor,{description:'Integration proof'});
+  await request('POST','/topics/'+t2.id+'/prerequisites',instructor,{prerequisiteId:t1.id});
+  await request('POST','/topics/'+t1.id+'/prerequisites',instructor,{prerequisiteId:t2.id},400);
+  const course=await request('POST','/courses',instructor,{title:'Release temporary course',topicIds:[t2.id]});
+  await request('GET','/courses/'+course.id+'/edit',instructor);
+  await request('GET','/courses/'+course.id,null,undefined,404);
+  await request('PATCH','/courses/'+course.id,instructor,{status:'PUBLISHED'},403);
+  await request('PATCH','/admin/courses/'+course.id+'/status',adminToken,{status:'PUBLISHED'});
+  await request('POST','/courses/'+course.id+'/enroll',student,{},403);
+  await prisma.topicMastery.upsert({where:{userId_topicId:{userId:me.id,topicId:t1.id}},create:{userId:me.id,topicId:t1.id,masteryScore:1300},update:{masteryScore:1300}});
+  await request('POST','/courses/'+course.id+'/enroll',student,{});
+  await request('POST','/courses/'+course.id+'/enroll',student,{});
+  assert.equal(await prisma.enrollment.count({where:{userId:me.id,courseId:course.id}}),1);
+  await request('GET','/users/me/enrollments',student);
+  await request('PATCH','/courses/'+course.id,instructor,{description:'Updated course'});
+  await request('POST','/courses/'+course.id+'/topics',instructor,{topicIds:[math.id]});
+  await request('DELETE','/courses/'+course.id+'/topics/'+math.id,instructor);
+  const c2=await request('POST','/courses',instructor,{title:'Release prerequisite course'});
+  await request('POST','/courses/'+course.id+'/prerequisites',instructor,{prerequisiteId:c2.id});
+  await request('POST','/courses/'+c2.id+'/prerequisites',instructor,{prerequisiteId:course.id},400);
+  await request('GET','/courses/'+course.id+'/resume',student,undefined,403);
+  await request('DELETE','/courses/'+course.id+'/prerequisites/'+c2.id,instructor);
+  await request('DELETE','/courses/'+c2.id,instructor);
+  const chapter=await request('POST','/courses/'+course.id+'/chapters',instructor,{title:'Release chapter',order:1});
+  await request('PATCH','/chapters/'+chapter.id,instructor,{title:'Release chapter edited'});
+  await request('GET','/courses/'+course.id+'/chapters',null);
+  await request('GET','/chapters/'+chapter.id,null);
+  const l1=await request('POST','/chapters/'+chapter.id+'/lessons',instructor,{title:'First lesson',content:'Protected text one',order:1});
+  const l2=await request('POST','/chapters/'+chapter.id+'/lessons',instructor,{title:'Second lesson',content:'Protected text two',order:2});
+  await request('GET','/courses/'+course.id+'/lessons',null);
+  const metadata=await request('GET','/chapters/'+chapter.id+'/lessons',null);
+  assert.ok(metadata.every((lesson)=>!('content' in lesson)&&!('materials' in lesson)));
+  await request('GET','/lessons/'+l2.id,student,undefined,403);
+  const material=await request('POST','/lessons/'+l1.id+'/materials',instructor,{type:'TEXT',title:'Release material',content:'Example solution'});
+  await request('PATCH','/materials/'+material.id,instructor,{title:'Updated material'});
+  await request('GET','/lessons/'+l1.id,student);
+  await request('GET','/lessons/'+l1.id+'/materials',student);
+  await request('GET','/materials/'+material.id,student);
+  await request('POST','/lessons/'+l1.id+'/complete',student,{});
+  assert.equal((await request('GET','/courses/'+course.id+'/resume',student)).nextLesson.id,l2.id);
+  await request('GET','/lessons/'+l2.id,student);
+  await request('PATCH','/lessons/'+l2.id,instructor,{title:'Second lesson edited'});
+  await request('DELETE','/materials/'+material.id,instructor);
+  await request('DELETE','/lessons/'+l2.id,instructor);
+  // A different instructor is rejected before reading students/results.
+  const outsider=await prisma.user.create({data:{email:'other-'+suffix+'@test.example',passwordHash:instructorMe.passwordHash||'unused',role:'INSTRUCTOR',status:'ACTIVE'}});
+  const outsiderToken=await app.get(require('@nestjs/jwt').JwtService).signAsync({sub:outsider.id});
+  await request('GET','/instructor/courses/'+course.id+'/students',outsiderToken,undefined,403);
+  await request('GET','/instructor/courses/'+course.id+'/results',outsiderToken,undefined,403);
+  await request('GET','/instructor/courses',instructor);
+  await request('GET','/instructor/courses/'+course.id+'/students',instructor);
+  await request('GET','/instructor/courses/course-1/results',instructor);
+  await request('DELETE','/topics/'+t2.id+'/prerequisites/'+t1.id,instructor);
+  const questionBody={content:'Release question: choose the first option.',type:'MULTIPLE_CHOICE',topicId:t1.id,difficulty:0.5,options:[{content:'Correct',isCorrect:true,order:0},{content:'Wrong',isCorrect:false,order:1}]};
+  const q=await request('POST','/questions',instructor,questionBody);
+  const publicQ=await request('GET','/questions/'+q.id,null);
+  assert.equal(publicQ.options.some((option)=>'isCorrect' in option),false);
+  const editable=await request('GET','/questions/'+q.id+'/edit',instructor); assert.equal(editable.options[0].isCorrect,true);
+  await request('PATCH','/questions/'+q.id,instructor,{explanation:'A saved explanation'});
+  await request('GET','/questions?limit=2',null);
+  const removable=await request('POST','/questions',instructor,{...questionBody,content:'Unused temporary removable question'});
+  await request('DELETE','/questions/'+removable.id,instructor);
+  await request('DELETE','/questions/'+removable.id,instructor,undefined,404);
+  const examList=await request('GET','/exams',null); assert.ok(examList.length>=3);
+  const examId=examList[0].id;
+  await request('GET','/exams/'+examId,null);
+  await request('GET','/exams/'+examId+'/questions',null);
+  await request('POST','/exams',instructor,{title:'Release authored exam'});
+  await request('POST','/exams',instructor,{title:'x'},400);
+  const placement=await request('POST','/assessments/placement',student,{topicIds:[t1.id],questionCount:1});
+  await request('GET','/attempts/'+placement.attemptId,student);
+  const attempt=await request('POST','/attempts',student,{topicIds:[t1.id],questionCount:1});
+  await request('PUT','/attempts/'+attempt.attemptId+'/answers/'+q.id,student,{selectedOptionIds:[q.options[0].id],timeSpent:3});
+  await request('POST','/attempts/'+attempt.attemptId+'/submit',student,{});
+  await request('POST','/attempts/'+attempt.attemptId+'/submit',student,{});
+  await request('GET','/attempts/'+attempt.attemptId+'/results',student);
+  await request('GET','/attempts/'+attempt.attemptId+'/analysis',student);
+  await request('GET','/attempts/history',student);
+  const ongoing = await request('GET','/attempts/history?status=IN_PROGRESS',student);
+  assert.ok(ongoing.some((row)=>row.id===placement.attemptId));
+  await request('DELETE','/questions/'+q.id,instructor,undefined,409);
+  await request('GET','/admin/stats',adminToken);
+  await request('GET','/admin/courses',adminToken);
+  const report=await prisma.report.create({data:{reporterId:me.id,targetId:course.id,targetType:'COURSE',reason:'Release test report'}});
+  await request('GET','/admin/reports',adminToken);
+  await request('PATCH','/admin/reports/'+report.id+'/resolve',adminToken,{});
+  assert.equal((await prisma.report.findUnique({where:{id:report.id}})).isResolved,true);
+  const audit=await request('GET','/admin/audit-logs',adminToken); assert.ok(audit.total>=4);
+  // Exercise real deletion routes on empty author-owned content.
+  const deleteCourse=await request('POST','/courses',instructor,{title:'Delete only empty course'});
+  const deleteChapter=await request('POST','/courses/'+deleteCourse.id+'/chapters',instructor,{title:'Delete chapter'});
+  await request('DELETE','/chapters/'+deleteChapter.id,instructor);
+  await request('DELETE','/courses/'+deleteCourse.id,instructor);
+  const deleteTopic=await request('POST','/topics',instructor,{name:'Delete unused '+suffix});
+  await request('DELETE','/topics/'+deleteTopic.id,instructor);
+  const spec=await request('GET','/openapi.json',null);
+  for (const dto of ['UpdateQuestionDto','UpdateLessonDto','UpdateMaterialDto','UpdateTopicDto','UpdateChapterDto']) assert.ok(Object.keys(spec.components.schemas[dto]?.properties||{}).length>0,'Missing request schema: '+dto);
+  await request('GET','/docs/',null);
+  const missing=routes.filter((route)=>!covered.has(route.method+' '+route.path));
+  assert.deepEqual(missing,[], 'Every registered controller endpoint must be exercised');
+  fs.writeFileSync(path.join(artifacts,'openapi.json'),JSON.stringify(spec,null,2));
+  const load=await exec(process.execPath,[path.join(root,'test/submit-load.mjs')],{cwd:root,env:{...process.env,LOAD_CONFIRM:'disposable-data',LOAD_BASE_URL:base,LOAD_TOKEN:student,LOAD_TOPIC_ID:t1.id,LOAD_CONCURRENCY:'50'},timeout:180000,maxBuffer:2*1024*1024});
+  const loadReport=JSON.parse(load.stdout); assert.equal(loadReport.status,'PASS');
+  const beforeLoad = (await prisma.topicMastery.findUnique({where:{userId_topicId:{userId:me.id,topicId:t1.id}}}));
+  // One answered proof attempt plus fifty identical correct answers, starting at 1300.
+  const { updateRating } = require('../dist/mastery/elo');
+  let expectedRating = 1300;
+  for(let index=0;index<51;index++) expectedRating=updateRating(expectedRating,0.5,true);
+  assert.equal(beforeLoad.masteryScore,expectedRating,'Concurrent Elo must match serial grading exactly for identical events');
+  loadReport.serialEloMatch=true;
+  fs.writeFileSync(path.join(artifacts,'load-report.json'),JSON.stringify(loadReport,null,2));
+  const proof={status:'PASS',createdAt:new Date().toISOString(),scope:'Disposable local PostgreSQL; real HTTP/JWT/transactions, not production',routes:routes.length,covered:covered.size,assertions:checks.length,checks,load:loadReport};
+  fs.writeFileSync(path.join(artifacts,'report.json'),JSON.stringify(proof,null,2));
+  console.log('Release INTEGRATION PASS: '+covered.size+' routes; '+checks.length+' HTTP checks; load '+loadReport.concurrency+'. Report: '+path.relative(root,path.join(artifacts,'report.json')));
+  if (process.argv.includes('--serve')) {
+    // Fresh limiter state for browser QA. Retain only the disposable test database.
+    await app.close(); app=await NestFactory.create(AppModule,{logger:false}); configureApplication(app);
+    await app.listen(Number(process.env.RELEASE_TEST_PORT||3300),'127.0.0.1');
+    base=(await app.getUrl())+'/api';
+    fs.writeFileSync(path.join(root,'test-results','browser-env.json'),JSON.stringify({baseUrl:base,report:path.relative(root,artifacts)}));
+    console.log('BROWSER_TEST_READY '+base);
+    await new Promise((resolve)=>{process.once('SIGINT',resolve);process.once('SIGTERM',resolve);});
+  }
+}
+main().catch((error)=>{ console.error(error); process.exitCode=1; }).finally(async()=>{
+  if(app) await app.close(); await prisma.$disconnect(); await pool.end();
+  if(created){assert.match(database,/^release_verify_[a-f0-9]{12}$/);await admin.query('DROP DATABASE "'+database+'" WITH (FORCE)');}
+  await admin.end();
+});

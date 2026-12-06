@@ -1,0 +1,2088 @@
+{
+  "schema_version": 1,
+  "diagram_type": "erd",
+  "meta": {
+    "title": "V ACT Database ERD",
+    "subtitle": "Toàn bộ bảng nghiệp vụ và cột vật lý theo Prisma schema. FK Restrict giữ dữ liệu học và bài làm; selectedOptionIds là mảng, không phải FK.",
+    "locale": "en",
+    "quality_profile": "standard",
+    "output": ".archify/erd-vact-final-20261206-230000/vact-erd.html",
+    "repository": {
+      "url": "https://github.com/phuong-tran2006/Competency-assessment-test-preparation",
+      "revision": "19e78e9fd84697b3b3029aa674b43a26b73bbca7",
+      "link_mode": "local-only"
+    }
+  },
+  "layout": {
+    "mode": "grid",
+    "gapX": 24,
+    "gapY": 24,
+    "rowH": 16
+  },
+  "entities": [
+    {
+      "id": "User",
+      "label": "users",
+      "tag": "Tài khoản",
+      "row": 0,
+      "col": 0,
+      "width": 270,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "text",
+          "key": [
+            "pk"
+          ]
+        },
+        {
+          "name": "email",
+          "type": "text",
+          "key": [
+            "uk"
+          ]
+        },
+        {
+          "name": "passwordHash",
+          "type": "text"
+        },
+        {
+          "name": "fullName",
+          "type": "text NULL"
+        },
+        {
+          "name": "targetScore",
+          "type": "integer NULL"
+        },
+        {
+          "name": "role",
+          "type": "Role"
+        },
+        {
+          "name": "status",
+          "type": "UserStatus"
+        },
+        {
+          "name": "createdAt",
+          "type": "timestamp(3)"
+        },
+        {
+          "name": "updatedAt",
+          "type": "timestamp(3)"
+        }
+      ],
+      "sources": [
+        {
+          "path": "apps/backend/prisma/schema.prisma",
+          "line": 35,
+          "end_line": 60
+        }
+      ]
+    },
+    {
+      "id": "Notification",
+      "label": "notifications",
+      "tag": "Tài khoản",
+      "row": 1,
+      "col": 0,
+      "width": 270,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "text",
+          "key": [
+            "pk"
+          ]
+        },
+        {
+          "name": "userId",
+          "type": "text",
+          "key": [
+            "fk"
+          ],
+          "references": "User.id"
+        },
+        {
+          "name": "title",
+          "type": "text"
+        },
+        {
+          "name": "message",
+          "type": "text"
+        },
+        {
+          "name": "isRead",
+          "type": "boolean"
+        },
+        {
+          "name": "createdAt",
+          "type": "timestamp(3)"
+        }
+      ],
+      "sources": [
+        {
+          "path": "apps/backend/prisma/schema.prisma",
+          "line": 394,
+          "end_line": 406
+        }
+      ]
+    },
+    {
+      "id": "AuditLog",
+      "label": "audit_logs",
+      "tag": "Tài khoản",
+      "row": 2,
+      "col": 0,
+      "width": 270,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "text",
+          "key": [
+            "pk"
+          ]
+        },
+        {
+          "name": "adminId",
+          "type": "text NULL",
+          "key": [
+            "fk"
+          ],
+          "references": "User.id"
+        },
+        {
+          "name": "action",
+          "type": "text"
+        },
+        {
+          "name": "details",
+          "type": "text NULL"
+        },
+        {
+          "name": "createdAt",
+          "type": "timestamp(3)"
+        }
+      ],
+      "sources": [
+        {
+          "path": "apps/backend/prisma/schema.prisma",
+          "line": 424,
+          "end_line": 434
+        }
+      ]
+    },
+    {
+      "id": "Report",
+      "label": "reports",
+      "tag": "Tài khoản",
+      "row": 3,
+      "col": 0,
+      "width": 270,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "text",
+          "key": [
+            "pk"
+          ]
+        },
+        {
+          "name": "reporterId",
+          "type": "text",
+          "key": [
+            "fk"
+          ],
+          "references": "User.id"
+        },
+        {
+          "name": "targetId",
+          "type": "text"
+        },
+        {
+          "name": "targetType",
+          "type": "text"
+        },
+        {
+          "name": "reason",
+          "type": "text"
+        },
+        {
+          "name": "isResolved",
+          "type": "boolean"
+        },
+        {
+          "name": "createdAt",
+          "type": "timestamp(3)"
+        }
+      ],
+      "sources": [
+        {
+          "path": "apps/backend/prisma/schema.prisma",
+          "line": 409,
+          "end_line": 421
+        }
+      ]
+    },
+    {
+      "id": "Course",
+      "label": "courses",
+      "tag": "Học liệu",
+      "row": 0,
+      "col": 1,
+      "width": 270,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "text",
+          "key": [
+            "pk"
+          ]
+        },
+        {
+          "name": "title",
+          "type": "text"
+        },
+        {
+          "name": "description",
+          "type": "text NULL"
+        },
+        {
+          "name": "instructorId",
+          "type": "text",
+          "key": [
+            "fk"
+          ],
+          "references": "User.id"
+        },
+        {
+          "name": "status",
+          "type": "CourseStatus"
+        },
+        {
+          "name": "createdAt",
+          "type": "timestamp(3)"
+        },
+        {
+          "name": "updatedAt",
+          "type": "timestamp(3)"
+        }
+      ],
+      "sources": [
+        {
+          "path": "apps/backend/prisma/schema.prisma",
+          "line": 62,
+          "end_line": 82
+        }
+      ]
+    },
+    {
+      "id": "Chapter",
+      "label": "chapters",
+      "tag": "Học liệu",
+      "row": 1,
+      "col": 1,
+      "width": 270,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "text",
+          "key": [
+            "pk"
+          ]
+        },
+        {
+          "name": "courseId",
+          "type": "text",
+          "key": [
+            "fk",
+            "uk"
+          ],
+          "references": "Course.id"
+        },
+        {
+          "name": "title",
+          "type": "text"
+        },
+        {
+          "name": "order",
+          "type": "integer",
+          "key": [
+            "uk"
+          ]
+        },
+        {
+          "name": "createdAt",
+          "type": "timestamp(3)"
+        },
+        {
+          "name": "updatedAt",
+          "type": "timestamp(3)"
+        }
+      ],
+      "sources": [
+        {
+          "path": "apps/backend/prisma/schema.prisma",
+          "line": 84,
+          "end_line": 98
+        }
+      ]
+    },
+    {
+      "id": "Lesson",
+      "label": "lessons",
+      "tag": "Học liệu",
+      "row": 2,
+      "col": 1,
+      "width": 270,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "text",
+          "key": [
+            "pk"
+          ]
+        },
+        {
+          "name": "chapterId",
+          "type": "text",
+          "key": [
+            "fk",
+            "uk"
+          ],
+          "references": "Chapter.id"
+        },
+        {
+          "name": "title",
+          "type": "text"
+        },
+        {
+          "name": "content",
+          "type": "text NULL"
+        },
+        {
+          "name": "order",
+          "type": "integer",
+          "key": [
+            "uk"
+          ]
+        },
+        {
+          "name": "createdAt",
+          "type": "timestamp(3)"
+        },
+        {
+          "name": "updatedAt",
+          "type": "timestamp(3)"
+        }
+      ],
+      "sources": [
+        {
+          "path": "apps/backend/prisma/schema.prisma",
+          "line": 100,
+          "end_line": 118
+        }
+      ]
+    },
+    {
+      "id": "Material",
+      "label": "materials",
+      "tag": "Học liệu",
+      "row": 3,
+      "col": 1,
+      "width": 270,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "text",
+          "key": [
+            "pk"
+          ]
+        },
+        {
+          "name": "lessonId",
+          "type": "text",
+          "key": [
+            "fk"
+          ],
+          "references": "Lesson.id"
+        },
+        {
+          "name": "type",
+          "type": "MaterialType"
+        },
+        {
+          "name": "title",
+          "type": "text NULL"
+        },
+        {
+          "name": "content",
+          "type": "text NULL"
+        },
+        {
+          "name": "url",
+          "type": "text NULL"
+        },
+        {
+          "name": "order",
+          "type": "integer"
+        },
+        {
+          "name": "createdAt",
+          "type": "timestamp(3)"
+        },
+        {
+          "name": "updatedAt",
+          "type": "timestamp(3)"
+        }
+      ],
+      "sources": [
+        {
+          "path": "apps/backend/prisma/schema.prisma",
+          "line": 120,
+          "end_line": 136
+        }
+      ]
+    },
+    {
+      "id": "Topic",
+      "label": "topics",
+      "tag": "Đồ thị",
+      "row": 0,
+      "col": 2,
+      "width": 270,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "text",
+          "key": [
+            "pk"
+          ]
+        },
+        {
+          "name": "name",
+          "type": "text",
+          "key": [
+            "uk"
+          ]
+        },
+        {
+          "name": "description",
+          "type": "text NULL"
+        },
+        {
+          "name": "createdAt",
+          "type": "timestamp(3)"
+        },
+        {
+          "name": "updatedAt",
+          "type": "timestamp(3)"
+        }
+      ],
+      "sources": [
+        {
+          "path": "apps/backend/prisma/schema.prisma",
+          "line": 138,
+          "end_line": 154
+        }
+      ]
+    },
+    {
+      "id": "CourseTopic",
+      "label": "course_topics",
+      "tag": "Đồ thị",
+      "row": 1,
+      "col": 2,
+      "width": 270,
+      "attributes": [
+        {
+          "name": "courseId",
+          "type": "text",
+          "key": [
+            "pk",
+            "fk"
+          ],
+          "references": "Course.id"
+        },
+        {
+          "name": "topicId",
+          "type": "text",
+          "key": [
+            "pk",
+            "fk"
+          ],
+          "references": "Topic.id"
+        },
+        {
+          "name": "order",
+          "type": "integer"
+        },
+        {
+          "name": "createdAt",
+          "type": "timestamp(3)"
+        }
+      ],
+      "sources": [
+        {
+          "path": "apps/backend/prisma/schema.prisma",
+          "line": 170,
+          "end_line": 182
+        }
+      ]
+    },
+    {
+      "id": "TopicPrerequisite",
+      "label": "topic_prerequisites",
+      "tag": "Đồ thị",
+      "row": 2,
+      "col": 2,
+      "width": 270,
+      "attributes": [
+        {
+          "name": "topicId",
+          "type": "text",
+          "key": [
+            "pk",
+            "fk"
+          ],
+          "references": "Topic.id"
+        },
+        {
+          "name": "prerequisiteId",
+          "type": "text",
+          "key": [
+            "pk",
+            "fk"
+          ],
+          "references": "Topic.id"
+        },
+        {
+          "name": "createdAt",
+          "type": "timestamp(3)"
+        }
+      ],
+      "sources": [
+        {
+          "path": "apps/backend/prisma/schema.prisma",
+          "line": 156,
+          "end_line": 167
+        }
+      ]
+    },
+    {
+      "id": "CoursePrerequisite",
+      "label": "course_prerequisites",
+      "tag": "Đồ thị",
+      "row": 3,
+      "col": 2,
+      "width": 270,
+      "attributes": [
+        {
+          "name": "courseId",
+          "type": "text",
+          "key": [
+            "pk",
+            "fk"
+          ],
+          "references": "Course.id"
+        },
+        {
+          "name": "prerequisiteId",
+          "type": "text",
+          "key": [
+            "pk",
+            "fk"
+          ],
+          "references": "Course.id"
+        }
+      ],
+      "sources": [
+        {
+          "path": "apps/backend/prisma/schema.prisma",
+          "line": 184,
+          "end_line": 194
+        }
+      ]
+    },
+    {
+      "id": "Exam",
+      "label": "exams",
+      "tag": "Đề và câu hỏi",
+      "row": 0,
+      "col": 3,
+      "width": 270,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "text",
+          "key": [
+            "pk"
+          ]
+        },
+        {
+          "name": "title",
+          "type": "text"
+        },
+        {
+          "name": "description",
+          "type": "text NULL"
+        },
+        {
+          "name": "createdAt",
+          "type": "timestamp(3)"
+        },
+        {
+          "name": "updatedAt",
+          "type": "timestamp(3)"
+        }
+      ],
+      "sources": [
+        {
+          "path": "apps/backend/prisma/schema.prisma",
+          "line": 231,
+          "end_line": 241
+        }
+      ]
+    },
+    {
+      "id": "ExamQuestion",
+      "label": "exam_questions",
+      "tag": "Đề và câu hỏi",
+      "row": 1,
+      "col": 3,
+      "width": 270,
+      "attributes": [
+        {
+          "name": "examId",
+          "type": "text",
+          "key": [
+            "pk",
+            "fk"
+          ],
+          "references": "Exam.id"
+        },
+        {
+          "name": "questionId",
+          "type": "text",
+          "key": [
+            "pk",
+            "fk"
+          ],
+          "references": "Question.id"
+        },
+        {
+          "name": "order",
+          "type": "integer"
+        }
+      ],
+      "sources": [
+        {
+          "path": "apps/backend/prisma/schema.prisma",
+          "line": 243,
+          "end_line": 255
+        }
+      ]
+    },
+    {
+      "id": "Question",
+      "label": "questions",
+      "tag": "Đề và câu hỏi",
+      "row": 2,
+      "col": 3,
+      "width": 270,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "text",
+          "key": [
+            "pk"
+          ]
+        },
+        {
+          "name": "content",
+          "type": "text"
+        },
+        {
+          "name": "explanation",
+          "type": "text NULL"
+        },
+        {
+          "name": "type",
+          "type": "QuestionType"
+        },
+        {
+          "name": "difficulty",
+          "type": "double precision"
+        },
+        {
+          "name": "source",
+          "type": "text NULL"
+        },
+        {
+          "name": "license",
+          "type": "text NULL"
+        },
+        {
+          "name": "topicId",
+          "type": "text",
+          "key": [
+            "fk"
+          ],
+          "references": "Topic.id"
+        },
+        {
+          "name": "createdAt",
+          "type": "timestamp(3)"
+        },
+        {
+          "name": "updatedAt",
+          "type": "timestamp(3)"
+        }
+      ],
+      "sources": [
+        {
+          "path": "apps/backend/prisma/schema.prisma",
+          "line": 195,
+          "end_line": 215
+        }
+      ]
+    },
+    {
+      "id": "QuestionOption",
+      "label": "question_options",
+      "tag": "Đề và câu hỏi",
+      "row": 3,
+      "col": 3,
+      "width": 270,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "text",
+          "key": [
+            "pk"
+          ]
+        },
+        {
+          "name": "questionId",
+          "type": "text",
+          "key": [
+            "fk",
+            "uk"
+          ],
+          "references": "Question.id"
+        },
+        {
+          "name": "content",
+          "type": "text"
+        },
+        {
+          "name": "isCorrect",
+          "type": "boolean"
+        },
+        {
+          "name": "order",
+          "type": "integer",
+          "key": [
+            "uk"
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "path": "apps/backend/prisma/schema.prisma",
+          "line": 217,
+          "end_line": 229
+        }
+      ]
+    },
+    {
+      "id": "ExamAttempt",
+      "label": "exam_attempts",
+      "tag": "Bài làm",
+      "row": 0,
+      "col": 4,
+      "width": 275,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "text",
+          "key": [
+            "pk"
+          ]
+        },
+        {
+          "name": "userId",
+          "type": "text NULL",
+          "key": [
+            "fk"
+          ],
+          "references": "User.id"
+        },
+        {
+          "name": "examId",
+          "type": "text NULL",
+          "key": [
+            "fk"
+          ],
+          "references": "Exam.id"
+        },
+        {
+          "name": "status",
+          "type": "AttemptStatus"
+        },
+        {
+          "name": "startedAt",
+          "type": "timestamp(3)"
+        },
+        {
+          "name": "deadlineAt",
+          "type": "timestamp(3) NULL"
+        },
+        {
+          "name": "submittedAt",
+          "type": "timestamp(3) NULL"
+        },
+        {
+          "name": "masteryUpdatedAt",
+          "type": "timestamp(3) NULL"
+        },
+        {
+          "name": "timeLimit",
+          "type": "integer NULL"
+        },
+        {
+          "name": "score",
+          "type": "double precision"
+        },
+        {
+          "name": "weightedScore",
+          "type": "double precision"
+        },
+        {
+          "name": "total",
+          "type": "integer"
+        }
+      ],
+      "sources": [
+        {
+          "path": "apps/backend/prisma/schema.prisma",
+          "line": 257,
+          "end_line": 282
+        }
+      ]
+    },
+    {
+      "id": "ExamAnswer",
+      "label": "exam_answers",
+      "tag": "Bài làm",
+      "row": 1,
+      "col": 4,
+      "width": 360,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "text",
+          "key": [
+            "pk"
+          ]
+        },
+        {
+          "name": "attemptId",
+          "type": "text",
+          "key": [
+            "fk",
+            "uk"
+          ],
+          "references": "ExamAttempt.id"
+        },
+        {
+          "name": "questionId",
+          "type": "text",
+          "key": [
+            "fk",
+            "uk"
+          ],
+          "references": "Question.id"
+        },
+        {
+          "name": "isCorrect",
+          "type": "boolean"
+        },
+        {
+          "name": "timeSpent",
+          "type": "integer"
+        },
+        {
+          "name": "questionSnapshot",
+          "type": "jsonb NULL"
+        },
+        {
+          "name": "difficultyAtSubmission",
+          "type": "double precision NULL"
+        },
+        {
+          "name": "topicIdAtSubmission",
+          "type": "text NULL",
+          "key": [
+            "fk"
+          ],
+          "references": "Topic.id"
+        },
+        {
+          "name": "selectedOptionIds",
+          "type": "text[]"
+        }
+      ],
+      "sources": [
+        {
+          "path": "apps/backend/prisma/schema.prisma",
+          "line": 284,
+          "end_line": 304
+        }
+      ]
+    },
+    {
+      "id": "AttemptTopicResult",
+      "label": "attempt_topic_results",
+      "tag": "Bài làm",
+      "row": 2,
+      "col": 4,
+      "width": 270,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "text",
+          "key": [
+            "pk"
+          ]
+        },
+        {
+          "name": "attemptId",
+          "type": "text",
+          "key": [
+            "fk",
+            "uk"
+          ],
+          "references": "ExamAttempt.id"
+        },
+        {
+          "name": "topicId",
+          "type": "text",
+          "key": [
+            "fk",
+            "uk"
+          ],
+          "references": "Topic.id"
+        },
+        {
+          "name": "correct",
+          "type": "integer"
+        },
+        {
+          "name": "total",
+          "type": "integer"
+        },
+        {
+          "name": "weightedScore",
+          "type": "double precision"
+        },
+        {
+          "name": "timeSpent",
+          "type": "integer"
+        },
+        {
+          "name": "createdAt",
+          "type": "timestamp(3)"
+        }
+      ],
+      "sources": [
+        {
+          "path": "apps/backend/prisma/schema.prisma",
+          "line": 306,
+          "end_line": 323
+        }
+      ]
+    },
+    {
+      "id": "Enrollment",
+      "label": "enrollments",
+      "tag": "Tiến độ",
+      "row": 0,
+      "col": 5,
+      "width": 270,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "text",
+          "key": [
+            "pk"
+          ]
+        },
+        {
+          "name": "userId",
+          "type": "text",
+          "key": [
+            "fk",
+            "uk"
+          ],
+          "references": "User.id"
+        },
+        {
+          "name": "courseId",
+          "type": "text",
+          "key": [
+            "fk",
+            "uk"
+          ],
+          "references": "Course.id"
+        },
+        {
+          "name": "enrolledAt",
+          "type": "timestamp(3)"
+        }
+      ],
+      "sources": [
+        {
+          "path": "apps/backend/prisma/schema.prisma",
+          "line": 344,
+          "end_line": 357
+        }
+      ]
+    },
+    {
+      "id": "LessonProgress",
+      "label": "lesson_progress",
+      "tag": "Tiến độ",
+      "row": 1,
+      "col": 5,
+      "width": 270,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "text",
+          "key": [
+            "pk"
+          ]
+        },
+        {
+          "name": "userId",
+          "type": "text",
+          "key": [
+            "fk",
+            "uk"
+          ],
+          "references": "User.id"
+        },
+        {
+          "name": "lessonId",
+          "type": "text",
+          "key": [
+            "fk",
+            "uk"
+          ],
+          "references": "Lesson.id"
+        },
+        {
+          "name": "isCompleted",
+          "type": "boolean"
+        },
+        {
+          "name": "completedAt",
+          "type": "timestamp(3) NULL"
+        },
+        {
+          "name": "createdAt",
+          "type": "timestamp(3)"
+        },
+        {
+          "name": "updatedAt",
+          "type": "timestamp(3)"
+        }
+      ],
+      "sources": [
+        {
+          "path": "apps/backend/prisma/schema.prisma",
+          "line": 360,
+          "end_line": 375
+        }
+      ]
+    },
+    {
+      "id": "TopicMastery",
+      "label": "topic_masteries",
+      "tag": "Tiến độ",
+      "row": 2,
+      "col": 5,
+      "width": 270,
+      "attributes": [
+        {
+          "name": "id",
+          "type": "text",
+          "key": [
+            "pk"
+          ]
+        },
+        {
+          "name": "userId",
+          "type": "text",
+          "key": [
+            "fk",
+            "uk"
+          ],
+          "references": "User.id"
+        },
+        {
+          "name": "topicId",
+          "type": "text",
+          "key": [
+            "fk",
+            "uk"
+          ],
+          "references": "Topic.id"
+        },
+        {
+          "name": "masteryScore",
+          "type": "double precision"
+        },
+        {
+          "name": "attempts",
+          "type": "integer"
+        },
+        {
+          "name": "createdAt",
+          "type": "timestamp(3)"
+        },
+        {
+          "name": "updatedAt",
+          "type": "timestamp(3)"
+        }
+      ],
+      "sources": [
+        {
+          "path": "apps/backend/prisma/schema.prisma",
+          "line": 325,
+          "end_line": 341
+        }
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "id": "Notification_userId",
+      "from": "Notification",
+      "to": "User",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "toOptional": false,
+      "fromOptional": true,
+      "fromSide": "left",
+      "toSide": "left",
+      "route": "auto",
+      "via": [
+        [
+          22,
+          358
+        ],
+        [
+          22,
+          8
+        ],
+        [
+          22,
+          8
+        ],
+        [
+          22,
+          130
+        ]
+      ]
+    },
+    {
+      "id": "AuditLog_adminId",
+      "from": "AuditLog",
+      "to": "User",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "toOptional": true,
+      "fromOptional": true,
+      "fromSide": "left",
+      "toSide": "left",
+      "route": "auto",
+      "via": [
+        [
+          22,
+          554
+        ],
+        [
+          22,
+          5
+        ],
+        [
+          22,
+          5
+        ],
+        [
+          22,
+          130
+        ]
+      ]
+    },
+    {
+      "id": "Report_reporterId",
+      "from": "Report",
+      "to": "User",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "toOptional": false,
+      "fromOptional": true,
+      "fromSide": "left",
+      "toSide": "left",
+      "route": "auto",
+      "via": [
+        [
+          22,
+          790
+        ],
+        [
+          22,
+          2
+        ],
+        [
+          22,
+          2
+        ],
+        [
+          22,
+          130
+        ]
+      ]
+    },
+    {
+      "id": "Course_instructorId",
+      "from": "Course",
+      "to": "User",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "toOptional": false,
+      "fromOptional": true,
+      "fromSide": "left",
+      "toSide": "left",
+      "route": "auto",
+      "via": [
+        [
+          316,
+          114
+        ],
+        [
+          316,
+          8
+        ],
+        [
+          22,
+          8
+        ],
+        [
+          22,
+          130
+        ]
+      ]
+    },
+    {
+      "id": "Chapter_courseId",
+      "from": "Chapter",
+      "to": "Course",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "toOptional": false,
+      "fromOptional": true,
+      "fromSide": "left",
+      "toSide": "left",
+      "route": "auto",
+      "via": [
+        [
+          316,
+          358
+        ],
+        [
+          316,
+          5
+        ],
+        [
+          316,
+          5
+        ],
+        [
+          316,
+          114
+        ]
+      ]
+    },
+    {
+      "id": "Lesson_chapterId",
+      "from": "Lesson",
+      "to": "Chapter",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "toOptional": false,
+      "fromOptional": true,
+      "fromSide": "left",
+      "toSide": "left",
+      "route": "auto",
+      "via": [
+        [
+          316,
+          570
+        ],
+        [
+          316,
+          2
+        ],
+        [
+          316,
+          2
+        ],
+        [
+          316,
+          358
+        ]
+      ]
+    },
+    {
+      "id": "Material_lessonId",
+      "from": "Material",
+      "to": "Lesson",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "toOptional": false,
+      "fromOptional": true,
+      "fromSide": "left",
+      "toSide": "left",
+      "route": "auto",
+      "via": [
+        [
+          316,
+          806
+        ],
+        [
+          316,
+          8
+        ],
+        [
+          316,
+          8
+        ],
+        [
+          316,
+          570
+        ]
+      ]
+    },
+    {
+      "id": "CourseTopic_courseId",
+      "from": "CourseTopic",
+      "to": "Course",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "toOptional": false,
+      "fromOptional": true,
+      "fromSide": "left",
+      "toSide": "left",
+      "route": "auto",
+      "via": [
+        [
+          610,
+          342
+        ],
+        [
+          610,
+          5
+        ],
+        [
+          316,
+          5
+        ],
+        [
+          316,
+          114
+        ]
+      ]
+    },
+    {
+      "id": "CourseTopic_topicId",
+      "from": "CourseTopic",
+      "to": "Topic",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "toOptional": false,
+      "fromOptional": true,
+      "fromSide": "left",
+      "toSide": "left",
+      "route": "auto",
+      "via": [
+        [
+          610,
+          342
+        ],
+        [
+          610,
+          2
+        ],
+        [
+          610,
+          2
+        ],
+        [
+          610,
+          98
+        ]
+      ]
+    },
+    {
+      "id": "TopicPrerequisite_topicId",
+      "from": "TopicPrerequisite",
+      "to": "Topic",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "toOptional": false,
+      "fromOptional": true,
+      "fromSide": "left",
+      "toSide": "left",
+      "route": "auto",
+      "via": [
+        [
+          610,
+          538
+        ],
+        [
+          610,
+          8
+        ],
+        [
+          610,
+          8
+        ],
+        [
+          610,
+          98
+        ]
+      ]
+    },
+    {
+      "id": "TopicPrerequisite_prerequisiteId",
+      "from": "TopicPrerequisite",
+      "to": "Topic",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "toOptional": false,
+      "fromOptional": true,
+      "fromSide": "left",
+      "toSide": "left",
+      "route": "auto",
+      "via": [
+        [
+          610,
+          538
+        ],
+        [
+          610,
+          5
+        ],
+        [
+          610,
+          5
+        ],
+        [
+          610,
+          98
+        ]
+      ]
+    },
+    {
+      "id": "CoursePrerequisite_courseId",
+      "from": "CoursePrerequisite",
+      "to": "Course",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "toOptional": false,
+      "fromOptional": true,
+      "fromSide": "left",
+      "toSide": "left",
+      "route": "auto",
+      "via": [
+        [
+          610,
+          750
+        ],
+        [
+          610,
+          2
+        ],
+        [
+          316,
+          2
+        ],
+        [
+          316,
+          114
+        ]
+      ]
+    },
+    {
+      "id": "CoursePrerequisite_prerequisiteId",
+      "from": "CoursePrerequisite",
+      "to": "Course",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "toOptional": false,
+      "fromOptional": true,
+      "fromSide": "left",
+      "toSide": "left",
+      "route": "auto",
+      "via": [
+        [
+          610,
+          750
+        ],
+        [
+          610,
+          8
+        ],
+        [
+          316,
+          8
+        ],
+        [
+          316,
+          114
+        ]
+      ]
+    },
+    {
+      "id": "ExamQuestion_examId",
+      "from": "ExamQuestion",
+      "to": "Exam",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "toOptional": false,
+      "fromOptional": true,
+      "fromSide": "left",
+      "toSide": "left",
+      "route": "auto",
+      "via": [
+        [
+          904,
+          334
+        ],
+        [
+          904,
+          5
+        ],
+        [
+          904,
+          5
+        ],
+        [
+          904,
+          98
+        ]
+      ]
+    },
+    {
+      "id": "ExamQuestion_questionId",
+      "from": "ExamQuestion",
+      "to": "Question",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "toOptional": false,
+      "fromOptional": true,
+      "fromSide": "left",
+      "toSide": "left",
+      "route": "auto",
+      "via": [
+        [
+          904,
+          334
+        ],
+        [
+          904,
+          2
+        ],
+        [
+          904,
+          2
+        ],
+        [
+          904,
+          594
+        ]
+      ]
+    },
+    {
+      "id": "Question_topicId",
+      "from": "Question",
+      "to": "Topic",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "toOptional": false,
+      "fromOptional": true,
+      "fromSide": "left",
+      "toSide": "left",
+      "route": "auto",
+      "via": [
+        [
+          904,
+          594
+        ],
+        [
+          904,
+          8
+        ],
+        [
+          610,
+          8
+        ],
+        [
+          610,
+          98
+        ]
+      ]
+    },
+    {
+      "id": "QuestionOption_questionId",
+      "from": "QuestionOption",
+      "to": "Question",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "toOptional": false,
+      "fromOptional": true,
+      "fromSide": "left",
+      "toSide": "left",
+      "route": "auto",
+      "via": [
+        [
+          904,
+          774
+        ],
+        [
+          904,
+          5
+        ],
+        [
+          904,
+          5
+        ],
+        [
+          904,
+          594
+        ]
+      ]
+    },
+    {
+      "id": "ExamAttempt_userId",
+      "from": "ExamAttempt",
+      "to": "User",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "toOptional": true,
+      "fromOptional": true,
+      "fromSide": "left",
+      "toSide": "left",
+      "route": "auto",
+      "via": [
+        [
+          1198,
+          154
+        ],
+        [
+          1198,
+          2
+        ],
+        [
+          22,
+          2
+        ],
+        [
+          22,
+          130
+        ]
+      ]
+    },
+    {
+      "id": "ExamAttempt_examId",
+      "from": "ExamAttempt",
+      "to": "Exam",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "toOptional": true,
+      "fromOptional": true,
+      "fromSide": "left",
+      "toSide": "left",
+      "route": "auto",
+      "via": [
+        [
+          1198,
+          154
+        ],
+        [
+          1198,
+          8
+        ],
+        [
+          904,
+          8
+        ],
+        [
+          904,
+          98
+        ]
+      ]
+    },
+    {
+      "id": "ExamAnswer_attemptId",
+      "from": "ExamAnswer",
+      "to": "ExamAttempt",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "toOptional": false,
+      "fromOptional": true,
+      "fromSide": "left",
+      "toSide": "left",
+      "route": "auto",
+      "via": [
+        [
+          1198,
+          382
+        ],
+        [
+          1198,
+          5
+        ],
+        [
+          1198,
+          5
+        ],
+        [
+          1198,
+          154
+        ]
+      ]
+    },
+    {
+      "id": "ExamAnswer_questionId",
+      "from": "ExamAnswer",
+      "to": "Question",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "toOptional": false,
+      "fromOptional": true,
+      "fromSide": "left",
+      "toSide": "left",
+      "route": "auto",
+      "via": [
+        [
+          1198,
+          382
+        ],
+        [
+          1198,
+          2
+        ],
+        [
+          904,
+          2
+        ],
+        [
+          904,
+          594
+        ]
+      ]
+    },
+    {
+      "id": "ExamAnswer_topicIdAtSubmission",
+      "from": "ExamAnswer",
+      "to": "Topic",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "toOptional": true,
+      "fromOptional": true,
+      "fromSide": "left",
+      "toSide": "left",
+      "route": "auto",
+      "via": [
+        [
+          1198,
+          382
+        ],
+        [
+          1198,
+          8
+        ],
+        [
+          610,
+          8
+        ],
+        [
+          610,
+          98
+        ]
+      ]
+    },
+    {
+      "id": "AttemptTopicResult_attemptId",
+      "from": "AttemptTopicResult",
+      "to": "ExamAttempt",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "toOptional": false,
+      "fromOptional": true,
+      "fromSide": "left",
+      "toSide": "left",
+      "route": "auto",
+      "via": [
+        [
+          1198,
+          578
+        ],
+        [
+          1198,
+          5
+        ],
+        [
+          1198,
+          5
+        ],
+        [
+          1198,
+          154
+        ]
+      ]
+    },
+    {
+      "id": "AttemptTopicResult_topicId",
+      "from": "AttemptTopicResult",
+      "to": "Topic",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "toOptional": false,
+      "fromOptional": true,
+      "fromSide": "left",
+      "toSide": "left",
+      "route": "auto",
+      "via": [
+        [
+          1198,
+          578
+        ],
+        [
+          1198,
+          2
+        ],
+        [
+          610,
+          2
+        ],
+        [
+          610,
+          98
+        ]
+      ]
+    },
+    {
+      "id": "Enrollment_userId",
+      "from": "Enrollment",
+      "to": "User",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "toOptional": false,
+      "fromOptional": true,
+      "fromSide": "left",
+      "toSide": "left",
+      "route": "auto",
+      "via": [
+        [
+          1582,
+          90
+        ],
+        [
+          1582,
+          8
+        ],
+        [
+          22,
+          8
+        ],
+        [
+          22,
+          130
+        ]
+      ]
+    },
+    {
+      "id": "Enrollment_courseId",
+      "from": "Enrollment",
+      "to": "Course",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "toOptional": false,
+      "fromOptional": true,
+      "fromSide": "left",
+      "toSide": "left",
+      "route": "auto",
+      "via": [
+        [
+          1582,
+          90
+        ],
+        [
+          1582,
+          5
+        ],
+        [
+          316,
+          5
+        ],
+        [
+          316,
+          114
+        ]
+      ]
+    },
+    {
+      "id": "LessonProgress_userId",
+      "from": "LessonProgress",
+      "to": "User",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "toOptional": false,
+      "fromOptional": true,
+      "fromSide": "left",
+      "toSide": "left",
+      "route": "auto",
+      "via": [
+        [
+          1582,
+          366
+        ],
+        [
+          1582,
+          2
+        ],
+        [
+          22,
+          2
+        ],
+        [
+          22,
+          130
+        ]
+      ]
+    },
+    {
+      "id": "LessonProgress_lessonId",
+      "from": "LessonProgress",
+      "to": "Lesson",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "toOptional": false,
+      "fromOptional": true,
+      "fromSide": "left",
+      "toSide": "left",
+      "route": "auto",
+      "via": [
+        [
+          1582,
+          366
+        ],
+        [
+          1582,
+          8
+        ],
+        [
+          316,
+          8
+        ],
+        [
+          316,
+          570
+        ]
+      ]
+    },
+    {
+      "id": "TopicMastery_userId",
+      "from": "TopicMastery",
+      "to": "User",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "toOptional": false,
+      "fromOptional": true,
+      "fromSide": "left",
+      "toSide": "left",
+      "route": "auto",
+      "via": [
+        [
+          1582,
+          570
+        ],
+        [
+          1582,
+          5
+        ],
+        [
+          22,
+          5
+        ],
+        [
+          22,
+          130
+        ]
+      ]
+    },
+    {
+      "id": "TopicMastery_topicId",
+      "from": "TopicMastery",
+      "to": "Topic",
+      "fromCardinality": "many",
+      "toCardinality": "one",
+      "toOptional": false,
+      "fromOptional": true,
+      "fromSide": "left",
+      "toSide": "left",
+      "route": "auto",
+      "via": [
+        [
+          1582,
+          570
+        ],
+        [
+          1582,
+          2
+        ],
+        [
+          610,
+          2
+        ],
+        [
+          610,
+          98
+        ]
+      ]
+    }
+  ],
+  "cards": [
+    {
+      "dot": "amber",
+      "title": "Lịch sử và snapshot",
+      "items": [
+        "ExamAnswer giữ nội dung, đáp án đúng và difficulty tại lúc tạo bài.",
+        "selectedOptionIds là text[]; snapshot bảo toàn ý nghĩa khi sửa ngân hàng câu hỏi."
+      ]
+    },
+    {
+      "dot": "cyan",
+      "title": "Các khóa ghép",
+      "items": [
+        "Các cột bảng nối có thể đồng thời là PK, FK và thành viên unique.",
+        "User/status của câu trả lời được truy vấn qua ExamAttempt."
+      ]
+    }
+  ]
+}

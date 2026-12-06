@@ -62,4 +62,43 @@ describe('mastery and recommendations', () => {
   it('returns 404 for an unknown topic', async () => {
     await expect(fixture().service.detail('u', 'missing')).rejects.toThrow('Không tìm thấy chủ đề');
   });
+
+  it.each([
+    ['ancestor cycle', [{ topicId: 'a', prerequisiteId: 'b' }, { topicId: 'b', prerequisiteId: 'c' }, { topicId: 'c', prerequisiteId: 'b' }], new Map([['b',2000],['c',2000]]), ['b']],
+    ['diamond is acyclic', [{ topicId:'a',prerequisiteId:'b' },{ topicId:'a',prerequisiteId:'c' },{ topicId:'b',prerequisiteId:'d' },{ topicId:'c',prerequisiteId:'d' }], new Map([['b',1300],['c',1300],['d',1300]]), []],
+    ['self cycle', [{ topicId:'a',prerequisiteId:'a' }], new Map([['a',2000]]), ['a']],
+    ['disconnected cycle', [{ topicId:'b',prerequisiteId:'c' },{ topicId:'c',prerequisiteId:'b' }], new Map(), []],
+    ['duplicate edges', [{ topicId:'a',prerequisiteId:'b' },{ topicId:'a',prerequisiteId:'b' }], new Map(), ['b']],
+    ['NaN rating', [{ topicId:'a',prerequisiteId:'b' }], new Map([['b',NaN]]), ['b']],
+    ['infinite rating', [{ topicId:'a',prerequisiteId:'b' }], new Map([['b',Infinity]]), ['b']],
+    ['just below threshold', [{ topicId:'a',prerequisiteId:'b' }], new Map([['b',1299.999]]), ['b']],
+    ['at threshold', [{ topicId:'a',prerequisiteId:'b' }], new Map([['b',1300]]), []],
+    ['unknown prerequisite', [{ topicId:'a',prerequisiteId:'b' }], new Map(), ['b']],
+  ] as [string, {topicId:string;prerequisiteId:string}[], Map<string,number>, string[]][])(
+    'rejects unsafe graphs and accepts valid graphs: %s', (_name, graph, ratings, expected) => {
+      expect(unmetPrerequisites('a', graph, ratings)).toEqual(expected);
+    });
+  it.each([0,-1,181,1.5,NaN,Infinity])('rejects invalid practice minutes %s before querying', async (minutes) => {
+    const { service, prisma } = fixture();
+    await expect(service.recommendations('u', minutes)).rejects.toThrow('Thời gian luyện');
+    expect(prisma.question.groupBy).not.toHaveBeenCalled();
+  });
+  it('returns one question for a one-minute session', async () => {
+    expect((await fixture().service.recommendations('u', 1)).items[0].recommendedQuestionCount).toBe(1);
+  });
+  it('caps a long session at the available question count', async () => {
+    expect((await fixture().service.recommendations('u', 180)).items[0].recommendedQuestionCount).toBe(20);
+  });
+  it('returns an honest empty state for an empty topic catalog', async () => {
+    const { service, prisma } = fixture(); prisma.topic.findMany.mockResolvedValue([]);
+    expect(await service.recommendations('u')).toMatchObject({ items: [], blocked: [] });
+  });
+  it('returns blocked detail without a practice payload', async () => {
+    expect(await fixture().service.recommendation('u', 'advanced')).toMatchObject({ eligible: false, practice: null });
+  });
+  it('breaks equal mastery ties by topic id independently of database order', async () => {
+    const { service, prisma } = fixture();
+    prisma.topicPrerequisite.findMany.mockResolvedValue([]);
+    expect((await service.recommendations('u')).items.map((item) => item.topicId)).toEqual(['advanced','basic']);
+  });
 });

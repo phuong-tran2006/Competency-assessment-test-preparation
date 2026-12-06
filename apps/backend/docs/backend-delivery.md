@@ -1,67 +1,39 @@
-# Backend tuần 44–49: contract và nghiệm thu
+# Bàn giao backend và frontend bản cuối
 
-## Quy tắc nghiệp vụ
+Các lỗi build/typecheck, seed entrypoint, DAG, khóa PostgreSQL và dashboard mock của main 19e78e9 đã được xử lý trên nhánh fix/final-release. Trạng thái môi trường công khai được ghi riêng trong operations.md.
 
-- Elo: khởi đầu 1200; K=32; difficulty 0–1 quy đổi question rating 800–2000. Mỗi câu có chọn đáp án là một lần cập nhật; câu bỏ trống chỉ ảnh hưởng điểm thi. Trường `TopicMastery.attempts` đếm câu trả lời đã dùng làm bằng chứng, không phải số bài thi.
-- Chấm bài giữ khóa dòng attempt; cập nhật Elo giữ transaction advisory lock theo user. Các bài khác nhau của cùng user được xử lý theo thứ tự lấy khóa, không đảm bảo thứ tự bắt đầu bài. Điểm, đáp án, mastery và `masteryUpdatedAt` commit/rollback cùng nhau.
-- Submit lại trả kết quả đã chấm, không cập nhật Elo lần nữa. Tác vụ tự nộp hết giờ dùng cùng finalize.
-- Prerequisite topic phải đạt rating >=1300, bao gồm toàn bộ tổ tiên. Chưa có lịch sử dùng mặc định 1200 nên chưa đủ prerequisite. Đồ thị bị chu trình bị chặn khi thêm; dữ liệu chu trình hiện hữu được xử lý fail-closed.
-- Recommendation trả `{ items, blocked, prerequisiteThreshold, minutes }`. `items` chỉ chứa topic đủ prerequisite và có câu hỏi; sắp theo rating tăng dần, tie-break theo ID. Không ép đủ 3 gợi ý khi dữ liệu không đủ. Người đã thành thạo nhận gợi ý ôn tập.
-- `minutes`: số nguyên 1–180, mặc định 30. Số câu đề xuất tối đa floor(minutes/2), giới hạn theo câu có sẵn.
-- Ghi danh/đọc nội dung yêu cầu khóa PUBLISHED và đủ topic prerequisite. Các khóa prerequisite (kể cả tổ tiên) phải có bài học và tất cả bài đã hoàn thành. Bài học trong khóa được học theo thứ tự chapter/order. Admin và instructor sở hữu được đọc để biên tập.
-- Public course/chapter/lesson lists chỉ cung cấp metadata, không cung cấp nội dung/materials. Nội dung đọc qua endpoint lesson/material có JWT và kiểm tra quyền học.
-- Instructor xem danh sách học viên khóa sở hữu; kết quả chỉ là tổng hợp topic liên quan khóa của học viên đã ghi danh. Schema chưa có quan hệ attempt-course trực tiếp, vì vậy đây không phải điểm một bài thi riêng của khóa.
+## Quy tắc nghiệp vụ đã thực hiện
 
-## Endpoint chính (prefix /api)
+- Elo khởi đầu 1200, K=32, difficulty 0–1 quy đổi rating 800–2000. Câu có chọn đáp án là bằng chứng; câu bỏ trống chỉ ảnh hưởng điểm thi.
+- Submit giữ row lock theo attempt và advisory lock theo user. Điểm, answers, topic results, mastery và masteryUpdatedAt commit/rollback cùng nhau. Retry trả kết quả cũ.
+- Recommendation ưu tiên mastery thấp, tie-break theo topic ID, chỉ gợi ý topic có câu hỏi và đủ mọi prerequisite tổ tiên >=1300. Chưa có lịch sử dùng 1200. Không giả thêm gợi ý khi thiếu dữ liệu; seed demo có >=3 gợi ý.
+- Đồ thị có chu trình, kể cả chỉ ở nhánh tổ tiên, bị từ chối. Ghi prerequisite có khóa transaction để ngăn cạnh ngược đồng thời. Raw lock trả kiểu text tương thích Prisma.
+- Enrollment/resume/content yêu cầu khóa PUBLISHED, prerequisite topic/course và học theo thứ tự. Admin và instructor sở hữu có thể đọc để biên tập.
+- Public metadata không chứa nội dung/material. Câu hỏi public không lộ isCorrect/explanation; endpoint edit có JWT và role guard.
+- Student không được gọi chức năng instructor/admin. Các API sửa/xóa chapter đã có guard. User không ACTIVE không được đăng nhập/tiếp tục JWT.
+- Tạo/sửa câu hỏi và khóa học, duyệt khóa, xem học viên, kết quả, stats/audit/reports đều dùng DB thật. Lịch sử bài đang làm được đọc theo status, không dùng danh sách rỗng cố định.
+- Frontend lọc HTML câu hỏi/giải thích bằng DOMPurify, có loading/error/retry/empty, form tiếng Việt và bố cục dashboard mobile.
 
-| Method | Path | Quyền |
-|---|---|---|
-| GET | /users/me/mastery[/:topicId] | JWT |
-| GET | /users/me/recommendations[/:topicId]?minutes=30 | JWT |
-| GET | /mastery/me, /mastery/recommendations | JWT; compatibility aliases |
-| POST | /attempts | JWT; body topicIds hoặc examId |
-| POST | /attempts/:id/submit | Chủ bài làm; retry an toàn |
-| POST | /courses/:id/enroll | JWT + prerequisite |
-| GET | /users/me/enrollments | JWT |
-| GET | /courses/:id/resume | JWT + quyền học |
-| GET | /lessons/:id | JWT + quyền học + thứ tự bài |
-| POST | /lessons/:id/complete | Như đọc bài |
-| GET | /admin/stats, /admin/audit-logs, /admin/reports, /admin/courses | ADMIN |
-| PATCH | /admin/courses/:id/status | ADMIN; body status DRAFT/PUBLISHED/HIDDEN |
-| PATCH | /admin/reports/:id/resolve | ADMIN |
-| GET | /instructor/courses | INSTRUCTOR/ADMIN; khóa của chính user |
-| GET | /instructor/courses/:id/students, /results | Chủ khóa/ADMIN |
+## Bằng chứng tự động
 
-Admin/instructor lists mới dùng page>=1, limit 1–100. Các thao tác duyệt khóa, giải quyết report, đổi trạng thái user ghi audit trong transaction. User không ACTIVE không được đăng nhập hoặc tiếp tục dùng JWT. Instructor không tự xuất bản khóa bằng PATCH course.
+Kết quả mới nhất và artifact máy đọc nằm trong docs/release-evidence.json. Không dùng số lượng unit test như bằng chứng mọi nhánh nghiệp vụ đều được phủ.
 
-`GET /api/openapi.json` là bản OpenAPI danh mục core API; request schemas còn tổng quát, chưa phải contract chi tiết đầy đủ tất cả DTO. `/api/docs` hiện là trang tra cứu HTML, **chưa phải Swagger UI**. Collection Postman nằm ở `test-api/learning.postman_collection.json`; đặt token thủ công, không lưu secret vào repository.
+- Unit suite mastery/recommendations: 31 trường hợp, gồm DAG chu trình nhánh tổ tiên, diamond, rating không hữu hạn, biên thời gian, xếp hạng và giới hạn số câu.
+- Seed integration: DB trắng hai lần, ba roles, 492 câu, 3×120 đề, Elo demo, FK/index/drift, production mode và backup/restore.
+- Assessment integration: ba bài thi trọn vẹn, snapshot sau sửa/reseed, retry và mastery, restore mọi bảng.
+- Release integration: mỗi controller endpoint được gọi qua HTTP thật, bao gồm happy paths nghiệp vụ và các phép từ chối quyền; không tuyên bố toàn bộ branch coverage.
+- Load: 50 submit đồng thời cùng user, 0 lỗi trong lần đo được lưu; retry cả cùng/different attempts; counters tăng đúng và Elo khớp xử lý tuần tự cho chuỗi bằng chứng giống nhau.
+- Browser: Playwright có Chromium, Firefox, WebKit và mobile; từng kết quả/giới hạn môi trường được ghi trong release-evidence.json.
+- Security: npm audit backend/frontend được chạy sau cập nhật dependency; bộ sinh secret riêng có kiểm tra không log/không ghi đè.
 
-## Kiểm chứng bắt buộc trước merge
+Báo cáo tải là số đo local PostgreSQL, không phải benchmark staging/production hoặc SLA.
 
-Các thay đổi lần này chưa được chạy typecheck/test vì công cụ thực thi bị permission mode chặn. Không coi danh sách bên dưới là kết quả PASS.
+## API v1 đóng băng
 
-```sh
-npm run check:types
-npm test -- --runInBand
-npm run build
-npm run validate:bank
-npm run test:e2e -- --runInBand
-npm run test:seed:integration
-npm run test:assessment:integration
-```
+OpenAPI được sinh từ controller và DTO thực tế bằng Swagger plugin. Các Update DTO kế thừa schema đầy đủ. Môi trường dev có /api/docs và /api/openapi.json; production tắt mặc định.
 
-Integration database tự tạo DB tạm nhưng cần server có quyền CREATE DATABASE. Không chạy against production. Assessment integration đã bổ sung kiểm tra submit retry không đổi mastery; unit mới cho Elo, recommendation, prerequisite, enrollment và management ownership/audit.
+Danh mục operation v1 ở api-operations.v1.json. scripts/check-api-freeze.mjs đối chiếu API đang chạy với baseline. Thay đổi operation phải qua review. Có thể import OpenAPI vào Postman; collection learning cũ chỉ là tập request hỗ trợ thao tác thủ công.
 
-## Load test có ghi dữ liệu
+## Nghiệm thu bên ngoài repo
 
-Chỉ chạy với tài khoản học viên riêng trong DB disposable/staging được cho phép; cần dừng tác vụ khác của cùng tài khoản. Script tạo 50 bài, mỗi bài trả lời 1 câu, submit đồng thời, kiểm tra số lần cập nhật mastery và retry không đổi điểm. Không phải benchmark production và chưa được chạy/xác nhận kết quả.
-
-Đặt LOAD_BASE_URL (bao gồm /api), LOAD_TOKEN, LOAD_TOPIC_ID, LOAD_CONFIRM=disposable-data, tùy chọn LOAD_CONCURRENCY=50; sau đó `npm run test:load:submit`. Token chỉ truyền qua env, không commit hoặc ghi report. Lưu stdout JSON thành artifact riêng sau khi chạy thành công. Kịch bản kiểm tra lost update qua counters; chưa chứng minh toàn bộ phân bố rating dưới mọi thứ tự commit.
-
-## Việc còn lại, không tuyên bố hoàn thành
-
-- Chạy và sửa các lỗi build/unit/integration nếu phát hiện; regression frontend sau thay đổi public content và submit retry.
-- Swagger UI thực sự và OpenAPI DTO schemas đầy đủ; lint baseline/CI.
-- Browser E2E trên staging; load test thực tế 50 concurrent submit và ký duyệt báo cáo.
-- Calibration trên dữ liệu người học thật; ba bộ đề nguồn độc lập không dùng chung câu ngân hàng nếu yêu cầu nghiệm thu nghiêm ngặt.
-- Staging/production provisioning, secret rotation, domain/HTTPS, monitoring/alert, kiểm chứng backup ngoài máy và diễn tập rollback. Chưa thực hiện các thao tác bên ngoài này.
+Chưa có xác nhận hosting/domain, secret rotation trên dịch vụ thật, backup ngoài host, notification recipient, production E2E và chữ ký người phụ trách. Các phần này là release gate đang chờ thực thi, không được ghi PASS từ dữ liệu cục bộ.
