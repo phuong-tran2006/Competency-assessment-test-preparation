@@ -1,7 +1,6 @@
 import {
   ArrayMinSize,
   IsArray,
-  IsBoolean,
   IsEnum,
   IsNumber,
   IsOptional,
@@ -11,22 +10,13 @@ import {
   MinLength,
   ValidateNested,
 } from 'class-validator';
+import { ApiProperty } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import { QuestionType } from '@prisma/client';
+import { QuestionOptionDto, QuestionOptionInput } from './question-option.dto';
 
-export class QuestionOptionDto {
-  @IsString()
-  @MinLength(1)
-  content: string;
-
-  @IsBoolean()
-  isCorrect: boolean;
-
-  @IsOptional()
-  @IsNumber()
-  @Min(0)
-  order?: number;
-}
+export { QuestionOptionDto };
+export type { QuestionOptionInput };
 
 export class CreateQuestionDto {
   @IsString()
@@ -57,9 +47,10 @@ export class CreateQuestionDto {
   @IsString()
   topicId: string;
 
+  @ApiProperty({ type: () => [QuestionOptionDto], minItems: 2 })
   @IsArray()
   @ArrayMinSize(2)
   @ValidateNested({ each: true })
   @Type(() => QuestionOptionDto)
-  options: QuestionOptionDto[];
+  options: QuestionOptionInput[];
 }

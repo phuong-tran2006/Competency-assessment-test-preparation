@@ -15,6 +15,12 @@ export interface PrerequisiteInfo {
   topicName: string;
   masteryScore: number;
   requiredRating: number;
+  met?: boolean;
+}
+
+export interface RelatedCourseInfo {
+  courseId: string;
+  title: string;
 }
 
 export interface RecommendationItem extends MasteryItem {
@@ -22,12 +28,21 @@ export interface RecommendationItem extends MasteryItem {
   reason: string;
   questionCount: number;
   recommendedQuestionCount: number;
+  recommendedDifficulty?: { difficultyMin: number; difficultyMax: number } | null;
   minutes: number;
   prerequisites: PrerequisiteInfo[];
+  allPrerequisites?: PrerequisiteInfo[];
+  relatedCourses?: RelatedCourseInfo[];
   practice: {
     method: string;
     endpoint: string;
-    body: { topicIds: string[]; questionCount: number; durationMin: number };
+    body: {
+      topicIds: string[];
+      questionCount: number;
+      durationMin: number;
+      difficultyMin?: number;
+      difficultyMax?: number;
+    };
   } | null;
 }
 

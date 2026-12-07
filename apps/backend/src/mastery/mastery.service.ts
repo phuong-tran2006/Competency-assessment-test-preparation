@@ -1,8 +1,8 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
-import { INITIAL_RATING, ratingToLevel, updateRating } from './elo';
-import { unmetPrerequisites } from './prerequisites';
+import { INITIAL_RATING, ratingToLevel, recommendedDifficultyRange, updateRating } from './elo';
+import { prerequisiteGraph, unmetPrerequisites } from './prerequisites';
 
 export type GradedEvent = { topicId: string; difficulty: number; correct: boolean };
 
@@ -59,18 +59,51 @@ export class MasteryService {
   async recommendations(userId: string, minutes = 30) {
     if (!Number.isInteger(minutes) || minutes < 1 || minutes > 180) throw new BadRequestException('Thời gian luyện phải là số nguyên từ 1 đến 180 phút');
     // A constant number of queries: never one question query per topic.
-    const [mastery, edges, counts] = await Promise.all([
+    const [mastery, edges, counts, courseLinks] = await Promise.all([
       this.list(userId),
       this.prisma.topicPrerequisite.findMany({ select: { topicId: true, prerequisiteId: true } }),
-      this.prisma.question.groupBy({ by: ['topicId'], _count: { _all: true } }),
+      this.prisma.question.groupBy({ by: ['topicId', 'difficulty'], _count: { _all: true } }),
+      this.prisma.courseTopic?.findMany
+        ? this.prisma.courseTopic.findMany({
+            where: { course: { status: 'PUBLISHED' } },
+            select: { topicId: true, course: { select: { id: true, title: true } } },
+            orderBy: { order: 'asc' },
+          })
+        : Promise.resolve([]),
     ]);
     const ratings = new Map(mastery.map((r) => [r.topicId, r.masteryScore]));
     const names = new Map(mastery.map((r) => [r.topicId, r.topicName]));
-    const available = new Map(counts.map((r) => [r.topicId, r._count._all]));
+    const available = new Map<string, number>();
+    const bucketsByTopic = new Map<string, Array<{ difficulty: number; count: number }>>();
+    for (const row of counts as Array<{ topicId: string; difficulty?: number; _count: { _all: number } }>) {
+      available.set(row.topicId, (available.get(row.topicId) ?? 0) + row._count._all);
+      if (typeof row.difficulty === 'number' && Number.isFinite(row.difficulty)) {
+        const list = bucketsByTopic.get(row.topicId) ?? [];
+        list.push({ difficulty: row.difficulty, count: row._count._all });
+        bucketsByTopic.set(row.topicId, list);
+      }
+    }
+    const coursesByTopic = new Map<string, Array<{ courseId: string; title: string }>>();
+    for (const link of courseLinks ?? []) {
+      const list = coursesByTopic.get(link.topicId) ?? [];
+      if (!list.some((item) => item.courseId === link.course.id)) {
+        list.push({ courseId: link.course.id, title: link.course.title });
+      }
+      coursesByTopic.set(link.topicId, list);
+    }
     const items = mastery.map((row) => {
       const missing = unmetPrerequisites(row.topicId, edges, ratings);
+      const missingSet = new Set(missing);
+      const ancestorIds = [...new Set([...prerequisiteGraph(row.topicId, edges).ancestors, ...missing])].sort();
       const questionCount = available.get(row.topicId) ?? 0;
       const eligible = missing.length === 0 && questionCount > 0;
+      const recommendedQuestionCount = Math.min(questionCount, Math.max(1, Math.floor(minutes / 2)));
+      const targetRange = recommendedDifficultyRange(row.masteryScore);
+      const buckets = bucketsByTopic.get(row.topicId) ?? [];
+      const inRangeCount = buckets
+        .filter((bucket) => bucket.difficulty >= targetRange.difficultyMin && bucket.difficulty <= targetRange.difficultyMax)
+        .reduce((sum, bucket) => sum + bucket.count, 0);
+      const recommendedDifficulty = buckets.length > 0 && inRangeCount >= recommendedQuestionCount ? targetRange : null;
       const reason = missing.length
         ? 'Cần củng cố kiến thức tiên quyết trước'
         : !questionCount ? 'Chủ đề chưa có câu hỏi luyện tập'
@@ -78,10 +111,41 @@ export class MasteryService {
         : row.masteryScore < 1300 ? 'Mức thành thạo còn thấp, nên ưu tiên củng cố'
         : row.masteryScore < 1600 ? 'Luyện tập thêm để nâng cao mức thành thạo'
         : 'Ôn tập duy trì kiến thức đã thành thạo';
-      return { ...row, eligible, reason, questionCount,
-        recommendedQuestionCount: Math.min(questionCount, Math.max(1, Math.floor(minutes / 2))),
-        minutes, prerequisites: missing.map((id) => ({ topicId: id, topicName: names.get(id) ?? id, masteryScore: ratings.get(id) ?? INITIAL_RATING, requiredRating: 1300 })),
-        practice: eligible ? { method: 'POST', endpoint: '/api/attempts', body: { topicIds: [row.topicId], questionCount: Math.min(questionCount, Math.max(1, Math.floor(minutes / 2))), durationMin: minutes } } : null };
+      return {
+        ...row,
+        eligible,
+        reason,
+        questionCount,
+        recommendedQuestionCount,
+        recommendedDifficulty,
+        minutes,
+        prerequisites: missing.map((id) => ({
+          topicId: id,
+          topicName: names.get(id) ?? id,
+          masteryScore: ratings.get(id) ?? INITIAL_RATING,
+          requiredRating: 1300,
+        })),
+        allPrerequisites: ancestorIds.map((id) => ({
+          topicId: id,
+          topicName: names.get(id) ?? id,
+          masteryScore: ratings.get(id) ?? INITIAL_RATING,
+          requiredRating: 1300,
+          met: !missingSet.has(id),
+        })),
+        relatedCourses: coursesByTopic.get(row.topicId) ?? [],
+        practice: eligible
+          ? {
+              method: 'POST',
+              endpoint: '/api/attempts',
+              body: {
+                topicIds: [row.topicId],
+                questionCount: recommendedQuestionCount,
+                durationMin: minutes,
+                ...(recommendedDifficulty ?? {}),
+              },
+            }
+          : null,
+      };
     });
     items.sort((a, b) => Number(b.eligible) - Number(a.eligible) || a.masteryScore - b.masteryScore || a.topicId.localeCompare(b.topicId));
     return { items: items.filter((r) => r.eligible), blocked: items.filter((r) => !r.eligible), prerequisiteThreshold: 1300, minutes };

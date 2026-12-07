@@ -1,4 +1,4 @@
-#requires -Version 7.0
+﻿#requires -Version 7.0
 <#
 .SYNOPSIS
   Chạy test end-to-end các API /attempts và /assessments bằng curl.
@@ -331,6 +331,48 @@ Write-Check 'GET /results sau khi tự nộp -> 200' (
 # Dọn dẹp attempt placement còn IN_PROGRESS (nộp bài)
 $placementSubmit = Invoke-CurlApi -Method POST -Path "/attempts/$placementId/submit" -Token $Token
 Write-Check 'POST submit placement (cleanup) -> 201' ($placementSubmit.Status -eq 201)
+
+# ------------------------------------------------------------
+# 7. Mastery (Tuần 44) & Recommendations (Tuần 45)
+# ------------------------------------------------------------
+$masteryList = Invoke-CurlApi -Method GET -Path '/users/me/mastery' -Token $Token
+$masteryRows = @($masteryList.Json)
+Write-Check 'GET /users/me/mastery -> 200, có danh sách chủ đề' (
+  $masteryList.Status -eq 200 -and $masteryRows.Count -gt 0 -and [bool]$masteryRows[0].topicId
+) "status=$($masteryList.Status) count=$($masteryRows.Count)"
+
+if ($masteryRows.Count -gt 0) {
+  $sampleTopicId = $masteryRows[0].topicId
+  $masteryDetail = Invoke-CurlApi -Method GET -Path "/users/me/mastery/$sampleTopicId" -Token $Token
+  Write-Check 'GET /users/me/mastery/:topicId -> 200, khớp topicId và có level' (
+    $masteryDetail.Status -eq 200 -and $masteryDetail.Json.topicId -eq $sampleTopicId -and [bool]$masteryDetail.Json.level
+  ) "status=$($masteryDetail.Status) body=$($masteryDetail.Raw)"
+}
+
+$missingMastery = Invoke-CurlApi -Method GET -Path '/users/me/mastery/topic-khong-ton-tai' -Token $Token
+Write-Check 'GET /users/me/mastery/:topicId không tồn tại -> 404' ($missingMastery.Status -eq 404)
+
+$recs = Invoke-CurlApi -Method GET -Path '/users/me/recommendations?minutes=30' -Token $Token
+Write-Check 'GET /users/me/recommendations -> 200, có items/blocked và ngưỡng 1300' (
+  $recs.Status -eq 200 -and [int]$recs.Json.prerequisiteThreshold -eq 1300 -and
+  $null -ne $recs.Json.items -and $null -ne $recs.Json.blocked
+) "status=$($recs.Status) body=$($recs.Raw)"
+
+$badRecMinutes = Invoke-CurlApi -Method GET -Path '/users/me/recommendations?minutes=999' -Token $Token
+Write-Check 'GET /users/me/recommendations minutes=999 -> 400' ($badRecMinutes.Status -eq 400)
+
+if ($masteryRows.Count -gt 0) {
+  $recDetail = Invoke-CurlApi -Method GET -Path "/users/me/recommendations/$($masteryRows[0].topicId)?minutes=20" -Token $Token
+  Write-Check 'GET /users/me/recommendations/:topicId -> 200, có lý do và allPrerequisites' (
+    $recDetail.Status -eq 200 -and [bool]$recDetail.Json.reason -and $null -ne $recDetail.Json.allPrerequisites
+  ) "status=$($recDetail.Status) body=$($recDetail.Raw)"
+}
+
+$noTokenMastery = Invoke-CurlApi -Method GET -Path '/users/me/mastery' -NoAuth
+Write-Check 'GET /users/me/mastery không token -> 401' ($noTokenMastery.Status -eq 401)
+
+$noTokenRecs = Invoke-CurlApi -Method GET -Path '/users/me/recommendations' -NoAuth
+Write-Check 'GET /users/me/recommendations không token -> 401' ($noTokenRecs.Status -eq 401)
 
 # ------------------------------------------------------------
 # Tổng kết

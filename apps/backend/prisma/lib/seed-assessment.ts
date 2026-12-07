@@ -1,7 +1,7 @@
 import { Prisma, PrismaClient } from '@prisma/client';
 import {
   BankQ, EXAM_BLUEPRINT, LoadedBank, LoadedExam,
-  readBanks, readCatalog, TOPIC_NAMES,
+  readBanks, readCatalog, TOPIC_NAMES, TOPIC_PREREQUISITES,
 } from './question-bank';
 
 export interface ExamQuestionSource {
@@ -74,6 +74,16 @@ export async function seedAssessmentData(tx: Prisma.TransactionClient) {
   for (const name of TOPIC_NAMES) {
     const topic = await tx.topic.upsert({ where: { name }, create: { name }, update: {} });
     topicIds.set(name, topic.id);
+  }
+  for (const edge of TOPIC_PREREQUISITES) {
+    const topicId = topicIds.get(edge.topic);
+    const prerequisiteId = topicIds.get(edge.prerequisite);
+    if (!topicId || !prerequisiteId) continue;
+    await tx.topicPrerequisite.upsert({
+      where: { topicId_prerequisiteId: { topicId, prerequisiteId } },
+      create: { topicId, prerequisiteId },
+      update: {},
+    });
   }
   for (const bank of banks) {
     for (const question of bank.items) {

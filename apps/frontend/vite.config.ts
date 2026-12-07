@@ -10,7 +10,7 @@ export default defineConfig({
     // Cấu hình Proxy chuyển tiếp API gọi tới Backend NestJS
     proxy: {
       '/api': {
-        target: 'http://localhost:3000', // Địa chỉ Backend NestJS
+        target: 'http://127.0.0.1:3000', // Địa chỉ Backend NestJS
         changeOrigin: true,
       },
     },

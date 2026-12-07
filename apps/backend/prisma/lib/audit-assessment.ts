@@ -1,5 +1,6 @@
 import { PrismaClient } from '@prisma/client';
 import { INITIAL_RATING, K_FACTOR } from '../../src/mastery/elo';
+import { prerequisiteGraph } from '../../src/mastery/prerequisites';
 import { answerQuestion } from '../../src/attempts/question-snapshot';
 import { isAnswerCorrect, questionWeight, roundScore } from '../../src/attempts/scoring';
 import { BankQ, EXAM_BLUEPRINT, EXAM_QUESTION_COUNT, readBanks, readCatalog } from './question-bank';
@@ -8,7 +9,7 @@ import { BankQ, EXAM_BLUEPRINT, EXAM_QUESTION_COUNT, readBanks, readCatalog } fr
 export async function auditAssessment(prisma: PrismaClient) {
   const catalog = readCatalog();
   const banks = readBanks();
-  const [questions, exams, attempts, masteries, roles] = await Promise.all([
+  const [questions, exams, attempts, masteries, roles, prerequisites] = await Promise.all([
     prisma.question.findMany({ include: { options: true, topic: true } }),
     prisma.exam.findMany({ include: { questions: { orderBy: { order: 'asc' } } } }),
     prisma.examAttempt.findMany({
@@ -17,6 +18,7 @@ export async function auditAssessment(prisma: PrismaClient) {
     }),
     prisma.topicMastery.findMany(),
     prisma.user.groupBy({ by: ['role'], _count: { _all: true } }),
+    prisma.topicPrerequisite.findMany({ select: { topicId: true, prerequisiteId: true } }),
   ]);
   const issues: string[] = [];
   const byId = new Map(questions.map((question) => [question.id, question]));
@@ -118,10 +120,16 @@ export async function auditAssessment(prisma: PrismaClient) {
   for (const mastery of masteries) {
     if (!Number.isFinite(mastery.masteryScore) || mastery.attempts < 0) issues.push(mastery.id + ': mastery không hợp lệ');
   }
+  const graphTopicIds = new Set(prerequisites.map((edge) => edge.topicId));
+  for (const topicId of graphTopicIds) {
+    const { cyclic } = prerequisiteGraph(topicId, prerequisites);
+    if (cyclic.size) issues.push('Đồ thị tiên quyết chứa chu trình tại chủ đề ' + topicId);
+  }
   if (missingSnapshots) issues.push('Thiếu snapshot ở ' + missingSnapshots + ' đáp án đã nộp');
   return {
     annual, roles, questions: questions.length, difficultyDistribution: distribution,
     submittedAttempts: attempts.length, missingSnapshots, masteryRows: masteries.length,
+    topicPrerequisites: prerequisites.length,
     elo: { initialRating: INITIAL_RATING, k: K_FACTOR, calibration: 'Chưa đánh giá trên dữ liệu người học thật' },
     issues,
   };

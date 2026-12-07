@@ -117,3 +117,19 @@ test('recommendation and course progress states recover without showing false co
   await page.getByRole('button', { name: 'Thử lại tiến độ', exact: true }).click();
   await expect(page.getByText('Đã xong 1/3 bài học')).toBeVisible();
 });
+test('student inspects mastery page and starts practice directly from recommendation detail', async ({ page }) => {
+  await login(page, 'student');
+  await page.goto('/mastery');
+  await expect(page.getByRole('heading', { name: 'Mức độ thành thạo theo chủ đề', exact: true })).toBeVisible();
+  const detailLinks = page.getByRole('link', { name: /Xem gợi ý chi tiết cho chủ đề/ });
+  await expect(detailLinks.first()).toBeVisible();
+  await detailLinks.first().click();
+  await expect(page).toHaveURL(/\/recommendations\/.+/);
+  await expect(page.getByRole('heading', { name: 'Kiến thức tiên quyết', exact: true })).toBeVisible();
+  const startButton = page.getByRole('button', { name: /Bắt đầu luyện/ });
+  if (await startButton.count()) {
+    await startButton.click();
+    await expect(page).toHaveURL(/\/practice-topic\/.+/);
+    await expect(page.locator('input[type=radio]').first()).toBeVisible();
+  }
+});

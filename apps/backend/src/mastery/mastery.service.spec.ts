@@ -101,4 +101,155 @@ describe('mastery and recommendations', () => {
     prisma.topicPrerequisite.findMany.mockResolvedValue([]);
     expect((await service.recommendations('u')).items.map((item) => item.topicId)).toEqual(['advanced','basic']);
   });
+
+  describe('simulated student profiles on 5-topic V-ACT knowledge graph (Week 44-45)', () => {
+    const graphTopics = [
+      { id: 't-math', name: 'Toán' },
+      { id: 't-vi', name: 'Tiếng Việt' },
+      { id: 't-en', name: 'Tiếng Anh' },
+      { id: 't-logic', name: 'Logic - Suy luận' },
+      { id: 't-sci', name: 'Suy luận khoa học' },
+    ];
+    const graphEdges = [
+      { topicId: 't-logic', prerequisiteId: 't-math' },
+      { topicId: 't-sci', prerequisiteId: 't-logic' },
+    ];
+    const difficultyBuckets = [
+      { topicId: 't-math', difficulty: 0.25, _count: { _all: 30 } },
+      { topicId: 't-math', difficulty: 0.5, _count: { _all: 30 } },
+      { topicId: 't-math', difficulty: 0.75, _count: { _all: 30 } },
+      { topicId: 't-math', difficulty: 1, _count: { _all: 25 } },
+      { topicId: 't-vi', difficulty: 0.25, _count: { _all: 20 } },
+      { topicId: 't-vi', difficulty: 0.5, _count: { _all: 20 } },
+      { topicId: 't-vi', difficulty: 0.75, _count: { _all: 15 } },
+      { topicId: 't-en', difficulty: 0.25, _count: { _all: 20 } },
+      { topicId: 't-en', difficulty: 0.5, _count: { _all: 20 } },
+      { topicId: 't-en', difficulty: 0.75, _count: { _all: 15 } },
+      { topicId: 't-logic', difficulty: 0.5, _count: { _all: 14 } },
+      { topicId: 't-logic', difficulty: 0.75, _count: { _all: 16 } },
+      { topicId: 't-logic', difficulty: 1, _count: { _all: 10 } },
+      { topicId: 't-sci', difficulty: 0.5, _count: { _all: 21 } },
+      { topicId: 't-sci', difficulty: 0.75, _count: { _all: 24 } },
+      { topicId: 't-sci', difficulty: 1, _count: { _all: 15 } },
+    ];
+
+    function graphFixture(masteryRows: Array<{ topicId: string; masteryScore: number; attempts: number }>) {
+      const prisma: any = {
+        topic: { findMany: jest.fn().mockResolvedValue(graphTopics) },
+        topicMastery: { findMany: jest.fn().mockResolvedValue(masteryRows) },
+        topicPrerequisite: { findMany: jest.fn().mockResolvedValue(graphEdges) },
+        question: { groupBy: jest.fn().mockResolvedValue(difficultyBuckets) },
+        courseTopic: {
+          findMany: jest.fn().mockResolvedValue([
+            { topicId: 't-math', course: { id: 'course-1', title: 'Toán nền tảng ĐGNL' } },
+          ]),
+        },
+      };
+      return new MasteryService(prisma);
+    }
+
+    it('profile 1 (new student without history): unlocks 3 foundations and blocks dependent topics transitively', async () => {
+      const service = graphFixture([]);
+      const res = await service.recommendations('student-new', 30);
+      expect(res.items.map((r) => r.topicId)).toEqual(['t-en', 't-math', 't-vi']);
+      expect(res.blocked.map((r) => r.topicId)).toEqual(['t-logic', 't-sci']);
+      const sci = res.blocked.find((r) => r.topicId === 't-sci')!;
+      expect(sci.prerequisites.map((p) => p.topicId)).toEqual(['t-logic', 't-math']);
+      expect(sci.practice).toBeNull();
+    });
+
+    it('profile 2 (weak across many topics): prioritizes weakest eligible topic with basic difficulty range and related course', async () => {
+      const service = graphFixture([
+        { topicId: 't-math', masteryScore: 920, attempts: 12 },
+        { topicId: 't-en', masteryScore: 960, attempts: 10 },
+        { topicId: 't-vi', masteryScore: 1080, attempts: 8 },
+        { topicId: 't-logic', masteryScore: 1120, attempts: 5 },
+        { topicId: 't-sci', masteryScore: 1150, attempts: 5 },
+      ]);
+      const res = await service.recommendations('student-weak', 20);
+      expect(res.items.map((r) => r.topicId)).toEqual(['t-math', 't-en', 't-vi']);
+      expect(res.blocked.map((r) => r.topicId)).toEqual(['t-logic', 't-sci']);
+      expect(res.items[0].recommendedDifficulty).toEqual({ difficultyMin: 0, difficultyMax: 0.5 });
+      expect(res.items[0].practice?.body).toMatchObject({
+        topicIds: ['t-math'],
+        questionCount: 10,
+        durationMin: 20,
+        difficultyMin: 0,
+        difficultyMax: 0.5,
+      });
+      expect(res.items[0].relatedCourses).toEqual([{ courseId: 'course-1', title: 'Toán nền tảng ĐGNL' }]);
+    });
+
+    it('profile 3 (tier-1 prerequisite met, tier-2 unmet): unlocks Logic while keeping Science blocked with mixed allPrerequisites', async () => {
+      const service = graphFixture([
+        { topicId: 't-math', masteryScore: 1380, attempts: 20 },
+        { topicId: 't-vi', masteryScore: 1450, attempts: 15 },
+        { topicId: 't-en', masteryScore: 1420, attempts: 15 },
+        { topicId: 't-logic', masteryScore: 1180, attempts: 6 },
+      ]);
+      const res = await service.recommendations('student-mid', 20);
+      expect(res.items.map((r) => r.topicId)).toEqual(['t-logic', 't-math', 't-en', 't-vi']);
+      expect(res.blocked.map((r) => r.topicId)).toEqual(['t-sci']);
+      const logic = res.items.find((r) => r.topicId === 't-logic')!;
+      expect(logic.allPrerequisites).toEqual([
+        expect.objectContaining({ topicId: 't-math', met: true }),
+      ]);
+      const sci = res.blocked[0];
+      expect(sci.allPrerequisites).toEqual([
+        expect.objectContaining({ topicId: 't-logic', met: false }),
+        expect.objectContaining({ topicId: 't-math', met: true }),
+      ]);
+    });
+
+    it('profile 4 (strong across most content): unlocks full graph with advanced difficulty and maintenance reasons', async () => {
+      const service = graphFixture([
+        { topicId: 't-math', masteryScore: 1720, attempts: 30 },
+        { topicId: 't-vi', masteryScore: 1680, attempts: 25 },
+        { topicId: 't-en', masteryScore: 1650, attempts: 25 },
+        { topicId: 't-logic', masteryScore: 1620, attempts: 20 },
+        { topicId: 't-sci', masteryScore: 1610, attempts: 18 },
+      ]);
+      const res = await service.recommendations('student-strong', 20);
+      expect(res.blocked).toEqual([]);
+      expect(res.items.map((r) => r.topicId)).toEqual(['t-sci', 't-logic', 't-en', 't-vi', 't-math']);
+      expect(res.items.every((r) => r.reason.includes('Ôn tập duy trì'))).toBe(true);
+      expect(res.items[0].recommendedDifficulty).toEqual({ difficultyMin: 0.75, difficultyMax: 1 });
+      expect(res.items[0].allPrerequisites.every((p) => p.met)).toBe(true);
+    });
+
+    it('supports repeated attempts updating mastery score across submissions', async () => {
+      let persistedScore = 1200;
+      let persistedAttempts = 0;
+      const tx: any = {
+        $queryRaw: jest.fn(),
+        topicMastery: {
+          findMany: jest.fn().mockImplementation(async () =>
+            persistedAttempts > 0 ? [{ topicId: 't-math', masteryScore: persistedScore, attempts: persistedAttempts }] : [],
+          ),
+          upsert: jest.fn().mockImplementation(async ({ create, update }) => {
+            if (persistedAttempts === 0) {
+              persistedScore = create.masteryScore;
+              persistedAttempts = create.attempts;
+            } else {
+              persistedScore = update.masteryScore;
+              persistedAttempts += update.attempts.increment;
+            }
+          }),
+        },
+      };
+      await updateAfterGrading(tx, 'student-repeat', [
+        { topicId: 't-math', difficulty: 0.5, correct: true },
+        { topicId: 't-math', difficulty: 0.75, correct: true },
+      ]);
+      const afterFirstAttempt = persistedScore;
+      expect(afterFirstAttempt).toBeGreaterThan(1200);
+      expect(persistedAttempts).toBe(2);
+
+      await updateAfterGrading(tx, 'student-repeat', [
+        { topicId: 't-math', difficulty: 0.25, correct: false },
+      ]);
+      expect(persistedScore).toBeLessThan(afterFirstAttempt);
+      expect(persistedAttempts).toBe(3);
+    });
+  });
 });

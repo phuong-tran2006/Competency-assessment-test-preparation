@@ -4,6 +4,16 @@ import * as path from 'node:path';
 export const TOPIC_NAMES = [
   'Toán', 'Tiếng Việt', 'Tiếng Anh', 'Logic - Suy luận', 'Suy luận khoa học',
 ];
+/**
+ * Đồ thị kiến thức tiên quyết mặc định (DAG):
+ * - Toán, Tiếng Việt, Tiếng Anh là chủ đề nền tảng (không yêu cầu tiên quyết).
+ * - Logic - Suy luận yêu cầu nắm vững Toán trước.
+ * - Suy luận khoa học yêu cầu nắm vững Logic - Suy luận (bắc cầu qua Toán).
+ */
+export const TOPIC_PREREQUISITES: ReadonlyArray<{ topic: string; prerequisite: string }> = [
+  { topic: 'Logic - Suy luận', prerequisite: 'Toán' },
+  { topic: 'Suy luận khoa học', prerequisite: 'Logic - Suy luận' },
+];
 export const BANK_FILES = [
   { file: 'bank_toan100.json', prefix: 'q-t' },
   { file: 'bank_lang100.json', prefix: 'q-l' },

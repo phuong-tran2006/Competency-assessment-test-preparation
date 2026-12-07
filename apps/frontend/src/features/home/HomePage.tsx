@@ -91,6 +91,22 @@ function Navbar() {
               >
                 {STR.nav.exams}
               </Link>
+              {isAuthenticated && (user?.role === "LEARNER" || user?.role === "STUDENT") && (
+                <>
+                  <Link
+                    to="/mastery"
+                    className="font-semibold text-gray-600 hover:text-amber-500 transition-colors"
+                  >
+                    Mức thành thạo
+                  </Link>
+                  <Link
+                    to="/recommendations"
+                    className="font-semibold text-gray-600 hover:text-amber-500 transition-colors"
+                  >
+                    Gợi ý luyện tập
+                  </Link>
+                </>
+              )}
               <a
                 href="#how"
                 className="font-semibold text-gray-600 hover:text-amber-500 transition-colors"

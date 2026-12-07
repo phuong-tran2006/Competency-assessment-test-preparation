@@ -17,7 +17,7 @@ interface RunningQuestion {
 export const TopicPracticePage = () => {
   const { attemptId } = useParams();
   const navigate = useNavigate();
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(Boolean(attemptId));
   const [error, setError] = useState('');
   const [retry, setRetry] = useState(0);
 
@@ -54,10 +54,14 @@ export const TopicPracticePage = () => {
     return () => { cancelled = true; };
   }, [attemptId, navigate, retry]);
 
-  if (loading) return <div className="p-10 text-center" role="status">Đang khôi phục bài luyện...</div>;
-  if (error) return <div className="mx-auto max-w-xl space-y-4 p-8 text-center">
-    <p role="alert">{error}</p>
-    <button onClick={() => { setLoading(true); setError(''); setRetry((n) => n + 1); }} className="rounded-xl border p-3">Thử lại</button>
+  const displayError = !attemptId
+    ? 'Chưa có mã lượt luyện tập. Hãy chọn chủ đề từ danh sách gợi ý để bắt đầu.'
+    : error;
+
+  if (attemptId && loading) return <div className="p-10 text-center" role="status">Đang khôi phục bài luyện...</div>;
+  if (displayError) return <div className="mx-auto max-w-xl space-y-4 p-8 text-center">
+    <p role="alert">{displayError}</p>
+    {attemptId && <button onClick={() => { setLoading(true); setError(''); setRetry((n) => n + 1); }} className="rounded-xl border p-3">Thử lại</button>}
     <Link to="/recommendations" className="ml-4 underline">Về gợi ý</Link>
   </div>;
   return <main className="min-h-screen bg-gray-50 px-4 py-6"><QuizEngine key={attemptId} /></main>;
