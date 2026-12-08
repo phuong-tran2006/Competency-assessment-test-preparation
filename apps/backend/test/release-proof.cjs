@@ -107,6 +107,10 @@ async function main() {
   await request('PATCH','/topics/'+t1.id,instructor,{description:'Integration proof'});
   await request('POST','/topics/'+t2.id+'/prerequisites',instructor,{prerequisiteId:t1.id});
   await request('POST','/topics/'+t1.id+'/prerequisites',instructor,{prerequisiteId:t2.id},400);
+  const qBlocked=await request('POST','/questions',instructor,{content:'Release prerequisite check question.',type:'MULTIPLE_CHOICE',topicId:t2.id,difficulty:0.5,options:[{content:'A',isCorrect:true,order:0},{content:'B',isCorrect:false,order:1}]});
+  const blockedRec=await request('GET','/users/me/recommendations/'+t2.id,student);
+  assert.equal(blockedRec.eligible,false,'Advanced topic must be blocked when prerequisite mastery < 1300');
+  assert.equal(blockedRec.prerequisites[0].topicId,t1.id);
   const course=await request('POST','/courses',instructor,{title:'Release temporary course',topicIds:[t2.id]});
   await request('GET','/courses/'+course.id+'/edit',instructor);
   await request('GET','/courses/'+course.id,null,undefined,404);
@@ -114,6 +118,10 @@ async function main() {
   await request('PATCH','/admin/courses/'+course.id+'/status',adminToken,{status:'PUBLISHED'});
   await request('POST','/courses/'+course.id+'/enroll',student,{},403);
   await prisma.topicMastery.upsert({where:{userId_topicId:{userId:me.id,topicId:t1.id}},create:{userId:me.id,topicId:t1.id,masteryScore:1300},update:{masteryScore:1300}});
+  const unlockedRec=await request('GET','/users/me/recommendations/'+t2.id,student);
+  assert.equal(unlockedRec.eligible,true,'Advanced topic must unlock once prerequisite reaches 1300');
+  assert.equal(unlockedRec.allPrerequisites[0].met,true);
+  await request('DELETE','/questions/'+qBlocked.id,instructor);
   await request('POST','/courses/'+course.id+'/enroll',student,{});
   await request('POST','/courses/'+course.id+'/enroll',student,{});
   assert.equal(await prisma.enrollment.count({where:{userId:me.id,courseId:course.id}}),1);

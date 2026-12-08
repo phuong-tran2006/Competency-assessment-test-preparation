@@ -1,8 +1,11 @@
 import DOMPurify from 'dompurify';
+import { useEffect, useState } from 'react';
 import { useApi } from '../management/request';
 import { Link, useParams } from 'react-router-dom';
 
 import type { AttemptResults, AttemptDetail } from '../../services/attempt.service';
+import { learningService } from '../../services/learning.service';
+import type { MasteryItem } from '../../services/learning.service';
 import { BackButton } from '../../components/BackButton';
 
 type Verdict = 'correct' | 'wrong' | 'blank';
@@ -36,6 +39,25 @@ export const ResultPage = () => {
   const data = request.data;
   const loading = request.loading;
   const error = attemptId ? request.error : 'Không tìm thấy mã lượt làm bài.';
+  const [masteryByTopic, setMasteryByTopic] = useState<Record<string, MasteryItem>>({});
+
+  useEffect(() => {
+    let cancelled = false;
+    learningService
+      .getMastery()
+      .then((rows) => {
+        if (cancelled) return;
+        const map: Record<string, MasteryItem> = {};
+        for (const row of rows) map[row.topicId] = row;
+        setMasteryByTopic(map);
+      })
+      .catch(() => {
+        if (!cancelled) setMasteryByTopic({});
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [attemptId]);
 
   if (loading) {
     return (
@@ -74,12 +96,18 @@ export const ResultPage = () => {
                 ` • Nộp lúc ${new Date(data.submittedAt).toLocaleString('vi-VN')}`}
             </p>
           </div>
-          <div className="flex gap-3">
+          <div className="flex flex-wrap gap-3">
             <Link
               to="/history"
               className="px-5 py-2.5 bg-white border border-gray-300 text-gray-700 font-bold rounded-xl text-sm hover:bg-gray-50"
             >
               Lịch sử làm bài
+            </Link>
+            <Link
+              to="/mastery"
+              className="px-5 py-2.5 bg-white border border-gray-300 text-gray-700 font-bold rounded-xl text-sm hover:bg-gray-50"
+            >
+              Xem hồ sơ mastery
             </Link>
             <Link
               to="/recommendations"
@@ -158,34 +186,50 @@ export const ResultPage = () => {
                   <th scope="col" className="px-6 py-3 text-left font-bold">Đúng/Tổng</th>
                   <th scope="col" className="px-6 py-3 text-left font-bold">Tỷ lệ</th>
                   <th scope="col" className="px-6 py-3 text-left font-bold">Điểm trọng số</th>
+                  <th scope="col" className="px-6 py-3 text-left font-bold">Mastery hiện tại</th>
                   <th scope="col" className="px-6 py-3 text-left font-bold">Thời gian</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100">
-                {topicSummary.map((t) => (
-                  <tr key={t.topicId}>
-                    <td className="px-6 py-3 font-semibold text-gray-800">{t.name}</td>
-                    <td className="px-6 py-3 text-gray-700">
-                      {t.correct}/{t.total}
-                    </td>
-                    <td className="px-6 py-3">
-                      <div className="flex items-center gap-2">
-                        <div className="w-24 h-2 bg-gray-100 rounded-full overflow-hidden">
-                          <div
-                            className="h-full bg-amber-500"
-                            style={{ width: `${t.percentage}%` }}
-                          />
+                {topicSummary.map((t) => {
+                  const mastery = masteryByTopic[t.topicId];
+                  return (
+                    <tr key={t.topicId}>
+                      <td className="px-6 py-3 font-semibold text-gray-800">{t.name}</td>
+                      <td className="px-6 py-3 text-gray-700">
+                        {t.correct}/{t.total}
+                      </td>
+                      <td className="px-6 py-3">
+                        <div className="flex items-center gap-2">
+                          <div className="w-24 h-2 bg-gray-100 rounded-full overflow-hidden">
+                            <div
+                              className="h-full bg-amber-500"
+                              style={{ width: `${t.percentage}%` }}
+                            />
+                          </div>
+                          <span className="font-semibold text-gray-700">{t.percentage}%</span>
                         </div>
-                        <span className="font-semibold text-gray-700">{t.percentage}%</span>
-                      </div>
-                    </td>
-                    <td className="px-6 py-3 text-gray-700">{t.weightedScore}</td>
-                    <td className="px-6 py-3 text-gray-700">{formatSeconds(t.timeSpent)}</td>
-                  </tr>
-                ))}
+                      </td>
+                      <td className="px-6 py-3 text-gray-700">{t.weightedScore}</td>
+                      <td className="px-6 py-3 text-gray-700">
+                        {mastery ? (
+                          <Link
+                            to={`/recommendations/${encodeURIComponent(t.topicId)}`}
+                            className="font-semibold text-amber-700 hover:underline"
+                          >
+                            {Math.round(mastery.masteryScore)} ({mastery.level})
+                          </Link>
+                        ) : (
+                          '—'
+                        )}
+                      </td>
+                      <td className="px-6 py-3 text-gray-700">{formatSeconds(t.timeSpent)}</td>
+                    </tr>
+                  );
+                })}
                 {topicSummary.length === 0 && (
                   <tr>
-                    <td colSpan={5} className="px-6 py-6 text-center text-gray-500">
+                    <td colSpan={6} className="px-6 py-6 text-center text-gray-500">
                       Chưa có dữ liệu theo chủ đề.
                     </td>
                   </tr>

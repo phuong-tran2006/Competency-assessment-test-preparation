@@ -11,7 +11,8 @@ export const INITIAL_RATING = 1200;
 export const K_FACTOR = 32;
 
 export function questionRating(difficulty: number): number {
-  const d = Math.min(1, Math.max(0, difficulty ?? 0.5));
+  const raw = typeof difficulty === 'number' && Number.isFinite(difficulty) ? difficulty : 0.5;
+  const d = Math.min(1, Math.max(0, raw));
   return 800 + d * 1200;
 }
 
@@ -33,4 +34,11 @@ export function ratingToLevel(rating: number): 'Yếu' | 'Trung bình' | 'Khá' 
   if (rating < 1300) return 'Trung bình';
   if (rating < 1600) return 'Khá';
   return 'Tốt';
+}
+
+export function recommendedDifficultyRange(rating: number): { difficultyMin: number; difficultyMax: number } {
+  if (!Number.isFinite(rating) || rating < 1000) return { difficultyMin: 0, difficultyMax: 0.5 };
+  if (rating < 1300) return { difficultyMin: 0.25, difficultyMax: 0.75 };
+  if (rating < 1600) return { difficultyMin: 0.5, difficultyMax: 1 };
+  return { difficultyMin: 0.75, difficultyMax: 1 };
 }

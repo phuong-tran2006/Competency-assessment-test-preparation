@@ -69,6 +69,22 @@ describe('AttemptsService (M1)', () => {
       await service.startAttempt('u1', { topicIds: ['t1'], questionCount: 10 });
       expect(create).toHaveBeenCalledWith('u1', expect.any(Array), null, 150, 10);
     });
+
+    it('ưu tiên câu từng làm sai rồi câu chưa làm trước câu đã làm đúng khi luyện theo chủ đề', async () => {
+      const { service, prisma } = createService();
+      prisma.question.findMany.mockResolvedValue([
+        { id: 'q-correct' },
+        { id: 'q-unseen' },
+        { id: 'q-wrong' },
+      ]);
+      prisma.examAnswer.findMany.mockResolvedValue([
+        { questionId: 'q-wrong', isCorrect: false, selectedOptionIds: ['o1'] },
+        { questionId: 'q-correct', isCorrect: true, selectedOptionIds: ['o2'] },
+      ]);
+      const create = jest.spyOn(service as any, 'createAttempt').mockResolvedValue({});
+      await service.startAttempt('u1', { topicIds: ['t1'], questionCount: 2 });
+      expect(create).toHaveBeenCalledWith('u1', ['q-wrong', 'q-unseen'], null, 150, 2);
+    });
   });
 
   describe('startAttempt — validation bộ lọc', () => {

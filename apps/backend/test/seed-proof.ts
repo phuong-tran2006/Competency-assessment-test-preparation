@@ -65,6 +65,7 @@ async function main() {
   assert.deepEqual(roles.map((user) => user.role), ['STUDENT', 'INSTRUCTOR', 'ADMIN']);
   for (const user of roles) assert.ok(await bcrypt.compare('admin123', user.passwordHash));
   assert.equal(await demo.prisma.topic.count(), 5);
+  assert.equal(await demo.prisma.topicPrerequisite.count(), 2);
   assert.equal(await demo.prisma.question.count(), 492);
   assert.equal(await demo.prisma.exam.count(), 3);
   assert.equal(await demo.prisma.examAnswer.count(), 360);

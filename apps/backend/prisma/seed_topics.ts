@@ -3,13 +3,25 @@ import 'dotenv/config';
 import { PrismaClient } from '@prisma/client';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { Pool } from 'pg';
-import { TOPIC_NAMES } from './lib/question-bank';
+import { TOPIC_NAMES, TOPIC_PREREQUISITES } from './lib/question-bank';
 
 const pool = new Pool({ connectionString: process.env.DATABASE_URL });
 const prisma = new PrismaClient({ adapter: new PrismaPg(pool) });
 async function main() {
+  const topicIds = new Map<string, string>();
   for (const name of TOPIC_NAMES) {
-    await prisma.topic.upsert({ where: { name }, create: { name }, update: {} });
+    const topic = await prisma.topic.upsert({ where: { name }, create: { name }, update: {} });
+    topicIds.set(name, topic.id);
+  }
+  for (const edge of TOPIC_PREREQUISITES) {
+    const topicId = topicIds.get(edge.topic);
+    const prerequisiteId = topicIds.get(edge.prerequisite);
+    if (!topicId || !prerequisiteId) continue;
+    await prisma.topicPrerequisite.upsert({
+      where: { topicId_prerequisiteId: { topicId, prerequisiteId } },
+      create: { topicId, prerequisiteId },
+      update: {},
+    });
   }
   const invalid = (await prisma.question.findMany({ select: { id: true, difficulty: true } }))
     .filter((q) => !Number.isFinite(q.difficulty) || q.difficulty < 0 || q.difficulty > 1);

@@ -6,6 +6,7 @@ import { ManagementLayout, Pager, RequestState } from '../management/shared';
 import { errorText, useApi } from '../management/request';
 import type { ManagedCourse, PageData } from '../management/shared';
 import { QuestionBank } from '../management/QuestionBank';
+import { TopicGraphPanel } from '../management/TopicGraphPanel';
 
 type Status = 'ACTIVE' | 'PENDING' | 'LOCKED' | 'REJECTED';
 interface SystemUser { id: string; fullName: string | null; email: string; role: string; status: Status }
@@ -77,11 +78,11 @@ function Reports() {
       {reports.data?.items.map((row) => <article className="manage-card" key={row.id}><p>{row.reason}</p><p className="manage-muted">{row.targetType}: {row.targetId} · {new Date(row.createdAt).toLocaleString('vi-VN')}</p>{row.isResolved ? <p>Đã xử lý</p> : <button disabled={busy} onClick={() => resolve(row.id)}>Đánh dấu đã xử lý</button>}</article>)}
     </RequestState><Pager page={page} total={reports.data?.total ?? 0} onChange={setPage} /></section>;
 }
-const tabs = [{ id: 'users', label: 'Người dùng' }, { id: 'courses', label: 'Duyệt khóa học' }, { id: 'questions', label: 'Ngân hàng câu hỏi' }, { id: 'reports', label: 'Báo cáo nội dung' }, { id: 'stats', label: 'Thống kê và nhật ký' }];
+const tabs = [{ id: 'users', label: 'Người dùng' }, { id: 'courses', label: 'Duyệt khóa học' }, { id: 'questions', label: 'Ngân hàng câu hỏi' }, { id: 'topics', label: 'Đồ thị chủ đề' }, { id: 'reports', label: 'Báo cáo nội dung' }, { id: 'stats', label: 'Thống kê và nhật ký' }];
 export function AdminDashboard() {
   const [params, setParams] = useSearchParams();
   const active = tabs.some((tab) => tab.id === params.get('tab')) ? params.get('tab')! : 'users';
   return <ManagementLayout title="Bảng điều khiển quản trị" tabs={tabs} active={active} onTab={(tab) => setParams({ tab })}>
-    {active === 'users' && <Users />}{active === 'courses' && <Courses />}{active === 'questions' && <QuestionBank />}{active === 'reports' && <Reports />}{active === 'stats' && <Stats />}
+    {active === 'users' && <Users />}{active === 'courses' && <Courses />}{active === 'questions' && <QuestionBank />}{active === 'topics' && <TopicGraphPanel />}{active === 'reports' && <Reports />}{active === 'stats' && <Stats />}
   </ManagementLayout>;
 }

@@ -80,6 +80,9 @@ function RecommendationCard({
             : 'Chưa có lịch sử làm bài cho chủ đề này'}
           {' • '}
           {item.questionCount} câu luyện tập khả dụng
+          {item.recommendedDifficulty
+            ? ` • Độ khó ${item.recommendedDifficulty.difficultyMin}–${item.recommendedDifficulty.difficultyMax}`
+            : ''}
         </p>
       </div>
 
@@ -123,6 +126,12 @@ function RecommendationCard({
             Chưa đủ điều kiện để luyện trực tiếp chủ đề này.
           </span>
         )}
+        <Link
+          to={`/recommendations/${encodeURIComponent(item.topicId)}`}
+          className="text-sm font-bold text-amber-600 hover:text-amber-700 hover:underline"
+        >
+          Xem chi tiết →
+        </Link>
         <span className="text-xs text-gray-500">
           ID chủ đề: {item.topicId}
         </span>

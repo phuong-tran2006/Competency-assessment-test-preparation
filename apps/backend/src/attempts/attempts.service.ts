@@ -53,6 +53,7 @@ export class AttemptsService {
 
     const requestedCount = dto.questionCount ?? 20;
     const questionIds = await this.pickRandomQuestions({
+      userId: userId ?? undefined,
       topicIds: dto.topicIds,
       difficultyMin: dto.difficultyMin,
       difficultyMax: dto.difficultyMax,
@@ -150,6 +151,7 @@ export class AttemptsService {
   }
 
   private async pickRandomQuestions(filters: {
+    userId?: string;
     topicIds?: string[];
     difficultyMin?: number;
     difficultyMax?: number;
@@ -198,11 +200,39 @@ export class AttemptsService {
       where,
       select: { id: true },
     });
+    const limit = Math.max(0, filters.count);
+    if (!filters.userId || rows.length <= limit) {
+      return this.shuffle(rows.map((row) => row.id)).slice(0, limit);
+    }
 
-    return this.shuffle(rows.map((row) => row.id)).slice(
-      0,
-      Math.max(0, filters.count),
-    );
+    // Prioritize previously wrong, then unseen, then already-correct questions.
+    const candidateIds = rows.map((row) => row.id);
+    const history = (await this.prisma.examAnswer.findMany({
+      where: {
+        questionId: { in: candidateIds },
+        attempt: { userId: filters.userId, status: 'SUBMITTED' },
+      },
+      select: { questionId: true, isCorrect: true, selectedOptionIds: true },
+      orderBy: { attempt: { submittedAt: 'desc' } },
+    })) ?? [];
+    const latestOutcome = new Map<string, boolean>();
+    for (const answer of history) {
+      if (!answer.selectedOptionIds?.length || latestOutcome.has(answer.questionId)) continue;
+      latestOutcome.set(answer.questionId, answer.isCorrect);
+    }
+    const wrong: string[] = [];
+    const unseen: string[] = [];
+    const mastered: string[] = [];
+    for (const id of candidateIds) {
+      if (!latestOutcome.has(id)) unseen.push(id);
+      else if (!latestOutcome.get(id)) wrong.push(id);
+      else mastered.push(id);
+    }
+    return [
+      ...this.shuffle(wrong),
+      ...this.shuffle(unseen),
+      ...this.shuffle(mastered),
+    ].slice(0, limit);
   }
 
   private async pickBalancedQuestions(
