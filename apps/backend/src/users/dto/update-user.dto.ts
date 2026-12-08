@@ -1,4 +1,4 @@
-import { IsOptional, IsString, IsInt } from 'class-validator';
+import { IsOptional, IsString, IsInt, Min, Max } from 'class-validator';
 
 export class UpdateUserDto {
   @IsOptional()
@@ -7,5 +7,7 @@ export class UpdateUserDto {
 
   @IsOptional()
   @IsInt()
+  @Min(0)
+  @Max(1200)
   targetScore?: number;
 }

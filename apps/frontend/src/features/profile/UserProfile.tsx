@@ -8,6 +8,7 @@ import { attemptService } from '../../services/attempt.service';
 import type { HistoryItem } from '../../services/attempt.service';
 import api from '../../services/api';
 import { ProfileMasteryPanel } from './ProfileMasteryPanel';
+import { scoreOutOfTen } from '../../utils/score';
 
 interface UserMe {
   id: string;
@@ -40,6 +41,10 @@ export const UserProfile = () => {
   const [ongoing, setOngoing] = useState<HistoryItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [editingTarget, setEditingTarget] = useState(false);
+  const [targetInput, setTargetInput] = useState('');
+  const [savingTarget, setSavingTarget] = useState(false);
+  const [targetError, setTargetError] = useState('');
 
   useEffect(() => {
     let cancelled = false;
@@ -73,8 +78,9 @@ export const UserProfile = () => {
 
   const stats = useMemo(() => {
     if (!history.length) return { avg: 0, best: 0 };
-    const best = history.reduce((max, it) => Math.max(max, it.score), 0);
-    const avg = Math.round((history.reduce((s, it) => s + it.score, 0) / history.length) * 100) / 100;
+    const scores = history.map((it) => scoreOutOfTen(it.score, it.total));
+    const best = Math.max(...scores);
+    const avg = scores.reduce((sum, score) => sum + score, 0) / scores.length;
     return { avg, best };
   }, [history]);
 
@@ -82,6 +88,27 @@ export const UserProfile = () => {
     () => history.reduce((s, it) => s + (it.total ?? 0), 0),
     [history],
   );
+
+  const handleSaveTarget = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const targetScore = Number(targetInput);
+    if (!targetInput.trim() || !Number.isInteger(targetScore) || targetScore < 0 || targetScore > 1200) {
+      setTargetError('Vui lòng nhập điểm nguyên từ 0 đến 1200.');
+      return;
+    }
+    setSavingTarget(true);
+    setTargetError('');
+    try {
+      const { data } = await api.patch<{ targetScore: number }>('/users/me', { targetScore });
+      setMe((current) => current ? { ...current, targetScore: data.targetScore } : current);
+      setEditingTarget(false);
+      toast.success('Đã cập nhật mục tiêu ĐGNL');
+    } catch {
+      setTargetError('Không lưu được mục tiêu. Vui lòng thử lại.');
+    } finally {
+      setSavingTarget(false);
+    }
+  };
 
   const handleLogout = async () => {
     const ok = await confirmDialog({
@@ -148,6 +175,49 @@ export const UserProfile = () => {
                 {me?.targetScore ?? '—'}
                 <span className="text-sm text-amber-500 font-medium">/1200</span>
               </p>
+              {editingTarget ? (
+                <form onSubmit={handleSaveTarget} className="mt-3 space-y-3">
+                  <label htmlFor="target-score" className="block text-sm font-semibold text-amber-900">
+                    Điểm mục tiêu (0–1200)
+                  </label>
+                  <input
+                    id="target-score"
+                    type="number"
+                    min={0}
+                    max={1200}
+                    step={1}
+                    required
+                    autoFocus
+                    disabled={savingTarget}
+                    value={targetInput}
+                    onChange={(event) => { setTargetInput(event.target.value); setTargetError(''); }}
+                    aria-invalid={Boolean(targetError)}
+                    aria-describedby={targetError ? 'target-score-error' : undefined}
+                    className="w-full rounded-lg border border-amber-300 bg-white px-3 py-2 text-gray-800 focus:outline-none focus:ring-2 focus:ring-amber-500 disabled:opacity-50"
+                  />
+                  {targetError && <p id="target-score-error" role="alert" className="text-sm text-red-600">{targetError}</p>}
+                  <div className="flex justify-center gap-2">
+                    <button type="submit" disabled={savingTarget} className="rounded-lg bg-amber-500 px-4 py-2 text-sm font-bold text-white hover:bg-amber-600 disabled:opacity-50">
+                      {savingTarget ? 'Đang lưu...' : 'Lưu mục tiêu'}
+                    </button>
+                    <button type="button" disabled={savingTarget} onClick={() => setEditingTarget(false)} className="rounded-lg px-4 py-2 text-sm font-bold text-gray-600 hover:bg-amber-100 disabled:opacity-50">
+                      Hủy
+                    </button>
+                  </div>
+                </form>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setTargetInput(me?.targetScore == null ? '' : String(me.targetScore));
+                    setTargetError('');
+                    setEditingTarget(true);
+                  }}
+                  className="mt-3 text-sm font-bold text-amber-700 underline hover:text-amber-800"
+                >
+                  Cập nhật mục tiêu
+                </button>
+              )}
             </div>
 
             <div className="border-t border-gray-100 pt-4 text-left space-y-3">
@@ -196,8 +266,8 @@ export const UserProfile = () => {
               <div>
                 <p className="text-sm font-bold text-gray-500 mb-1">Điểm Trung Bình</p>
                 <p className="text-2xl font-black text-gray-800">
-                  {history.length ? stats.avg : '—'}
-                  {history.length > 0 && <span className="text-base font-semibold text-gray-400"> điểm/bài</span>}
+                  {history.length ? stats.avg.toFixed(2) : '—'}
+                  {history.length > 0 && <span className="text-base font-semibold text-gray-400">/10</span>}
                 </p>
               </div>
               <div className="w-12 h-12 rounded-full bg-blue-50 flex items-center justify-center text-blue-500 text-xl font-black">
@@ -208,7 +278,8 @@ export const UserProfile = () => {
               <div>
                 <p className="text-sm font-bold text-gray-500 mb-1">Điểm Cao Nhất</p>
                 <p className="text-2xl font-black text-gray-800">
-                  {history.length ? stats.best : '—'}
+                  {history.length ? stats.best.toFixed(2) : '—'}
+                  {history.length > 0 && <span className="text-base font-semibold text-gray-400">/10</span>}
                 </p>
               </div>
               <div className="w-12 h-12 rounded-full bg-green-50 flex items-center justify-center text-green-500 text-xl font-black">
@@ -250,7 +321,7 @@ export const UserProfile = () => {
                           <p className="text-sm text-gray-500 mt-1">Hoàn thành: {formatDate(item.submittedAt)}</p>
                         </div>
                         <div className="text-left sm:text-right w-full sm:w-auto flex flex-row sm:flex-col justify-between items-center sm:items-end">
-                          <div className="text-2xl font-black text-green-600">{item.score}<span className="text-lg text-gray-400">/{item.total}</span></div>
+                          <div className="text-2xl font-black text-green-600">{scoreOutOfTen(item.score, item.total).toFixed(2)}<span className="text-lg text-gray-400">/10</span></div>
                           <Link to={`/results/${item.id}`} className="text-sm text-amber-600 font-bold hover:text-amber-700 hover:underline mt-1">Xem chi tiết &rarr;</Link>
                         </div>
                       </div>

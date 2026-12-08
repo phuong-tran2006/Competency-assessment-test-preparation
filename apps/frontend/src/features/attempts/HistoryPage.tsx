@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { attemptService } from '../../services/attempt.service';
 import type { HistoryItem } from '../../services/attempt.service';
 import { BackButton } from '../../components/BackButton';
+import { scoreOutOfTen } from '../../utils/score';
 
 function formatDate(value: string | null) {
   if (!value) return '—';
@@ -66,9 +67,10 @@ export const HistoryPage = () => {
     );
   }
 
-  const best = items.reduce((max, it) => Math.max(max, it.score), 0);
-  const avg = items.length
-    ? Math.round((items.reduce((sum, it) => sum + it.score, 0) / items.length) * 100) / 100
+  const scores = items.map((it) => scoreOutOfTen(it.score, it.total));
+  const best = scores.reduce((max, score) => Math.max(max, score), 0);
+  const avg = scores.length
+    ? scores.reduce((sum, score) => sum + score, 0) / scores.length
     : 0;
 
   return (
@@ -103,13 +105,13 @@ export const HistoryPage = () => {
               <span className="text-xs font-bold text-gray-500 uppercase block mb-2">
                 Điểm cao nhất
               </span>
-              <span className="text-3xl font-black text-green-600">{best}</span>
+              <span className="text-3xl font-black text-green-600">{best.toFixed(2)}<span className="text-lg text-gray-400">/10</span></span>
             </div>
             <div className="bg-white p-5 rounded-2xl border border-gray-200 shadow-sm">
               <span className="text-xs font-bold text-gray-500 uppercase block mb-2">
                 Điểm trung bình
               </span>
-              <span className="text-3xl font-black text-amber-600">{avg}</span>
+              <span className="text-3xl font-black text-amber-600">{avg.toFixed(2)}<span className="text-lg text-gray-400">/10</span></span>
             </div>
           </div>
         )}
@@ -134,8 +136,8 @@ export const HistoryPage = () => {
                       {it.exam?.title ?? 'Bài luyện tập tự sinh'}
                     </td>
                     <td className="px-6 py-4 text-gray-700">
-                      <span className="font-bold text-gray-900">{it.score}</span>
-                      <span className="text-gray-400">/{it.total}</span>
+                      <span className="font-bold text-gray-900">{scoreOutOfTen(it.score, it.total).toFixed(2)}</span>
+                      <span className="text-gray-400">/10</span>
                     </td>
                     <td className="px-6 py-4 text-gray-700">{it.weightedScore}</td>
                     <td className="px-6 py-4 text-gray-700">{formatDate(it.submittedAt)}</td>
