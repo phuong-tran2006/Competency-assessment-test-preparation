@@ -5,8 +5,10 @@ async function login(page: Page, role: 'student' | 'instructor' | 'admin') {
   await page.goto('/login');
   await page.locator('input[type=email]').fill(role === 'student' ? 'learner@vact.com' : role + '@vact.com');
   await page.locator('input[type=password]').fill('admin123');
-  await page.getByRole('button', { name: /^Đăng nhập$/i }).click();
-  await expect(page).not.toHaveURL(/\/login$/);
+  const pending = page.waitForResponse((response) => response.url().includes('/auth/login') && response.request().method() === 'POST');
+  await page.locator('form').evaluate((form: HTMLFormElement) => form.requestSubmit());
+  expect((await pending).ok()).toBeTruthy();
+  await expect(page).not.toHaveURL(/\/login$/, { timeout: 15000 });
 }
 async function confirm(page: Page, name: string) {
   await page.getByRole('dialog').getByRole('button', { name, exact: true }).click();

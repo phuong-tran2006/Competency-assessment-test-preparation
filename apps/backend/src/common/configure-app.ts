@@ -31,7 +31,7 @@ export function configureApplication(app: INestApplication) {
     if (process.env.NODE_ENV === 'production') res.setHeader('Strict-Transport-Security', 'max-age=31536000');
     next();
   });
-  app.use('/api/auth', rateLimit(20));
+  app.use('/api/auth', rateLimit(process.env.NODE_ENV === 'production' ? 20 : 300));
   app.use('/api/users/me/recommendations', rateLimit(60));
   app.use('/api/mastery/recommendations', rateLimit(60));
   if (process.env.NODE_ENV !== 'production' || process.env.ENABLE_API_DOCS === 'true') {
