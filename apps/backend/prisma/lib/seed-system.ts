@@ -31,7 +31,7 @@ export async function seedSystem(prisma: PrismaClient, config: SeedConfig) {
       await seedDemoHistory(tx, users.get('STUDENT')!);
     }
     return { mode: config.mode, ...assessment, accounts: accounts.map(({ email, role }) => ({ email, role })) };
-  }, { timeout: 120000 });
+  }, { timeout: 600000 });
 }
 
 async function seedDemoCourse(tx: Prisma.TransactionClient, instructorId: string, studentId: string) {
