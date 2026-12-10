@@ -70,7 +70,7 @@ Dừng terminal fixture bằng Ctrl+C sau kiểm thử. Không trỏ bộ integr
 ## Hướng dẫn sử dụng
 
 - Học viên: đăng nhập, chọn đề để bắt đầu hoặc mở Gợi ý để luyện theo chủ đề. Đáp án được lưu; trang hồ sơ liệt kê bài đang làm và bài đã nộp. F5 khôi phục đúng attempt.
-- Khóa học: ghi danh khi đủ prerequisite, chọn Tiếp tục và hoàn thành bài trước để mở bài sau. Nội dung chưa đủ điều kiện trả 403 từ backend.
+- Khóa học: ghi danh khóa đã xuất bản, chọn Tiếp tục và hoàn thành bài trước để mở bài sau. Bài chưa đúng thứ tự trả 403 từ backend.
 - Giảng viên: vào /instructor. Tạo/sửa/ẩn khóa học, quản lý câu hỏi bằng form đáp án, chọn khóa để xem học viên/kết quả. Khóa mới là bản nháp, admin duyệt xuất bản.
 - Quản trị viên: vào /admin/dashboard. Duyệt/khóa user, xuất bản/ẩn khóa học, quản lý câu hỏi, xử lý report và xem thống kê/audit log.
 - Hướng dẫn, thông báo lỗi, empty state và nút Thử lại có trong giao diện. Dữ liệu chức năng frontend lấy từ API.

@@ -1,36 +1,15 @@
-import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
-import { prerequisiteGraph, unmetPrerequisites } from '../mastery/prerequisites';
 
 @Injectable()
 export class LearningService {
   constructor(private readonly prisma: PrismaService) {}
 
   async assertCourseAccess(courseId: string, user: { id: string; role: string }, requireEnrollment = true) {
-    const course = await this.prisma.course.findUnique({ where: { id: courseId }, include: { courseTopics: true, prerequisites: true } });
+    const course = await this.prisma.course.findUnique({ where: { id: courseId } });
     if (!course) throw new NotFoundException('Không tìm thấy khóa học');
     if (user.role === 'ADMIN' || (user.role === 'INSTRUCTOR' && course.instructorId === user.id)) return course;
     if (course.status !== 'PUBLISHED') throw new NotFoundException('Khóa học chưa xuất bản');
-    const [edges, rows, completed] = await Promise.all([
-      this.prisma.topicPrerequisite.findMany(),
-      this.prisma.topicMastery.findMany({ where: { userId: user.id } }),
-      this.prisma.lessonProgress.findMany({ where: { userId: user.id, isCompleted: true }, select: { lessonId: true } }),
-    ]);
-    const ratings = new Map(rows.map((row) => [row.topicId, row.masteryScore]));
-    const missing = new Set(course.courseTopics.flatMap((topic) => unmetPrerequisites(topic.topicId, edges, ratings)));
-    if (missing.size) throw new ForbiddenException({ message: 'Chưa đạt kiến thức tiên quyết', missingTopicIds: [...missing] });
-    // Check all ancestor courses, not only the immediately preceding course.
-    const courseEdges = await this.prisma.coursePrerequisite.findMany();
-    const { ancestors, cyclic } = prerequisiteGraph(courseId, courseEdges.map((edge) => ({ topicId: edge.courseId, prerequisiteId: edge.prerequisiteId })));
-    if (cyclic.size) throw new ForbiddenException('Đồ thị khóa học có chu trình');
-    if (ancestors.size) {
-      const lessons = await this.prisma.lesson.findMany({ where: { chapter: { courseId: { in: [...ancestors] } } }, select: { id: true, chapter: { select: { courseId: true } } } });
-      const done = new Set(completed.map((row) => row.lessonId));
-      for (const id of ancestors) {
-        const required = lessons.filter((l) => l.chapter.courseId === id);
-        if (!required.length || required.some((l) => !done.has(l.id))) throw new ForbiddenException('Cần hoàn thành khóa học tiên quyết');
-      }
-    }
     if (requireEnrollment) {
       const enrolled = await this.prisma.enrollment.findUnique({ where: { userId_courseId: { userId: user.id, courseId } } });
       if (!enrolled) throw new ForbiddenException('Cần ghi danh khóa học trước');

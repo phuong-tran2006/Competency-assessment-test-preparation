@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useApi, errorText } from '../management/request';
 import { useAuthStore } from '../../store/authStore';
-import { isAxiosError } from 'axios';
 import type { Enrollment } from '../../services/learning.service';
 import { BackButton } from '../../components/BackButton';
 import { learningService } from '../../services/learning.service';
@@ -57,13 +56,7 @@ export const CourseDetailPage = () => {
       toast.success('Ghi danh thành công', 'Bạn có thể bắt đầu học từ bài tiếp theo.');
     } catch (err) {
       console.error('Lỗi ghi danh:', err);
-      const missing = isAxiosError(err) ? err.response?.data?.missingTopicIds : undefined;
-      toast.error(
-        'Chưa đủ điều kiện ghi danh',
-        missing?.length
-          ? `Cần củng cố ${missing.length} kiến thức tiên quyết trước.`
-          : errorText(err),
-      );
+      toast.error('Ghi danh thất bại', errorText(err));
     } finally {
       setWorking(false);
     }
@@ -154,7 +147,7 @@ export const CourseDetailPage = () => {
               <>
                 <p className="text-sm font-bold text-gray-800">Bạn chưa ghi danh khóa này</p>
                 <p className="mt-1 text-xs text-gray-500">
-                  Hệ thống kiểm tra khóa xuất bản và kiến thức tiên quyết trước khi ghi danh.
+                  Chỉ khóa đã xuất bản mới ghi danh được. Học theo thứ tự bài trong khóa.
                 </p>
                 <button
                   type="button"

@@ -41,6 +41,7 @@ async function seedDemoCourse(tx: Prisma.TransactionClient, instructorId: string
   };
   await tx.course.upsert({ where: { id: 'course-1' }, create: { id: 'course-1', ...course }, update: course });
   const topic = await tx.topic.findUniqueOrThrow({ where: { name: 'Toán' } });
+  await tx.courseTopic.deleteMany({ where: { courseId: 'course-1', topicId: { not: topic.id } } });
   await tx.courseTopic.upsert({
     where: { courseId_topicId: { courseId: 'course-1', topicId: topic.id } }, update: {},
     create: { courseId: 'course-1', topicId: topic.id, order: 1 },
