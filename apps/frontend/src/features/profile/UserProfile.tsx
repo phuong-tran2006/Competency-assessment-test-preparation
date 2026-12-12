@@ -258,7 +258,7 @@ export const UserProfile = () => {
         {/* CỘT PHẢI: QUẢN LÝ BÀI THI (dữ liệu thật từ GET /attempts/history) */}
         <div className="md:col-span-3 space-y-6">
 
-          <ProfileMasteryPanel />
+          <ProfileMasteryPanel targetScore={me?.targetScore ?? null} />
 
           {/* Chỉ số tổng quan năng lực */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

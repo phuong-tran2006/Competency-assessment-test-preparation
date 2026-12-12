@@ -5,6 +5,7 @@ import {
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { selectProportionalQuestions } from './exam-blueprint';
+import { selectPracticeSet } from './passage-practice';
 import { CreateAttemptDto } from './dto/create-attempt.dto';
 import { CreatePlacementDto } from './dto/create-placement.dto';
 import { SubmitAnswerDto } from './dto/submit-answer.dto';
@@ -191,18 +192,19 @@ export class AttemptsService {
     if (!filters.topicIds?.length) {
       const rows = await this.prisma.question.findMany({
         where,
-        select: { id: true, topic: { select: { name: true } } },
+        select: { id: true, content: true, topic: { select: { name: true } } },
       });
-      return selectProportionalQuestions(rows, filters.count, (ids) => this.shuffle(ids));
+      const ranked = selectProportionalQuestions(rows, filters.count, (ids) => this.shuffle(ids));
+      return selectPracticeSet(rows, ranked, filters.count);
     }
 
     const rows = await this.prisma.question.findMany({
       where,
-      select: { id: true },
+      select: { id: true, content: true },
     });
     const limit = Math.max(0, filters.count);
     if (!filters.userId || rows.length <= limit) {
-      return this.shuffle(rows.map((row) => row.id)).slice(0, limit);
+      return selectPracticeSet(rows, this.shuffle(rows.map((row) => row.id)), limit);
     }
 
     // Prioritize previously wrong, then unseen, then already-correct questions.
@@ -228,11 +230,11 @@ export class AttemptsService {
       else if (!latestOutcome.get(id)) wrong.push(id);
       else mastered.push(id);
     }
-    return [
-      ...this.shuffle(wrong),
-      ...this.shuffle(unseen),
-      ...this.shuffle(mastered),
-    ].slice(0, limit);
+    return selectPracticeSet(
+      rows,
+      [...this.shuffle(wrong), ...this.shuffle(unseen), ...this.shuffle(mastered)],
+      limit,
+    );
   }
 
   private async pickBalancedQuestions(
@@ -241,7 +243,7 @@ export class AttemptsService {
   ): Promise<string[]> {
     const rows = await this.prisma.question.findMany({
       where: { topicId: { in: topicIds } },
-      select: { id: true, topicId: true },
+      select: { id: true, content: true, topicId: true },
     });
 
     const byTopic = new Map<string, string[]>();
@@ -284,7 +286,7 @@ export class AttemptsService {
       selected.push(...this.shuffle(ids).slice(0, quota));
     }
 
-    return this.shuffle(selected);
+    return selectPracticeSet(rows, this.shuffle(selected), target);
   }
 
   private shuffle<T>(items: T[]): T[] {

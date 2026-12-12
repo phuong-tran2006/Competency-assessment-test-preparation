@@ -5,6 +5,7 @@ import { learningService } from '../../services/learning.service';
 import type { MasteryItem, RecommendationItem } from '../../services/learning.service';
 import { toast } from '../../store/uiStore';
 import { errorText, useApi } from '../management/request';
+import { masteryProgressPercent } from '../../utils/score';
 
 export const RecommendationDetailPage = () => {
   const { topicId } = useParams();
@@ -72,6 +73,7 @@ export const RecommendationDetailPage = () => {
   const masteryScore = masteryDetail?.masteryScore ?? item.masteryScore;
   const masteryLevel = masteryDetail?.level ?? item.level;
   const updatedAt = masteryDetail?.updatedAt ?? item.updatedAt;
+  const hasHistory = masteryDetail?.hasHistory ?? item.hasHistory;
 
   return (
     <div className="min-h-screen bg-gray-50 px-4 py-10 sm:px-6 lg:px-8">
@@ -108,11 +110,13 @@ export const RecommendationDetailPage = () => {
 
           <dl className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
             <div className="rounded-xl bg-gray-50 p-4">
-              <dt className="text-xs font-bold uppercase text-gray-500">Mastery</dt>
-              <dd className="mt-1 text-2xl font-black text-gray-900">{Math.round(masteryScore)}</dd>
+              <dt className="text-xs font-bold uppercase text-gray-500">Tiến độ</dt>
+              <dd className="mt-1 text-2xl font-black text-gray-900">
+                {hasHistory ? `${masteryProgressPercent(masteryScore)}%` : '—'}
+              </dd>
               <dd className="text-sm font-semibold text-gray-600">
-                {masteryLevel}
-                {updatedAt ? ` • ${new Date(updatedAt).toLocaleDateString('vi-VN')}` : ''}
+                {hasHistory ? masteryLevel : 'Chưa có tiến độ'}
+                {hasHistory && updatedAt ? ` • ${new Date(updatedAt).toLocaleDateString('vi-VN')}` : ''}
               </dd>
             </div>
             <div className="rounded-xl bg-gray-50 p-4">
@@ -155,8 +159,7 @@ export const RecommendationDetailPage = () => {
                     <div>
                       <span className="font-bold">{req.topicName}</span>
                       <span>
-                        {' '}— {Math.round(req.masteryScore)}/{req.requiredRating}
-                        {met ? ' • đã đạt' : ' • cần luyện trước'}
+                        {met ? ' — đã đạt' : ' — cần luyện trước'}
                       </span>
                     </div>
                     <Link

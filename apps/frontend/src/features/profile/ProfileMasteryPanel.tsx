@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { learningService } from '../../services/learning.service';
 import type { MasteryItem } from '../../services/learning.service';
 import { toast } from '../../store/uiStore';
+import { eloToVactSubject, masteryProgressPercent, vactProgressPercent, VACT_TOTAL } from '../../utils/score';
 
 function polarToCartesian(cx: number, cy: number, r: number, angle: number) {
   return { x: cx + r * Math.cos(angle), y: cy + r * Math.sin(angle) };
@@ -21,7 +22,7 @@ function radarPath(values: number[]): string {
   return `M ${points.map((point) => `${point.x.toFixed(1)},${point.y.toFixed(1)}`).join(' L ')} Z`;
 }
 
-export const ProfileMasteryPanel = () => {
+export const ProfileMasteryPanel = ({ targetScore = null }: { targetScore?: number | null }) => {
   const [items, setItems] = useState<MasteryItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -94,27 +95,43 @@ export const ProfileMasteryPanel = () => {
   }
 
   const chart = items.slice(0, 8);
-  const normalized = chart.map((item) =>
-    Math.min(1, Math.max(0, (item.masteryScore - 800) / 1200)),
+  const subjectCount = items.length;
+  const scored = items.filter((item) => item.hasHistory);
+  const totalVact = scored.reduce(
+    (sum, item) => sum + eloToVactSubject(item.masteryScore, subjectCount),
+    0,
   );
-  const weakest = [...items].sort((a, b) => a.masteryScore - b.masteryScore).slice(0, 3);
+  const goal = targetScore && targetScore > 0 ? targetScore : VACT_TOTAL;
+  const totalProgress = scored.length ? vactProgressPercent(totalVact, goal) : 0;
+  const normalized = chart.map((item) =>
+    item.hasHistory ? masteryProgressPercent(item.masteryScore) / 100 : 0,
+  );
+  const weakest = scored.length
+    ? [...scored].sort((a, b) => a.masteryScore - b.masteryScore).slice(0, 3)
+    : [];
 
   return (
     <section aria-label="Mastery và gợi ý" className="space-y-4">
       <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="text-lg font-bold text-gray-800">Radar năng lực theo chủ đề</h2>
+          {scored.length > 0 && (
+            <p className="text-sm font-semibold text-gray-600">
+              Tiến độ {totalProgress}%
+              {targetScore ? ' so với mục tiêu' : ' so với thang bài thi'}
+            </p>
+          )}
           <button
             type="button"
-            onClick={() => toast.info('Mastery được cập nhật tự động', 'Mỗi bài nộp sẽ điều chỉnh mastery theo đúng/sai và độ khó.')}
+            onClick={() => toast.info('Tiến độ cập nhật tự động', 'Mỗi bài nộp điều chỉnh mức thành thạo theo đúng/sai và độ khó câu.')}
             className="text-sm font-bold text-amber-600 hover:text-amber-700 hover:underline"
           >
-            Mastery cập nhật thế nào?
+            Tiến độ cập nhật thế nào?
           </button>
         </div>
         <div className="mt-4 grid grid-cols-1 items-center gap-6 md:grid-cols-2">
-          {chart.length >= 3 ? <svg viewBox="0 0 240 240" role="img" aria-label="Biểu đồ radar mastery, thang hiển thị 800 đến 2000 Elo" className="mx-auto w-full max-w-[260px]">
-            <title>Mastery theo chủ đề — thang hiển thị 800–2000 Elo</title>
+          {chart.length >= 3 ? <svg viewBox="0 0 240 240" role="img" aria-label="Biểu đồ radar tiến độ theo chủ đề" className="mx-auto w-full max-w-[260px]">
+            <title>Tiến độ theo chủ đề</title>
             {[0.25, 0.5, 0.75, 1].map((ring) => (
               <polygon
                 key={ring}
@@ -140,12 +157,16 @@ export const ProfileMasteryPanel = () => {
               );
             })}
             <path d={radarPath(normalized)} fill="rgba(245, 158, 11, 0.25)" stroke="#d97706" strokeWidth="2" />
-          </svg> : <p className="text-sm text-gray-600">Cần ít nhất 3 chủ đề để hiển thị radar. Điểm chính xác nằm trong danh sách bên cạnh.</p>}
+          </svg> : <p className="text-sm text-gray-600">Cần ít nhất 3 chủ đề để hiển thị radar. Tiến độ nằm trong danh sách bên cạnh.</p>}
           <ul className="space-y-3">
             {chart.map((item) => (
               <li key={item.topicId} className="flex items-center justify-between gap-3 text-sm">
                 <span className="font-semibold text-gray-700">{item.topicName}</span>
-                <span className="font-black text-gray-900">{Math.round(item.masteryScore)} • {item.level}</span>
+                <span className="font-black text-gray-900">
+                  {item.hasHistory
+                    ? `${masteryProgressPercent(item.masteryScore)}% • ${item.level}`
+                    : 'Chưa có tiến độ'}
+                </span>
               </li>
             ))}
           </ul>
@@ -154,16 +175,20 @@ export const ProfileMasteryPanel = () => {
 
       <div className="rounded-2xl border border-amber-200 bg-amber-50 p-6">
         <h2 className="text-lg font-bold text-amber-900">3 chủ đề cần ưu tiên</h2>
+        {weakest.length === 0 ? (
+          <p className="mt-3 text-sm text-amber-900">Chưa có điểm môn nào. Làm bài để hệ thống ước tính năng lực.</p>
+        ) : (
         <ul className="mt-3 space-y-2 text-sm text-amber-900">
           {weakest.map((item) => (
             <li key={item.topicId} className="flex flex-wrap items-center justify-between gap-2">
-              <span className="font-semibold">{item.topicName} — {Math.round(item.masteryScore)} ({item.level})</span>
+              <span className="font-semibold">{item.topicName} — {masteryProgressPercent(item.masteryScore)}% ({item.level})</span>
               <Link to={`/recommendations/${item.topicId}`} className="font-bold underline">
                 Xem gợi ý
               </Link>
             </li>
           ))}
         </ul>
+        )}
         <Link
           to="/recommendations"
           className="mt-4 inline-block rounded-xl bg-amber-500 px-5 py-2.5 text-sm font-bold text-white hover:bg-amber-600"

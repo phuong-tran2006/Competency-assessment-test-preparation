@@ -8,12 +8,8 @@ import type {
   RecommendationResponse,
 } from '../../services/learning.service';
 import { toast } from '../../store/uiStore';
+import { masteryProgressPercent } from '../../utils/score';
 
-function masteryPercent(score: number): number {
-  const min = 800;
-  const max = 2000;
-  return Math.max(0, Math.min(100, Math.round(((score - min) / (max - min)) * 100)));
-}
 
 const LEVEL_CLASS: Record<string, string> = {
   'Yếu': 'bg-red-100 text-red-700 border-red-300',
@@ -55,23 +51,23 @@ function RecommendationCard({
         <span
           className={`rounded-full border px-3 py-1 text-xs font-bold ${LEVEL_CLASS[item.level] ?? 'bg-gray-100 text-gray-600 border-gray-300'}`}
         >
-          {item.level} • {Math.round(item.masteryScore)}
+          {item.hasHistory ? `${item.level}` : 'Chưa có điểm'}
         </span>
       </div>
 
       <div className="mt-4">
         <div className="flex justify-between text-xs font-bold text-gray-500">
           <span>Mức thành thạo</span>
-          <span>{masteryPercent(item.masteryScore)}%</span>
+          <span>{item.hasHistory ? `${masteryProgressPercent(item.masteryScore)}%` : '—'}</span>
         </div>
         <div className="mt-2 h-2.5 w-full overflow-hidden rounded-full bg-gray-100">
           <div
             className="h-full rounded-full bg-amber-500"
             role="progressbar"
-            aria-valuenow={masteryPercent(item.masteryScore)}
+            aria-valuenow={item.hasHistory ? masteryProgressPercent(item.masteryScore) : 0}
             aria-valuemin={0}
             aria-valuemax={100}
-            style={{ width: `${masteryPercent(item.masteryScore)}%` }}
+            style={{ width: `${item.hasHistory ? masteryProgressPercent(item.masteryScore) : 0}%` }}
           />
         </div>
         <p className="mt-2 text-xs text-gray-500">
@@ -96,8 +92,7 @@ function RecommendationCard({
           <ul className="mt-2 space-y-1 text-sm text-amber-900">
             {missing.map((req) => (
               <li key={req.topicId}>
-                {req.topicName} — {Math.round(req.masteryScore)}/
-                {req.requiredRating}
+                {req.topicName} — chưa đạt điều kiện
                 <Link
                   to={`/recommendations/${encodeURIComponent(req.topicId)}`}
                   className="ml-2 font-bold underline"

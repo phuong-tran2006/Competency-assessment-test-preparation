@@ -7,6 +7,7 @@ import type { AttemptResults, AttemptDetail } from '../../services/attempt.servi
 import { learningService } from '../../services/learning.service';
 import type { MasteryItem } from '../../services/learning.service';
 import { BackButton } from '../../components/BackButton';
+import { masteryProgressPercent } from '../../utils/score';
 
 type Verdict = 'correct' | 'wrong' | 'blank';
 
@@ -186,7 +187,7 @@ export const ResultPage = () => {
                   <th scope="col" className="px-6 py-3 text-left font-bold">Đúng/Tổng</th>
                   <th scope="col" className="px-6 py-3 text-left font-bold">Tỷ lệ</th>
                   <th scope="col" className="px-6 py-3 text-left font-bold">Điểm trọng số</th>
-                  <th scope="col" className="px-6 py-3 text-left font-bold">Mastery hiện tại</th>
+                  <th scope="col" className="px-6 py-3 text-left font-bold">Tiến độ</th>
                   <th scope="col" className="px-6 py-3 text-left font-bold">Thời gian</th>
                 </tr>
               </thead>
@@ -217,7 +218,7 @@ export const ResultPage = () => {
                             to={`/recommendations/${encodeURIComponent(t.topicId)}`}
                             className="font-semibold text-amber-700 hover:underline"
                           >
-                            {Math.round(mastery.masteryScore)} ({mastery.level})
+                            {mastery.hasHistory ? `${masteryProgressPercent(mastery.masteryScore)}% (${mastery.level})` : 'Chưa có tiến độ'}
                           </Link>
                         ) : (
                           '—'

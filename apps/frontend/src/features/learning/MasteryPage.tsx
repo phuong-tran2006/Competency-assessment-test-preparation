@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { BackButton } from '../../components/BackButton';
 import { learningService } from '../../services/learning.service';
 import type { MasteryItem } from '../../services/learning.service';
+import { masteryProgressPercent } from '../../utils/score';
 
 const LEVEL_DESCRIPTION: Record<string, string> = {
   'Yếu': 'Cần luyện nền tảng và bổ sung câu cơ bản.',
@@ -56,8 +57,7 @@ export const MasteryPage = () => {
               Mức độ thành thạo theo chủ đề
             </h1>
             <p className="mt-2 text-sm text-gray-600">
-              Điểm Elo khởi đầu 1200. Sau mỗi bài nộp, hệ thống cập nhật mastery
-              theo kết quả đúng/sai và độ khó.
+              Chỉ hiện tiến độ từng môn. Môn chưa làm bài sẽ không có tiến độ.
             </p>
           </div>
           <Link
@@ -77,26 +77,34 @@ export const MasteryPage = () => {
           </div>
         ) : (
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            {items.map((item) => (
+            {items.map((item) => {
+              const bar = item.hasHistory ? masteryProgressPercent(item.masteryScore) : 0;
+              return (
               <div key={item.topicId} className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
                 <div className="flex items-start justify-between gap-3">
                   <h2 className="text-lg font-bold text-gray-900">{item.topicName}</h2>
+                  {item.hasHistory && (
                   <span className="rounded-full bg-gray-100 px-3 py-1 text-xs font-bold text-gray-700">
                     {item.level}
                   </span>
+                  )}
                 </div>
-                <p className="mt-1 text-3xl font-black text-gray-900">{Math.round(item.masteryScore)}</p>
+                <p className="mt-1 text-3xl font-black text-gray-900">
+                  {item.hasHistory ? `${bar}%` : '—'}
+                </p>
                 <p className="mt-1 text-sm text-gray-600">
-                  {LEVEL_DESCRIPTION[item.level] ?? 'Tiếp tục duy trì luyện tập.'}
+                  {item.hasHistory
+                    ? (LEVEL_DESCRIPTION[item.level] ?? 'Tiếp tục duy trì luyện tập.')
+                    : 'Chưa làm bài môn này nên chưa có tiến độ.'}
                 </p>
                 <div className="mt-4 h-2.5 w-full overflow-hidden rounded-full bg-gray-100">
                   <div
                     className="h-full rounded-full bg-blue-600"
                     role="progressbar"
-                    aria-valuenow={Math.round(item.masteryScore)}
-                    aria-valuemin={800}
-                    aria-valuemax={2000}
-                    style={{ width: `${Math.min(100, Math.max(0, ((item.masteryScore - 800) / 1200) * 100))}%` }}
+                    aria-valuenow={bar}
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                    style={{ width: `${bar}%` }}
                   />
                 </div>
                 <p className="mt-2 text-xs text-gray-500">
@@ -111,7 +119,8 @@ export const MasteryPage = () => {
                   Xem gợi ý chi tiết cho chủ đề →
                 </Link>
               </div>
-            ))}
+            );
+            })}
           </div>
         )}
       </div>
