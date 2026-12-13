@@ -51,12 +51,10 @@ export function selectPracticeSet(
     out.push(id);
   };
 
-  for (const id of rankedIds) {
-    if (out.length >= limit) break;
-    if (used.has(id)) continue;
+  const consider = (id: string) => {
+    if (out.length >= limit || used.has(id) || !byId.has(id)) return;
     const content = byId.get(id)?.content ?? '';
-    if (dropOrphans && isIncompleteStem(content)) continue;
-
+    if (dropOrphans && isIncompleteStem(content)) return;
     const key = dropOrphans ? passageKey(content) : null;
     if (key) {
       const siblings = byKey.get(key) ?? [id];
@@ -69,6 +67,12 @@ export function selectPracticeSet(
     } else {
       add(id);
     }
+  };
+
+  for (const id of rankedIds) consider(id);
+  // Proportional ranking for a 1-question set can pick only an incomplete stem.
+  if (out.length < limit) {
+    for (const row of rows) consider(row.id);
   }
   return out;
 }
