@@ -387,15 +387,16 @@
 /* ---------- mobile ---------- */
 
 @media (max-width: 720px) {
-  .home .nav__links {
-    display: none;
-  }
-
   .home .hero {
     padding: 48px 0 32px;
   }
 
   .home .section {
     padding: 40px 0;
+  }
+
+  .home .btn--lg {
+    width: 100%;
+    min-height: 44px;
   }
 }

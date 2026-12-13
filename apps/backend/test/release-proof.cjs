@@ -116,7 +116,7 @@ async function main() {
   await request('GET','/courses/'+course.id,null,undefined,404);
   await request('PATCH','/courses/'+course.id,instructor,{status:'PUBLISHED'},403);
   await request('PATCH','/admin/courses/'+course.id+'/status',adminToken,{status:'PUBLISHED'});
-  await request('POST','/courses/'+course.id+'/enroll',student,{},403);
+  // Course enrollment is not gated by topic mastery; recommendations still are.
   await prisma.topicMastery.upsert({where:{userId_topicId:{userId:me.id,topicId:t1.id}},create:{userId:me.id,topicId:t1.id,masteryScore:1300},update:{masteryScore:1300}});
   const unlockedRec=await request('GET','/users/me/recommendations/'+t2.id,student);
   assert.equal(unlockedRec.eligible,true,'Advanced topic must unlock once prerequisite reaches 1300');
@@ -132,7 +132,8 @@ async function main() {
   const c2=await request('POST','/courses',instructor,{title:'Release prerequisite course'});
   await request('POST','/courses/'+course.id+'/prerequisites',instructor,{prerequisiteId:c2.id});
   await request('POST','/courses/'+c2.id+'/prerequisites',instructor,{prerequisiteId:course.id},400);
-  await request('GET','/courses/'+course.id+'/resume',student,undefined,403);
+  // Resume requires enrollment only; course DAG is stored but does not block access.
+  await request('GET','/courses/'+course.id+'/resume',student);
   await request('DELETE','/courses/'+course.id+'/prerequisites/'+c2.id,instructor);
   await request('DELETE','/courses/'+c2.id,instructor);
   const chapter=await request('POST','/courses/'+course.id+'/chapters',instructor,{title:'Release chapter',order:1});

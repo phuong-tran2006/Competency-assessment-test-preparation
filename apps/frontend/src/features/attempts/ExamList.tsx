@@ -56,7 +56,7 @@ export const ExamList = () => {
         </div>
 
         <div className="text-center mb-12">
-          <h1 className="text-4xl font-extrabold text-gray-900 tracking-tight">
+          <h1 className="text-2xl sm:text-4xl font-extrabold text-gray-900 tracking-tight">
             Phòng thi thử V-ACT
           </h1>
           <p className="mt-4 text-lg text-gray-600">

@@ -32,6 +32,14 @@ describe('passage-practice', () => {
     expect(selectPracticeSet(rows, ['b', 'a', 'c'], 2)).toEqual(['a', 'c']);
   });
 
+  it('fills from the rest of the bank when ranking only has incomplete stems', () => {
+    const rows = [
+      { id: 'orphan', content: 'Tác giả thể hiện quan điểm nào trong bài viết?' },
+      { id: 'ok', content: '1 + 1 bằng mấy?' },
+    ];
+    expect(selectPracticeSet(rows, ['orphan'], 1)).toEqual(['ok']);
+  });
+
   it('keeps a passage group together when one member is picked', () => {
     const rows = [
       { id: 'p1', content: `${PASSAGE}\nCâu 1: Ý chính của đoạn 1?` },
