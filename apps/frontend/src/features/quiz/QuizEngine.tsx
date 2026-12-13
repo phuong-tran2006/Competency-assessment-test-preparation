@@ -328,7 +328,7 @@ export const QuizEngine = () => {
               disabled={isSubmitting}
               className="min-h-11 px-4 rounded-full bg-amber-500 disabled:bg-amber-300 text-white text-xs font-extrabold"
             >
-              {isSubmitting ? "..." : "Nộp"}
+              {isSubmitting ? "..." : "NỘP BÀI"}
             </button>
           )}
         </div>
