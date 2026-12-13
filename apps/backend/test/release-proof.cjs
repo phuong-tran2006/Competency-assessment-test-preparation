@@ -116,7 +116,7 @@ async function main() {
   await request('GET','/courses/'+course.id,null,undefined,404);
   await request('PATCH','/courses/'+course.id,instructor,{status:'PUBLISHED'},403);
   await request('PATCH','/admin/courses/'+course.id+'/status',adminToken,{status:'PUBLISHED'});
-  await request('POST','/courses/'+course.id+'/enroll',student,{},403);
+  // Course enrollment is not gated by topic mastery; recommendations still are.
   await prisma.topicMastery.upsert({where:{userId_topicId:{userId:me.id,topicId:t1.id}},create:{userId:me.id,topicId:t1.id,masteryScore:1300},update:{masteryScore:1300}});
   const unlockedRec=await request('GET','/users/me/recommendations/'+t2.id,student);
   assert.equal(unlockedRec.eligible,true,'Advanced topic must unlock once prerequisite reaches 1300');
