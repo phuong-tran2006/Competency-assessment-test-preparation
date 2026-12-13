@@ -1,0 +1,1472 @@
+{
+  "generatedAt": "2026-12-13T14:39:08.085Z",
+  "seed": 2612026,
+  "learnersPerScenario": 500,
+  "productionConfig": {
+    "initialRating": 1200,
+    "kFactor": 32,
+    "prerequisiteThreshold": 1300,
+    "topicCount": 5,
+    "topics": [
+      "Toán",
+      "Tiếng Việt",
+      "Tiếng Anh",
+      "Logic - Suy luận",
+      "Suy luận khoa học"
+    ],
+    "prerequisites": [
+      {
+        "topic": "Logic - Suy luận",
+        "prerequisite": "Toán"
+      },
+      {
+        "topic": "Suy luận khoa học",
+        "prerequisite": "Logic - Suy luận"
+      }
+    ]
+  },
+  "questionBank": {
+    "totalQuestions": 492,
+    "byTopic": [
+      {
+        "topic": "Toán",
+        "totalQuestions": 207,
+        "historyPool": 145,
+        "heldOutPool": 62,
+        "minDifficulty": 0,
+        "maxDifficulty": 1,
+        "meanDifficulty": 0.4758,
+        "meanQuestionRating": 1371
+      },
+      {
+        "topic": "Tiếng Việt",
+        "totalQuestions": 85,
+        "historyPool": 59,
+        "heldOutPool": 26,
+        "minDifficulty": 0.25,
+        "maxDifficulty": 0.75,
+        "meanDifficulty": 0.4706,
+        "meanQuestionRating": 1365
+      },
+      {
+        "topic": "Tiếng Anh",
+        "totalQuestions": 100,
+        "historyPool": 70,
+        "heldOutPool": 30,
+        "minDifficulty": 0.25,
+        "maxDifficulty": 0.75,
+        "meanDifficulty": 0.48,
+        "meanQuestionRating": 1376
+      },
+      {
+        "topic": "Logic - Suy luận",
+        "totalQuestions": 40,
+        "historyPool": 28,
+        "heldOutPool": 12,
+        "minDifficulty": 0.5,
+        "maxDifficulty": 1,
+        "meanDifficulty": 0.725,
+        "meanQuestionRating": 1670
+      },
+      {
+        "topic": "Suy luận khoa học",
+        "totalQuestions": 60,
+        "historyPool": 42,
+        "heldOutPool": 18,
+        "minDifficulty": 0.5,
+        "maxDifficulty": 1,
+        "meanDifficulty": 0.725,
+        "meanQuestionRating": 1670
+      }
+    ]
+  },
+  "scenarios": [
+    {
+      "id": "S1A_vact5_actionable_realistic",
+      "title": "V-ACT 5 Topics — Prerequisite-Actionable Weak Points (Realistic Practice)",
+      "description": "Production 5-topic catalog & 492 real questions; placement + realistic mixed-difficulty practice; ground truth = top-3 weakest prerequisite-ready topics on unseen held-out quiz.",
+      "topicCount": 5,
+      "learners": 500,
+      "historyRegime": "realistic_skewed",
+      "responseModel": "logistic_elo",
+      "groundTruthType": "actionable_prerequisite_aware",
+      "models": [
+        {
+          "model": "Random",
+          "label": "Random (Chance Floor)",
+          "precisionAt1": {
+            "mean": 0.224,
+            "sd": 0.4173,
+            "ci95Half": 0.0366
+          },
+          "precisionAt2": {
+            "mean": 0.422,
+            "sd": 0.2951,
+            "ci95Half": 0.0259
+          },
+          "precisionAt3": {
+            "mean": 0.6027,
+            "sd": 0.2033,
+            "ci95Half": 0.0178
+          },
+          "ndcgAt3": {
+            "mean": 0.5151,
+            "sd": 0.2701,
+            "ci95Half": 0.0237
+          },
+          "prerequisiteViolationAt3": {
+            "mean": 0.174,
+            "sd": 0.2354,
+            "ci95Half": 0.0206
+          }
+        },
+        {
+          "model": "B1_MostAttempted",
+          "label": "B1: Most-Attempted Topics",
+          "precisionAt1": {
+            "mean": 0.074,
+            "sd": 0.262,
+            "ci95Half": 0.023
+          },
+          "precisionAt2": {
+            "mean": 0.278,
+            "sd": 0.2844,
+            "ci95Half": 0.0249
+          },
+          "precisionAt3": {
+            "mean": 0.552,
+            "sd": 0.2029,
+            "ci95Half": 0.0178
+          },
+          "ndcgAt3": {
+            "mean": 0.3497,
+            "sd": 0.2451,
+            "ci95Half": 0.0215
+          },
+          "prerequisiteViolationAt3": {
+            "mean": 0.17,
+            "sd": 0.2392,
+            "ci95Half": 0.021
+          }
+        },
+        {
+          "model": "B2_LowestAccuracy",
+          "label": "B2: Lowest-Accuracy Topics",
+          "precisionAt1": {
+            "mean": 0.222,
+            "sd": 0.416,
+            "ci95Half": 0.0365
+          },
+          "precisionAt2": {
+            "mean": 0.399,
+            "sd": 0.317,
+            "ci95Half": 0.0278
+          },
+          "precisionAt3": {
+            "mean": 0.5713,
+            "sd": 0.2273,
+            "ci95Half": 0.0199
+          },
+          "ndcgAt3": {
+            "mean": 0.5392,
+            "sd": 0.2631,
+            "ci95Half": 0.0231
+          },
+          "prerequisiteViolationAt3": {
+            "mean": 0.27,
+            "sd": 0.3018,
+            "ci95Half": 0.0265
+          }
+        },
+        {
+          "model": "Elo_Only",
+          "label": "Elo-Only (Ablation, No DAG)",
+          "precisionAt1": {
+            "mean": 0.53,
+            "sd": 0.4996,
+            "ci95Half": 0.0438
+          },
+          "precisionAt2": {
+            "mean": 0.611,
+            "sd": 0.2781,
+            "ci95Half": 0.0244
+          },
+          "precisionAt3": {
+            "mean": 0.6753,
+            "sd": 0.2071,
+            "ci95Half": 0.0182
+          },
+          "ndcgAt3": {
+            "mean": 0.7334,
+            "sd": 0.2224,
+            "ci95Half": 0.0195
+          },
+          "prerequisiteViolationAt3": {
+            "mean": 0.188,
+            "sd": 0.2401,
+            "ci95Half": 0.021
+          },
+          "vsB1_p3": {
+            "delta": 0.1233,
+            "tStat": 8.38,
+            "pValue": 0
+          },
+          "vsB2_p3": {
+            "delta": 0.104,
+            "tStat": 11.39,
+            "pValue": 0
+          },
+          "vsB1_ndcg3": {
+            "delta": 0.3837,
+            "tStat": 22.98,
+            "pValue": 0
+          },
+          "vsB2_ndcg3": {
+            "delta": 0.1941,
+            "tStat": 18.34,
+            "pValue": 0
+          }
+        },
+        {
+          "model": "Elo_Prerequisite_Prod",
+          "label": "Elo + Prerequisite DAG (Production)",
+          "precisionAt1": {
+            "mean": 0.604,
+            "sd": 0.4896,
+            "ci95Half": 0.0429
+          },
+          "precisionAt2": {
+            "mean": 0.716,
+            "sd": 0.282,
+            "ci95Half": 0.0247
+          },
+          "precisionAt3": {
+            "mean": 0.8047,
+            "sd": 0.224,
+            "ci95Half": 0.0196
+          },
+          "ndcgAt3": {
+            "mean": 0.807,
+            "sd": 0.2227,
+            "ci95Half": 0.0195
+          },
+          "prerequisiteViolationAt3": {
+            "mean": 0,
+            "sd": 0,
+            "ci95Half": 0
+          },
+          "vsB1_p3": {
+            "delta": 0.2527,
+            "tStat": 19.43,
+            "pValue": 0
+          },
+          "vsB2_p3": {
+            "delta": 0.2333,
+            "tStat": 13.13,
+            "pValue": 0
+          },
+          "vsB1_ndcg3": {
+            "delta": 0.4574,
+            "tStat": 28.3,
+            "pValue": 0
+          },
+          "vsB2_ndcg3": {
+            "delta": 0.2678,
+            "tStat": 16.12,
+            "pValue": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "S1B_vact5_unconstrained_realistic",
+      "title": "V-ACT 5 Topics — Unconstrained Weak Points (Realistic Practice)",
+      "description": "Same history as S1A, scored against unconstrained held-out weakness across all 5 topics to isolate difficulty-aware Elo vs raw-accuracy B2 and show the DAG trade-off.",
+      "topicCount": 5,
+      "learners": 500,
+      "historyRegime": "realistic_skewed",
+      "responseModel": "logistic_elo",
+      "groundTruthType": "unconstrained_weakness",
+      "models": [
+        {
+          "model": "Random",
+          "label": "Random (Chance Floor)",
+          "precisionAt1": {
+            "mean": 0.226,
+            "sd": 0.4187,
+            "ci95Half": 0.0367
+          },
+          "precisionAt2": {
+            "mean": 0.425,
+            "sd": 0.2984,
+            "ci95Half": 0.0262
+          },
+          "precisionAt3": {
+            "mean": 0.6033,
+            "sd": 0.1974,
+            "ci95Half": 0.0173
+          },
+          "ndcgAt3": {
+            "mean": 0.5166,
+            "sd": 0.2696,
+            "ci95Half": 0.0236
+          },
+          "prerequisiteViolationAt3": {
+            "mean": 0.174,
+            "sd": 0.2354,
+            "ci95Half": 0.0206
+          }
+        },
+        {
+          "model": "B1_MostAttempted",
+          "label": "B1: Most-Attempted Topics",
+          "precisionAt1": {
+            "mean": 0.076,
+            "sd": 0.2653,
+            "ci95Half": 0.0233
+          },
+          "precisionAt2": {
+            "mean": 0.244,
+            "sd": 0.2804,
+            "ci95Half": 0.0246
+          },
+          "precisionAt3": {
+            "mean": 0.5087,
+            "sd": 0.1891,
+            "ci95Half": 0.0166
+          },
+          "ndcgAt3": {
+            "mean": 0.3257,
+            "sd": 0.2433,
+            "ci95Half": 0.0213
+          },
+          "prerequisiteViolationAt3": {
+            "mean": 0.17,
+            "sd": 0.2392,
+            "ci95Half": 0.021
+          }
+        },
+        {
+          "model": "B2_LowestAccuracy",
+          "label": "B2: Lowest-Accuracy Topics",
+          "precisionAt1": {
+            "mean": 0.254,
+            "sd": 0.4357,
+            "ci95Half": 0.0382
+          },
+          "precisionAt2": {
+            "mean": 0.484,
+            "sd": 0.3048,
+            "ci95Half": 0.0267
+          },
+          "precisionAt3": {
+            "mean": 0.6887,
+            "sd": 0.204,
+            "ci95Half": 0.0179
+          },
+          "ndcgAt3": {
+            "mean": 0.6115,
+            "sd": 0.2481,
+            "ci95Half": 0.0217
+          },
+          "prerequisiteViolationAt3": {
+            "mean": 0.27,
+            "sd": 0.3018,
+            "ci95Half": 0.0265
+          }
+        },
+        {
+          "model": "Elo_Only",
+          "label": "Elo-Only (Ablation, No DAG)",
+          "precisionAt1": {
+            "mean": 0.514,
+            "sd": 0.5003,
+            "ci95Half": 0.0439
+          },
+          "precisionAt2": {
+            "mean": 0.647,
+            "sd": 0.2812,
+            "ci95Half": 0.0246
+          },
+          "precisionAt3": {
+            "mean": 0.754,
+            "sd": 0.1926,
+            "ci95Half": 0.0169
+          },
+          "ndcgAt3": {
+            "mean": 0.7635,
+            "sd": 0.2148,
+            "ci95Half": 0.0188
+          },
+          "prerequisiteViolationAt3": {
+            "mean": 0.188,
+            "sd": 0.2401,
+            "ci95Half": 0.021
+          },
+          "vsB1_p3": {
+            "delta": 0.2453,
+            "tStat": 18,
+            "pValue": 0
+          },
+          "vsB2_p3": {
+            "delta": 0.0653,
+            "tStat": 7.2,
+            "pValue": 5.98e-13
+          },
+          "vsB1_ndcg3": {
+            "delta": 0.4378,
+            "tStat": 26.68,
+            "pValue": 0
+          },
+          "vsB2_ndcg3": {
+            "delta": 0.152,
+            "tStat": 14.55,
+            "pValue": 0
+          }
+        },
+        {
+          "model": "Elo_Prerequisite_Prod",
+          "label": "Elo + Prerequisite DAG (Production)",
+          "precisionAt1": {
+            "mean": 0.56,
+            "sd": 0.4969,
+            "ci95Half": 0.0436
+          },
+          "precisionAt2": {
+            "mean": 0.639,
+            "sd": 0.2852,
+            "ci95Half": 0.025
+          },
+          "precisionAt3": {
+            "mean": 0.66,
+            "sd": 0.2099,
+            "ci95Half": 0.0184
+          },
+          "ndcgAt3": {
+            "mean": 0.7273,
+            "sd": 0.2413,
+            "ci95Half": 0.0212
+          },
+          "prerequisiteViolationAt3": {
+            "mean": 0,
+            "sd": 0,
+            "ci95Half": 0
+          },
+          "vsB1_p3": {
+            "delta": 0.1513,
+            "tStat": 12.16,
+            "pValue": 0
+          },
+          "vsB2_p3": {
+            "delta": -0.0287,
+            "tStat": -1.84,
+            "pValue": 0.0658
+          },
+          "vsB1_ndcg3": {
+            "delta": 0.4016,
+            "tStat": 23.85,
+            "pValue": 0
+          },
+          "vsB2_ndcg3": {
+            "delta": 0.1158,
+            "tStat": 6.98,
+            "pValue": 3e-12
+          }
+        }
+      ]
+    },
+    {
+      "id": "S1C_vact5_actionable_noisy_mcq",
+      "title": "V-ACT 5 Topics — Noisy 4-Choice MCQ Stress Test (c=0.25 guessing, s=0.05 slip)",
+      "description": "Stress test where learner answers violate pure Elo logistic assumptions via 25% random MCQ guessing and 5% careless slips.",
+      "topicCount": 5,
+      "learners": 500,
+      "historyRegime": "realistic_skewed",
+      "responseModel": "noisy_mcq_4choice",
+      "groundTruthType": "actionable_prerequisite_aware",
+      "models": [
+        {
+          "model": "Random",
+          "label": "Random (Chance Floor)",
+          "precisionAt1": {
+            "mean": 0.194,
+            "sd": 0.3958,
+            "ci95Half": 0.0347
+          },
+          "precisionAt2": {
+            "mean": 0.386,
+            "sd": 0.3069,
+            "ci95Half": 0.0269
+          },
+          "precisionAt3": {
+            "mean": 0.5847,
+            "sd": 0.1961,
+            "ci95Half": 0.0172
+          },
+          "ndcgAt3": {
+            "mean": 0.4949,
+            "sd": 0.2668,
+            "ci95Half": 0.0234
+          },
+          "prerequisiteViolationAt3": {
+            "mean": 0.2033,
+            "sd": 0.251,
+            "ci95Half": 0.022
+          }
+        },
+        {
+          "model": "B1_MostAttempted",
+          "label": "B1: Most-Attempted Topics",
+          "precisionAt1": {
+            "mean": 0.104,
+            "sd": 0.3056,
+            "ci95Half": 0.0268
+          },
+          "precisionAt2": {
+            "mean": 0.31,
+            "sd": 0.2865,
+            "ci95Half": 0.0251
+          },
+          "precisionAt3": {
+            "mean": 0.5673,
+            "sd": 0.2049,
+            "ci95Half": 0.018
+          },
+          "ndcgAt3": {
+            "mean": 0.4047,
+            "sd": 0.256,
+            "ci95Half": 0.0224
+          },
+          "prerequisiteViolationAt3": {
+            "mean": 0.192,
+            "sd": 0.2388,
+            "ci95Half": 0.0209
+          }
+        },
+        {
+          "model": "B2_LowestAccuracy",
+          "label": "B2: Lowest-Accuracy Topics",
+          "precisionAt1": {
+            "mean": 0.154,
+            "sd": 0.3613,
+            "ci95Half": 0.0317
+          },
+          "precisionAt2": {
+            "mean": 0.35,
+            "sd": 0.3093,
+            "ci95Half": 0.0271
+          },
+          "precisionAt3": {
+            "mean": 0.532,
+            "sd": 0.2026,
+            "ci95Half": 0.0178
+          },
+          "ndcgAt3": {
+            "mean": 0.4529,
+            "sd": 0.2637,
+            "ci95Half": 0.0231
+          },
+          "prerequisiteViolationAt3": {
+            "mean": 0.2787,
+            "sd": 0.2911,
+            "ci95Half": 0.0255
+          }
+        },
+        {
+          "model": "Elo_Only",
+          "label": "Elo-Only (Ablation, No DAG)",
+          "precisionAt1": {
+            "mean": 0.374,
+            "sd": 0.4843,
+            "ci95Half": 0.0425
+          },
+          "precisionAt2": {
+            "mean": 0.548,
+            "sd": 0.2981,
+            "ci95Half": 0.0261
+          },
+          "precisionAt3": {
+            "mean": 0.672,
+            "sd": 0.2078,
+            "ci95Half": 0.0182
+          },
+          "ndcgAt3": {
+            "mean": 0.6592,
+            "sd": 0.2566,
+            "ci95Half": 0.0225
+          },
+          "prerequisiteViolationAt3": {
+            "mean": 0.178,
+            "sd": 0.2265,
+            "ci95Half": 0.0199
+          },
+          "vsB1_p3": {
+            "delta": 0.1047,
+            "tStat": 6.91,
+            "pValue": 4.99e-12
+          },
+          "vsB2_p3": {
+            "delta": 0.14,
+            "tStat": 14.77,
+            "pValue": 0
+          },
+          "vsB1_ndcg3": {
+            "delta": 0.2545,
+            "tStat": 13.12,
+            "pValue": 0
+          },
+          "vsB2_ndcg3": {
+            "delta": 0.2063,
+            "tStat": 19.3,
+            "pValue": 0
+          }
+        },
+        {
+          "model": "Elo_Prerequisite_Prod",
+          "label": "Elo + Prerequisite DAG (Production)",
+          "precisionAt1": {
+            "mean": 0.418,
+            "sd": 0.4937,
+            "ci95Half": 0.0433
+          },
+          "precisionAt2": {
+            "mean": 0.654,
+            "sd": 0.2889,
+            "ci95Half": 0.0253
+          },
+          "precisionAt3": {
+            "mean": 0.8327,
+            "sd": 0.2062,
+            "ci95Half": 0.0181
+          },
+          "ndcgAt3": {
+            "mean": 0.7688,
+            "sd": 0.2116,
+            "ci95Half": 0.0185
+          },
+          "prerequisiteViolationAt3": {
+            "mean": 0.012,
+            "sd": 0.069,
+            "ci95Half": 0.006
+          },
+          "vsB1_p3": {
+            "delta": 0.2653,
+            "tStat": 20.1,
+            "pValue": 0
+          },
+          "vsB2_p3": {
+            "delta": 0.3007,
+            "tStat": 21.43,
+            "pValue": 0
+          },
+          "vsB1_ndcg3": {
+            "delta": 0.3641,
+            "tStat": 21.57,
+            "pValue": 0
+          },
+          "vsB2_ndcg3": {
+            "delta": 0.3159,
+            "tStat": 24.14,
+            "pValue": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "S1D_vact5_actionable_uniform",
+      "title": "V-ACT 5 Topics — Controlled Uniform History (12 Q/Topic)",
+      "description": "Control benchmark with equal attempt count (12/topic) and unbiased random sampling from the real 492-question bank.",
+      "topicCount": 5,
+      "learners": 500,
+      "historyRegime": "uniform_controlled",
+      "responseModel": "logistic_elo",
+      "groundTruthType": "actionable_prerequisite_aware",
+      "models": [
+        {
+          "model": "Random",
+          "label": "Random (Chance Floor)",
+          "precisionAt1": {
+            "mean": 0.198,
+            "sd": 0.3989,
+            "ci95Half": 0.035
+          },
+          "precisionAt2": {
+            "mean": 0.394,
+            "sd": 0.2982,
+            "ci95Half": 0.0261
+          },
+          "precisionAt3": {
+            "mean": 0.6167,
+            "sd": 0.1978,
+            "ci95Half": 0.0173
+          },
+          "ndcgAt3": {
+            "mean": 0.4983,
+            "sd": 0.2713,
+            "ci95Half": 0.0238
+          },
+          "prerequisiteViolationAt3": {
+            "mean": 0.1707,
+            "sd": 0.2258,
+            "ci95Half": 0.0198
+          }
+        },
+        {
+          "model": "B1_MostAttempted",
+          "label": "B1: Most-Attempted Topics",
+          "precisionAt1": {
+            "mean": 0.056,
+            "sd": 0.2302,
+            "ci95Half": 0.0202
+          },
+          "precisionAt2": {
+            "mean": 0.193,
+            "sd": 0.2853,
+            "ci95Half": 0.025
+          },
+          "precisionAt3": {
+            "mean": 0.5013,
+            "sd": 0.2051,
+            "ci95Half": 0.018
+          },
+          "ndcgAt3": {
+            "mean": 0.3501,
+            "sd": 0.245,
+            "ci95Half": 0.0215
+          },
+          "prerequisiteViolationAt3": {
+            "mean": 0.3127,
+            "sd": 0.319,
+            "ci95Half": 0.028
+          }
+        },
+        {
+          "model": "B2_LowestAccuracy",
+          "label": "B2: Lowest-Accuracy Topics",
+          "precisionAt1": {
+            "mean": 0.216,
+            "sd": 0.4119,
+            "ci95Half": 0.0361
+          },
+          "precisionAt2": {
+            "mean": 0.375,
+            "sd": 0.3407,
+            "ci95Half": 0.0299
+          },
+          "precisionAt3": {
+            "mean": 0.5653,
+            "sd": 0.2349,
+            "ci95Half": 0.0206
+          },
+          "ndcgAt3": {
+            "mean": 0.5282,
+            "sd": 0.2697,
+            "ci95Half": 0.0236
+          },
+          "prerequisiteViolationAt3": {
+            "mean": 0.292,
+            "sd": 0.3095,
+            "ci95Half": 0.0271
+          }
+        },
+        {
+          "model": "Elo_Only",
+          "label": "Elo-Only (Ablation, No DAG)",
+          "precisionAt1": {
+            "mean": 0.51,
+            "sd": 0.5004,
+            "ci95Half": 0.0439
+          },
+          "precisionAt2": {
+            "mean": 0.587,
+            "sd": 0.2934,
+            "ci95Half": 0.0257
+          },
+          "precisionAt3": {
+            "mean": 0.6593,
+            "sd": 0.2114,
+            "ci95Half": 0.0185
+          },
+          "ndcgAt3": {
+            "mean": 0.7081,
+            "sd": 0.2418,
+            "ci95Half": 0.0212
+          },
+          "prerequisiteViolationAt3": {
+            "mean": 0.202,
+            "sd": 0.2476,
+            "ci95Half": 0.0217
+          },
+          "vsB1_p3": {
+            "delta": 0.158,
+            "tStat": 13.84,
+            "pValue": 0
+          },
+          "vsB2_p3": {
+            "delta": 0.094,
+            "tStat": 9.6,
+            "pValue": 0
+          },
+          "vsB1_ndcg3": {
+            "delta": 0.358,
+            "tStat": 24.21,
+            "pValue": 0
+          },
+          "vsB2_ndcg3": {
+            "delta": 0.1799,
+            "tStat": 16.13,
+            "pValue": 0
+          }
+        },
+        {
+          "model": "Elo_Prerequisite_Prod",
+          "label": "Elo + Prerequisite DAG (Production)",
+          "precisionAt1": {
+            "mean": 0.588,
+            "sd": 0.4927,
+            "ci95Half": 0.0432
+          },
+          "precisionAt2": {
+            "mean": 0.672,
+            "sd": 0.2891,
+            "ci95Half": 0.0253
+          },
+          "precisionAt3": {
+            "mean": 0.7927,
+            "sd": 0.2367,
+            "ci95Half": 0.0207
+          },
+          "ndcgAt3": {
+            "mean": 0.7905,
+            "sd": 0.2311,
+            "ci95Half": 0.0203
+          },
+          "prerequisiteViolationAt3": {
+            "mean": 0.0013,
+            "sd": 0.0211,
+            "ci95Half": 0.0018
+          },
+          "vsB1_p3": {
+            "delta": 0.2913,
+            "tStat": 15.93,
+            "pValue": 0
+          },
+          "vsB2_p3": {
+            "delta": 0.2273,
+            "tStat": 11.91,
+            "pValue": 0
+          },
+          "vsB1_ndcg3": {
+            "delta": 0.4403,
+            "tStat": 23.34,
+            "pValue": 0
+          },
+          "vsB2_ndcg3": {
+            "delta": 0.2622,
+            "tStat": 15.27,
+            "pValue": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "S2A_vact12_actionable_realistic",
+      "title": "V-ACT 12 Sub-Topics — Prerequisite-Actionable Scalability (Realistic Practice)",
+      "description": "Expanded 12-subtopic V-ACT DAG (random Precision@3 floor = 0.250) testing fine-grained recommendation accuracy and prerequisite safety.",
+      "topicCount": 12,
+      "learners": 500,
+      "historyRegime": "realistic_skewed",
+      "responseModel": "logistic_elo",
+      "groundTruthType": "actionable_prerequisite_aware",
+      "models": [
+        {
+          "model": "Random",
+          "label": "Random (Chance Floor)",
+          "precisionAt1": {
+            "mean": 0.082,
+            "sd": 0.2746,
+            "ci95Half": 0.0241
+          },
+          "precisionAt2": {
+            "mean": 0.17,
+            "sd": 0.2454,
+            "ci95Half": 0.0215
+          },
+          "precisionAt3": {
+            "mean": 0.2487,
+            "sd": 0.2146,
+            "ci95Half": 0.0188
+          },
+          "ndcgAt3": {
+            "mean": 0.2066,
+            "sd": 0.2484,
+            "ci95Half": 0.0218
+          },
+          "prerequisiteViolationAt3": {
+            "mean": 0.368,
+            "sd": 0.3657,
+            "ci95Half": 0.0321
+          }
+        },
+        {
+          "model": "B1_MostAttempted",
+          "label": "B1: Most-Attempted Topics",
+          "precisionAt1": {
+            "mean": 0.022,
+            "sd": 0.1468,
+            "ci95Half": 0.0129
+          },
+          "precisionAt2": {
+            "mean": 0.077,
+            "sd": 0.1807,
+            "ci95Half": 0.0158
+          },
+          "precisionAt3": {
+            "mean": 0.1833,
+            "sd": 0.2045,
+            "ci95Half": 0.0179
+          },
+          "ndcgAt3": {
+            "mean": 0.1084,
+            "sd": 0.1733,
+            "ci95Half": 0.0152
+          },
+          "prerequisiteViolationAt3": {
+            "mean": 0.3167,
+            "sd": 0.348,
+            "ci95Half": 0.0305
+          }
+        },
+        {
+          "model": "B2_LowestAccuracy",
+          "label": "B2: Lowest-Accuracy Topics",
+          "precisionAt1": {
+            "mean": 0.096,
+            "sd": 0.2949,
+            "ci95Half": 0.0258
+          },
+          "precisionAt2": {
+            "mean": 0.155,
+            "sd": 0.2522,
+            "ci95Half": 0.0221
+          },
+          "precisionAt3": {
+            "mean": 0.2347,
+            "sd": 0.2274,
+            "ci95Half": 0.0199
+          },
+          "ndcgAt3": {
+            "mean": 0.214,
+            "sd": 0.2648,
+            "ci95Half": 0.0232
+          },
+          "prerequisiteViolationAt3": {
+            "mean": 0.484,
+            "sd": 0.4124,
+            "ci95Half": 0.0361
+          }
+        },
+        {
+          "model": "Elo_Only",
+          "label": "Elo-Only (Ablation, No DAG)",
+          "precisionAt1": {
+            "mean": 0.244,
+            "sd": 0.4299,
+            "ci95Half": 0.0377
+          },
+          "precisionAt2": {
+            "mean": 0.318,
+            "sd": 0.2811,
+            "ci95Half": 0.0246
+          },
+          "precisionAt3": {
+            "mean": 0.376,
+            "sd": 0.2349,
+            "ci95Half": 0.0206
+          },
+          "ndcgAt3": {
+            "mean": 0.394,
+            "sd": 0.3043,
+            "ci95Half": 0.0267
+          },
+          "prerequisiteViolationAt3": {
+            "mean": 0.392,
+            "sd": 0.3338,
+            "ci95Half": 0.0293
+          },
+          "vsB1_p3": {
+            "delta": 0.1927,
+            "tStat": 13.26,
+            "pValue": 0
+          },
+          "vsB2_p3": {
+            "delta": 0.1413,
+            "tStat": 13.29,
+            "pValue": 0
+          },
+          "vsB1_ndcg3": {
+            "delta": 0.2856,
+            "tStat": 17.25,
+            "pValue": 0
+          },
+          "vsB2_ndcg3": {
+            "delta": 0.1801,
+            "tStat": 14.51,
+            "pValue": 0
+          }
+        },
+        {
+          "model": "Elo_Prerequisite_Prod",
+          "label": "Elo + Prerequisite DAG (Production)",
+          "precisionAt1": {
+            "mean": 0.416,
+            "sd": 0.4934,
+            "ci95Half": 0.0432
+          },
+          "precisionAt2": {
+            "mean": 0.53,
+            "sd": 0.3183,
+            "ci95Half": 0.0279
+          },
+          "precisionAt3": {
+            "mean": 0.63,
+            "sd": 0.3018,
+            "ci95Half": 0.0265
+          },
+          "ndcgAt3": {
+            "mean": 0.6305,
+            "sd": 0.3079,
+            "ci95Half": 0.027
+          },
+          "prerequisiteViolationAt3": {
+            "mean": 0.0013,
+            "sd": 0.0211,
+            "ci95Half": 0.0018
+          },
+          "vsB1_p3": {
+            "delta": 0.4467,
+            "tStat": 28.69,
+            "pValue": 0
+          },
+          "vsB2_p3": {
+            "delta": 0.3953,
+            "tStat": 20.9,
+            "pValue": 0
+          },
+          "vsB1_ndcg3": {
+            "delta": 0.5221,
+            "tStat": 31.36,
+            "pValue": 0
+          },
+          "vsB2_ndcg3": {
+            "delta": 0.4166,
+            "tStat": 22.55,
+            "pValue": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "S2B_vact12_unconstrained_realistic",
+      "title": "V-ACT 12 Sub-Topics — Unconstrained Weak Points (Realistic Practice)",
+      "description": "Expanded 12-subtopic benchmark scored on unconstrained held-out weakness across all 12 sub-topics.",
+      "topicCount": 12,
+      "learners": 500,
+      "historyRegime": "realistic_skewed",
+      "responseModel": "logistic_elo",
+      "groundTruthType": "unconstrained_weakness",
+      "models": [
+        {
+          "model": "Random",
+          "label": "Random (Chance Floor)",
+          "precisionAt1": {
+            "mean": 0.088,
+            "sd": 0.2836,
+            "ci95Half": 0.0249
+          },
+          "precisionAt2": {
+            "mean": 0.164,
+            "sd": 0.2515,
+            "ci95Half": 0.022
+          },
+          "precisionAt3": {
+            "mean": 0.2633,
+            "sd": 0.2208,
+            "ci95Half": 0.0194
+          },
+          "ndcgAt3": {
+            "mean": 0.2077,
+            "sd": 0.2475,
+            "ci95Half": 0.0217
+          },
+          "prerequisiteViolationAt3": {
+            "mean": 0.368,
+            "sd": 0.3657,
+            "ci95Half": 0.0321
+          }
+        },
+        {
+          "model": "B1_MostAttempted",
+          "label": "B1: Most-Attempted Topics",
+          "precisionAt1": {
+            "mean": 0.024,
+            "sd": 0.1532,
+            "ci95Half": 0.0134
+          },
+          "precisionAt2": {
+            "mean": 0.057,
+            "sd": 0.1591,
+            "ci95Half": 0.0139
+          },
+          "precisionAt3": {
+            "mean": 0.1247,
+            "sd": 0.1905,
+            "ci95Half": 0.0167
+          },
+          "ndcgAt3": {
+            "mean": 0.0821,
+            "sd": 0.1704,
+            "ci95Half": 0.0149
+          },
+          "prerequisiteViolationAt3": {
+            "mean": 0.3167,
+            "sd": 0.348,
+            "ci95Half": 0.0305
+          }
+        },
+        {
+          "model": "B2_LowestAccuracy",
+          "label": "B2: Lowest-Accuracy Topics",
+          "precisionAt1": {
+            "mean": 0.108,
+            "sd": 0.3107,
+            "ci95Half": 0.0272
+          },
+          "precisionAt2": {
+            "mean": 0.2,
+            "sd": 0.2723,
+            "ci95Half": 0.0239
+          },
+          "precisionAt3": {
+            "mean": 0.2927,
+            "sd": 0.2357,
+            "ci95Half": 0.0207
+          },
+          "ndcgAt3": {
+            "mean": 0.2483,
+            "sd": 0.2715,
+            "ci95Half": 0.0238
+          },
+          "prerequisiteViolationAt3": {
+            "mean": 0.484,
+            "sd": 0.4124,
+            "ci95Half": 0.0361
+          }
+        },
+        {
+          "model": "Elo_Only",
+          "label": "Elo-Only (Ablation, No DAG)",
+          "precisionAt1": {
+            "mean": 0.248,
+            "sd": 0.4323,
+            "ci95Half": 0.0379
+          },
+          "precisionAt2": {
+            "mean": 0.354,
+            "sd": 0.3208,
+            "ci95Half": 0.0281
+          },
+          "precisionAt3": {
+            "mean": 0.4433,
+            "sd": 0.2463,
+            "ci95Half": 0.0216
+          },
+          "ndcgAt3": {
+            "mean": 0.434,
+            "sd": 0.3144,
+            "ci95Half": 0.0276
+          },
+          "prerequisiteViolationAt3": {
+            "mean": 0.392,
+            "sd": 0.3338,
+            "ci95Half": 0.0293
+          },
+          "vsB1_p3": {
+            "delta": 0.3187,
+            "tStat": 21.51,
+            "pValue": 0
+          },
+          "vsB2_p3": {
+            "delta": 0.1507,
+            "tStat": 13.59,
+            "pValue": 0
+          },
+          "vsB1_ndcg3": {
+            "delta": 0.3519,
+            "tStat": 20.6,
+            "pValue": 0
+          },
+          "vsB2_ndcg3": {
+            "delta": 0.1857,
+            "tStat": 14.26,
+            "pValue": 0
+          }
+        },
+        {
+          "model": "Elo_Prerequisite_Prod",
+          "label": "Elo + Prerequisite DAG (Production)",
+          "precisionAt1": {
+            "mean": 0.274,
+            "sd": 0.4465,
+            "ci95Half": 0.0391
+          },
+          "precisionAt2": {
+            "mean": 0.334,
+            "sd": 0.2874,
+            "ci95Half": 0.0252
+          },
+          "precisionAt3": {
+            "mean": 0.3687,
+            "sd": 0.226,
+            "ci95Half": 0.0198
+          },
+          "ndcgAt3": {
+            "mean": 0.3983,
+            "sd": 0.3087,
+            "ci95Half": 0.0271
+          },
+          "prerequisiteViolationAt3": {
+            "mean": 0.0013,
+            "sd": 0.0211,
+            "ci95Half": 0.0018
+          },
+          "vsB1_p3": {
+            "delta": 0.244,
+            "tStat": 19.16,
+            "pValue": 0
+          },
+          "vsB2_p3": {
+            "delta": 0.076,
+            "tStat": 5.01,
+            "pValue": 5.35e-7
+          },
+          "vsB1_ndcg3": {
+            "delta": 0.3161,
+            "tStat": 19.39,
+            "pValue": 0
+          },
+          "vsB2_ndcg3": {
+            "delta": 0.1499,
+            "tStat": 8.36,
+            "pValue": 1.11e-16
+          }
+        }
+      ]
+    }
+  ],
+  "predictiveEvaluation": {
+    "totalEvents": 32992,
+    "baseRate": 0.4006,
+    "models": [
+      {
+        "name": "B-0: Global Base-Rate",
+        "brier": 0.2401,
+        "logLoss": 0.6733,
+        "accuracyAt05": 0.5994,
+        "brierSkillVsB0": 0
+      },
+      {
+        "name": "B-1: Static Question Difficulty (1 - d)",
+        "brier": 0.1958,
+        "logLoss": 0.8471,
+        "accuracyAt05": 0.6743,
+        "brierSkillVsB0": 0.1844
+      },
+      {
+        "name": "Elo Production (init=1200, K=32)",
+        "brier": 0.2089,
+        "logLoss": 0.6253,
+        "accuracyAt05": 0.6835,
+        "brierSkillVsB0": 0.1298
+      }
+    ],
+    "abilityRecovery": {
+      "pearsonR": 0.8659,
+      "maeElo": 158.1,
+      "rmseElo": 189.9
+    },
+    "coldStartGrid": [
+      {
+        "initialRating": 1400,
+        "kFactor": 48,
+        "brier": 0.1813,
+        "logLoss": 0.5401,
+        "accuracyAt05": 0.734,
+        "brierSkillVsB0": 0.2448,
+        "abilityCorr": 0.9457,
+        "abilityMae": 75
+      },
+      {
+        "initialRating": 1300,
+        "kFactor": 48,
+        "brier": 0.1856,
+        "logLoss": 0.5542,
+        "accuracyAt05": 0.7182,
+        "brierSkillVsB0": 0.2269,
+        "abilityCorr": 0.9462,
+        "abilityMae": 74.7
+      },
+      {
+        "initialRating": 1400,
+        "kFactor": 32,
+        "brier": 0.1856,
+        "logLoss": 0.5511,
+        "accuracyAt05": 0.7338,
+        "brierSkillVsB0": 0.2269,
+        "abilityCorr": 0.9489,
+        "abilityMae": 98.1
+      },
+      {
+        "initialRating": 1400,
+        "kFactor": 24,
+        "brier": 0.1884,
+        "logLoss": 0.5584,
+        "accuracyAt05": 0.7338,
+        "brierSkillVsB0": 0.2153,
+        "abilityCorr": 0.95,
+        "abilityMae": 116
+      },
+      {
+        "initialRating": 1500,
+        "kFactor": 48,
+        "brier": 0.1886,
+        "logLoss": 0.5578,
+        "accuracyAt05": 0.6989,
+        "brierSkillVsB0": 0.2146,
+        "abilityCorr": 0.9452,
+        "abilityMae": 81.2
+      },
+      {
+        "initialRating": 1300,
+        "kFactor": 32,
+        "brier": 0.1916,
+        "logLoss": 0.5702,
+        "accuracyAt05": 0.7055,
+        "brierSkillVsB0": 0.202,
+        "abilityCorr": 0.9492,
+        "abilityMae": 97.5
+      },
+      {
+        "initialRating": 1400,
+        "kFactor": 16,
+        "brier": 0.1917,
+        "logLoss": 0.567,
+        "accuracyAt05": 0.734,
+        "brierSkillVsB0": 0.2016,
+        "abilityCorr": 0.9507,
+        "abilityMae": 139.2
+      },
+      {
+        "initialRating": 1500,
+        "kFactor": 32,
+        "brier": 0.1931,
+        "logLoss": 0.5695,
+        "accuracyAt05": 0.6852,
+        "brierSkillVsB0": 0.1956,
+        "abilityCorr": 0.9482,
+        "abilityMae": 107.3
+      },
+      {
+        "initialRating": 1300,
+        "kFactor": 24,
+        "brier": 0.1955,
+        "logLoss": 0.5806,
+        "accuracyAt05": 0.6939,
+        "brierSkillVsB0": 0.186,
+        "abilityCorr": 0.9503,
+        "abilityMae": 115.3
+      },
+      {
+        "initialRating": 1500,
+        "kFactor": 24,
+        "brier": 0.196,
+        "logLoss": 0.5768,
+        "accuracyAt05": 0.6774,
+        "brierSkillVsB0": 0.1838,
+        "abilityCorr": 0.9492,
+        "abilityMae": 128
+      },
+      {
+        "initialRating": 1500,
+        "kFactor": 16,
+        "brier": 0.1993,
+        "logLoss": 0.5853,
+        "accuracyAt05": 0.6744,
+        "brierSkillVsB0": 0.1702,
+        "abilityCorr": 0.9498,
+        "abilityMae": 155
+      },
+      {
+        "initialRating": 1200,
+        "kFactor": 48,
+        "brier": 0.2,
+        "logLoss": 0.5995,
+        "accuracyAt05": 0.6998,
+        "brierSkillVsB0": 0.1673,
+        "abilityCorr": 0.9465,
+        "abilityMae": 80.1
+      },
+      {
+        "initialRating": 1300,
+        "kFactor": 16,
+        "brier": 0.2,
+        "logLoss": 0.5931,
+        "accuracyAt05": 0.6805,
+        "brierSkillVsB0": 0.1671,
+        "abilityCorr": 0.951,
+        "abilityMae": 139.5
+      },
+      {
+        "initialRating": 1200,
+        "kFactor": 32,
+        "brier": 0.2089,
+        "logLoss": 0.6253,
+        "accuracyAt05": 0.6835,
+        "brierSkillVsB0": 0.1298,
+        "abilityCorr": 0.9494,
+        "abilityMae": 107.2
+      },
+      {
+        "initialRating": 1200,
+        "kFactor": 24,
+        "brier": 0.2145,
+        "logLoss": 0.6417,
+        "accuracyAt05": 0.6764,
+        "brierSkillVsB0": 0.1066,
+        "abilityCorr": 0.9502,
+        "abilityMae": 128.7
+      },
+      {
+        "initialRating": 1200,
+        "kFactor": 16,
+        "brier": 0.2209,
+        "logLoss": 0.6609,
+        "accuracyAt05": 0.6726,
+        "brierSkillVsB0": 0.0802,
+        "abilityCorr": 0.9507,
+        "abilityMae": 156.4
+      }
+    ]
+  },
+  "adaptiveDifficultyCheck": {
+    "samples": 2000,
+    "zpdTargetRange": [
+      0.4,
+      0.75
+    ],
+    "randomSelectionInZpdRate": 0.2435,
+    "productionAdaptiveInZpdRate": 0.382,
+    "meanAbsProbErrorFrom055Random": 0.314,
+    "meanAbsProbErrorFrom055Adaptive": 0.2669
+  }
+}

@@ -41,7 +41,7 @@ Seed tạo 5 chủ đề, 492 câu hỏi, 3 đề 120 câu, khóa học có họ
 npm run verify
 ```
 
-Lệnh kiểm tra type/build/unit backend, validate ngân hàng, build và lint frontend. Báo cáo nghiệm thu và các giới hạn môi trường ở [backend-delivery.md](apps/backend/docs/backend-delivery.md).
+Lệnh kiểm tra type/build/unit backend, validate ngân hàng, build và lint frontend. Báo cáo kiểm thử tổng hợp và đánh giá thành phần nâng cao (Precision@3, NDCG@3 so với baseline B1/B2) ở [docs/test-and-evaluation-report.md](docs/test-and-evaluation-report.md) — tái lập số liệu bằng lệnh `npm run eval:recommendations`. Báo cáo nghiệm thu chi tiết backend ở [backend-delivery.md](apps/backend/docs/backend-delivery.md).
 
 Các kiểm tra có PostgreSQL phải dùng server kiểm thử có quyền CREATE DATABASE. Chúng tự tạo DB ngẫu nhiên và chỉ xóa DB vừa tạo.
 

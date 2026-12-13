@@ -1,0 +1,142 @@
+{
+  "generatedAt": "2026-12-13T14:35:00Z",
+  "baseCommit": "cc57c90",
+  "environment": {
+    "os": "Windows",
+    "nodeVersion": "v24.22.1",
+    "localPostgresAvailable": false
+  },
+  "verifiedLocalChecks": [
+    {
+      "id": "backend_typecheck",
+      "command": "npm --prefix apps/backend run check:types",
+      "status": "PASS",
+      "summary": "tsc --noEmit --incremental false completed with 0 errors across src/, prisma/, and test/."
+    },
+    {
+      "id": "backend_unit_tests",
+      "command": "npm --prefix apps/backend run test -- --runInBand",
+      "status": "PASS",
+      "suitesPassed": 15,
+      "suitesTotal": 15,
+      "testsPassed": 160,
+      "testsTotal": 160,
+      "durationSeconds": 13.17,
+      "suites": [
+        { "file": "src/app.controller.spec.ts", "passed": 1, "failed": 0, "durationMs": 1245 },
+        { "file": "src/attempts/attempts.service.spec.ts", "passed": 34, "failed": 0, "durationMs": 805 },
+        { "file": "src/attempts/exam-blueprint.spec.ts", "passed": 5, "failed": 0, "durationMs": 658 },
+        { "file": "src/attempts/passage-practice.spec.ts", "passed": 6, "failed": 0, "durationMs": 147 },
+        { "file": "src/attempts/scoring.spec.ts", "passed": 7, "failed": 0, "durationMs": 127 },
+        { "file": "src/common/configure-app.spec.ts", "passed": 14, "failed": 0, "durationMs": 1426 },
+        { "file": "src/data-quality/question-bank.spec.ts", "passed": 29, "failed": 0, "durationMs": 328 },
+        { "file": "src/exams/exams.controller.spec.ts", "passed": 4, "failed": 0, "durationMs": 2470 },
+        { "file": "src/exams/exams.service.spec.ts", "passed": 6, "failed": 0, "durationMs": 770 },
+        { "file": "src/health/health.controller.spec.ts", "passed": 2, "failed": 0, "durationMs": 766 },
+        { "file": "src/learning/learning.service.spec.ts", "passed": 5, "failed": 0, "durationMs": 740 },
+        { "file": "src/management/management.service.spec.ts", "passed": 3, "failed": 0, "durationMs": 764 },
+        { "file": "src/mastery/elo.spec.ts", "passed": 6, "failed": 0, "durationMs": 128 },
+        { "file": "src/mastery/mastery.service.spec.ts", "passed": 36, "failed": 0, "durationMs": 810 },
+        { "file": "src/questions/questions.service.spec.ts", "passed": 2, "failed": 0, "durationMs": 1341 }
+      ]
+    },
+    {
+      "id": "backend_build",
+      "command": "npm --prefix apps/backend run build",
+      "status": "PASS",
+      "summary": "nest build succeeded cleanly."
+    },
+    {
+      "id": "backend_http_smoke_e2e",
+      "command": "npm --prefix apps/backend run test:e2e -- --runInBand",
+      "status": "PASS",
+      "suitesPassed": 1,
+      "suitesTotal": 1,
+      "testsPassed": 1,
+      "testsTotal": 1,
+      "durationSeconds": 7.50,
+      "summary": "test/app.e2e-spec.ts verified NestJS AppModule bootstrap and GET / HTTP 200."
+    },
+    {
+      "id": "question_bank_validation",
+      "command": "npm run validate:bank",
+      "status": "PASS",
+      "summary": "400 bank questions (4x100) + 92 yearly exam questions = 492 valid questions; 3 exams (2024/2025/2026) x 120 questions matching blueprint; 90 unique English questions across exams."
+    },
+    {
+      "id": "release_env_secrets_test",
+      "command": "node --test scripts/release-env.test.mjs",
+      "status": "PASS",
+      "testsPassed": 1,
+      "testsTotal": 1,
+      "durationSeconds": 0.72,
+      "summary": "Verified staging/production secret isolation, 64-hex JWT_SECRET generation, no stdout leakage, and overwrite protection."
+    },
+    {
+      "id": "frontend_build",
+      "command": "npm --prefix apps/frontend run build",
+      "status": "PASS",
+      "durationSeconds": 4.83,
+      "summary": "tsc -b && vite build transformed 126 modules into production chunks with 0 errors."
+    },
+    {
+      "id": "frontend_lint",
+      "command": "npm --prefix apps/frontend run lint",
+      "status": "PASS",
+      "summary": "eslint . completed with 0 errors and 0 warnings."
+    },
+    {
+      "id": "advanced_component_evaluation",
+      "command": "npm run eval:recommendations",
+      "status": "PASS",
+      "summary": "Deterministic offline evaluation (seed=2612026, n=500 learners/scenario across 6 benchmarks + 32,992 prequential events + 2,000 ZPD samples); artifacts exported to docs/evaluation/."
+    }
+  ],
+  "environmentDependentSuites": [
+    {
+      "id": "seed_integration",
+      "command": "npm --prefix apps/backend run test:seed:integration",
+      "file": "apps/backend/test/seed-proof.ts",
+      "ciJob": "backend-checks (.github/workflows/ci.yml)",
+      "requires": "PostgreSQL 16 with CREATE DATABASE + pg_dump/pg_restore",
+      "localRunStatus": "NOT_RUN_NO_LOCAL_POSTGRES",
+      "scope": "Blank DB seed x2 idempotency, 3 roles + bcrypt verification, 5 topics, 2 prerequisite edges, 492 questions, 3x120 exams, FK Restrict, index/query plan checks, schema drift, production seed mode, SHA-256 backup & full restore."
+    },
+    {
+      "id": "assessment_integration",
+      "command": "npm --prefix apps/backend run test:assessment:integration",
+      "file": "apps/backend/test/assessment-proof.ts",
+      "ciJob": "backend-checks (.github/workflows/ci.yml)",
+      "requires": "PostgreSQL 16 with CREATE DATABASE",
+      "localRunStatus": "NOT_RUN_NO_LOCAL_POSTGRES",
+      "scope": "Complete 3 full 120-question exam flows via HTTP, answer secrecy before submit, immutable answer snapshots after question edits/reseed, submit retry idempotency, mastery update consistency, and full-table restore fingerprint match."
+    },
+    {
+      "id": "release_integration_and_load",
+      "command": "npm --prefix apps/backend run test:release:integration",
+      "file": "apps/backend/test/release-proof.cjs + apps/backend/test/submit-load.mjs",
+      "ciJob": "release-proof (.github/workflows/ci.yml)",
+      "requires": "PostgreSQL 16 with CREATE DATABASE",
+      "localRunStatus": "NOT_RUN_NO_LOCAL_POSTGRES",
+      "scope": "Full HTTP verification across all 82 frozen API v1 controller routes, RBAC 401/403 enforcement, locked-user JWT revocation, prerequisite DAG cycle rejection, sequential lesson enforcement, question/course CRUD, admin audit logs, and 50 concurrent submissions + concurrent retry idempotency."
+    },
+    {
+      "id": "playwright_cross_browser_e2e",
+      "command": "npm --prefix apps/frontend run test:e2e",
+      "file": "apps/frontend/tests/delivery.spec.ts",
+      "ciJob": "release-proof (.github/workflows/ci.yml)",
+      "requires": "Disposable API fixture (release-proof --serve) + Playwright browsers",
+      "localRunStatus": "NOT_RUN_NO_LOCAL_POSTGRES",
+      "scope": "7 end-to-end user journeys x 4 projects (Chromium, Firefox, WebKit, iPhone 13 mobile = 28 runs): live homepage metadata, student >=3 recommendations + reload recovery + submit, instructor question CRUD, ordered lesson resume + attempt recovery, admin course approval + audit/stats + mobile overflow check, 503 error recovery, and mastery-to-recommendation practice flow."
+    },
+    {
+      "id": "api_freeze_and_container_smoke",
+      "command": "node scripts/check-api-freeze.mjs && docker compose ... smoke-release-containers.mjs",
+      "file": "scripts/check-api-freeze.mjs + scripts/smoke-release-containers.mjs",
+      "ciJob": "release-proof (.github/workflows/ci.yml)",
+      "requires": "Docker + running API fixture",
+      "localRunStatus": "NOT_RUN_NO_LOCAL_DOCKER",
+      "scope": "OpenAPI v1 operation freeze comparison against 82 baseline endpoints (apps/backend/docs/api-operations.v1.json), npm audit --audit-level=high, Docker Compose build/seed/smoke, and Caddyfile validation."
+    }
+  ]
+}
