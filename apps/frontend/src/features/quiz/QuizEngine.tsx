@@ -27,6 +27,7 @@ export const QuizEngine = () => {
   const navigate = useNavigate();
 
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [navOpen, setNavOpen] = useState(false);
   const questionRefs = useRef<(HTMLDivElement | null)[]>([]);
   const hasSubmittedRef = useRef(false);
   const lastInteractionRef = useRef<number | null>(null);
@@ -196,6 +197,7 @@ export const QuizEngine = () => {
 
   const handleScrollToQuestion = (index: number) => {
     jumpToQuestion(index);
+    setNavOpen(false);
     questionRefs.current[index]?.scrollIntoView({
       behavior: "smooth",
       block: "start",
@@ -228,10 +230,125 @@ export const QuizEngine = () => {
     return () => window.removeEventListener("beforeunload", handleBeforeUnload);
   }, [currentStep]);
 
+  const timeClass =
+    !isReviewMode && timeLeft <= 60
+      ? "text-red-600 animate-pulse"
+      : !isReviewMode && timeLeft <= 300
+        ? "text-amber-600"
+        : "text-slate-600";
+
+  const questionNavButtons = (colSpan: string) =>
+    questions.map((q, idx) => {
+      const isAnswered = !!answers[q.id];
+      const isReviewed = !!reviewList[q.id];
+      const sectionTitles = getSectionTitles(idx);
+
+      let btnStyle =
+        "w-full min-h-11 aspect-square rounded-full flex items-center justify-center font-bold text-sm border transition-all ";
+
+      if (isReviewMode) {
+        const selectedOptionId = answers[q.id];
+        const questionDetail = resultData?.details?.find(
+          (d) => String(d.questionId) === String(q.id),
+        );
+        const correctOption = q.options.find(
+          (opt) =>
+            opt.isCorrect === true ||
+            opt.isCorrect === "true" ||
+            opt.isCorrect === 1,
+        );
+
+        const isUserCorrect =
+          !!selectedOptionId &&
+          ((correctOption &&
+            String(correctOption.id) === String(selectedOptionId)) ||
+            questionDetail?.isCorrect === true ||
+            questionDetail?.correctOptionIds?.includes(selectedOptionId));
+
+        if (isUserCorrect) {
+          btnStyle += "bg-green-500 border-green-500 text-white";
+        } else {
+          btnStyle += "bg-red-500 border-red-500 text-white";
+        }
+      } else if (isReviewed) {
+        btnStyle += "bg-purple-500 border-purple-500 text-white";
+      } else if (isAnswered) {
+        btnStyle += "bg-green-500 border-green-500 text-white";
+      } else {
+        btnStyle += "bg-white border-gray-200 text-gray-700 hover:bg-gray-100";
+      }
+
+      return (
+        <React.Fragment key={`nav-${q.id}`}>
+          {sectionTitles.map((title, i) => (
+            <div
+              key={`title-${idx}-${i}`}
+              className={`${colSpan} text-left border-b pb-1 ${
+                title.type === "main"
+                  ? "mt-4 mb-1 text-[11px] font-bold text-blue-700 uppercase border-blue-200"
+                  : "mt-2 mb-1 text-[10px] font-bold text-gray-500 border-gray-100"
+              }`}
+            >
+              {title.text}
+            </div>
+          ))}
+          <button type="button" onClick={() => handleScrollToQuestion(idx)} className={btnStyle}>
+            {idx + 1}
+          </button>
+        </React.Fragment>
+      );
+    });
+
   return (
     <div className="flex flex-col lg:flex-row gap-6 max-w-7xl mx-auto">
+      <div className="lg:hidden sticky top-0 z-30 -mx-4 px-4 py-2 bg-[#fdfbf7]/95 backdrop-blur border-b border-gray-200">
+        <div className="flex items-center gap-2">
+          <div className="flex-1 min-w-0">
+            <p className="text-[11px] font-bold text-gray-500 uppercase">Đã làm</p>
+            <p className="text-lg font-black text-gray-800">
+              {answeredCount}/{questions.length}
+            </p>
+          </div>
+          <div className="flex-1 min-w-0 text-center">
+            <p className="text-[11px] font-bold text-gray-500 uppercase">Còn lại</p>
+            <p className={`text-lg font-black ${timeClass}`}>{formatTime(timeLeft)}</p>
+          </div>
+          {isReviewMode ? (
+            <button
+              type="button"
+              onClick={() => setStep("result")}
+              className="min-h-11 px-4 rounded-full bg-blue-600 text-white text-xs font-extrabold"
+            >
+              Kết quả
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() => handleSubmit(false)}
+              disabled={isSubmitting}
+              className="min-h-11 px-4 rounded-full bg-amber-500 disabled:bg-amber-300 text-white text-xs font-extrabold"
+            >
+              {isSubmitting ? "..." : "Nộp"}
+            </button>
+          )}
+        </div>
+        <button
+          type="button"
+          className="mt-2 w-full min-h-11 rounded-xl border border-gray-200 bg-white text-sm font-bold text-gray-700"
+          aria-expanded={navOpen}
+          onClick={() => setNavOpen((open) => !open)}
+        >
+          {navOpen ? "Ẩn phiếu trả lời" : "Phiếu trả lời"}
+        </button>
+        {navOpen && (
+          <div className="mt-2 max-h-[40dvh] overflow-y-auto pb-[env(safe-area-inset-bottom)]">
+            <div className="grid grid-cols-6 gap-2">{questionNavButtons("col-span-6")}</div>
+          </div>
+        )}
+      </div>
+
       {/* CỘT TRÁI */}
-      <div className="flex-1 space-y-6 lg:max-h-[calc(100vh-40px)] lg:overflow-y-auto pr-2">
+      <div className="flex-1 space-y-6 lg:max-h-[calc(100vh-40px)] lg:overflow-y-auto lg:pr-2">
         <div className="flex items-center gap-3">
           {saveError && <p role="alert" className="text-sm text-red-700">{saveError}</p>}
           {isReviewMode ? (
@@ -262,7 +379,7 @@ export const QuizEngine = () => {
             </button>
           )}
 
-          <h1 className="flex-1 text-center text-xl font-black text-amber-600 uppercase tracking-wide py-3 bg-amber-50 rounded-xl border border-amber-200">
+          <h1 className="flex-1 text-center text-base sm:text-xl font-black text-amber-600 uppercase tracking-wide py-3 bg-amber-50 rounded-xl border border-amber-200">
             BÀI THI THỬ
           </h1>
         </div>
@@ -440,7 +557,7 @@ export const QuizEngine = () => {
       </div>
 
       {/* CỘT PHẢI */}
-      <div className="w-full lg:w-[320px]">
+      <div className="hidden lg:block w-full lg:w-[320px]">
         <div className="bg-white p-5 rounded-2xl border border-gray-200 shadow-md sticky top-6">
           <div className="grid grid-cols-2 gap-4 text-center border-b pb-4 mb-5">
             <div>
@@ -455,91 +572,14 @@ export const QuizEngine = () => {
               <span className="text-gray-500 text-xs font-bold block mb-1">
                 Thời gian còn lại
               </span>
-              <span
-                className={`text-2xl font-black ${
-                  !isReviewMode && timeLeft <= 60
-                    ? "text-red-600 animate-pulse"
-                    : !isReviewMode && timeLeft <= 300
-                      ? "text-amber-600"
-                      : "text-slate-600"
-                }`}
-              >
+              <span className={`text-2xl font-black ${timeClass}`}>
                 {formatTime(timeLeft)}
               </span>
             </div>
           </div>
 
           <div className="max-h-[min(500px,50dvh)] overflow-y-auto mb-6 pr-1">
-            <div className="grid grid-cols-5 gap-2">
-              {questions.map((q, idx) => {
-                const isAnswered = !!answers[q.id];
-                const isReviewed = !!reviewList[q.id];
-                const sectionTitles = getSectionTitles(idx);
-
-                let btnStyle =
-                  "w-full aspect-square rounded-full flex items-center justify-center font-bold text-sm border transition-all ";
-
-                if (isReviewMode) {
-                  const selectedOptionId = answers[q.id];
-                  const questionDetail = resultData?.details?.find(
-                    (d) => String(d.questionId) === String(q.id),
-                  );
-                  const correctOption = q.options.find(
-                    (opt) =>
-                      opt.isCorrect === true ||
-                      opt.isCorrect === "true" ||
-                      opt.isCorrect === 1,
-                  );
-
-                  const isUserCorrect =
-                    !!selectedOptionId &&
-                    ((correctOption &&
-                      String(correctOption.id) === String(selectedOptionId)) ||
-                      questionDetail?.isCorrect === true ||
-                      questionDetail?.correctOptionIds?.includes(
-                        selectedOptionId,
-                      ));
-
-                  if (isUserCorrect) {
-                    btnStyle += "bg-green-500 border-green-500 text-white"; // ĐÚNG
-                  } else {
-                    btnStyle += "bg-red-500 border-red-500 text-white"; // SAI HOẶC BỎ TRỐNG
-                  }
-                } else {
-                  if (isReviewed)
-                    btnStyle += "bg-purple-500 border-purple-500 text-white";
-                  else if (isAnswered)
-                    btnStyle += "bg-green-500 border-green-500 text-white";
-                  else
-                    btnStyle +=
-                      "bg-white border-gray-200 text-gray-700 hover:bg-gray-100";
-                }
-
-                return (
-                  <React.Fragment key={`nav-${q.id}`}>
-                    {sectionTitles.map((title, i) => (
-                      <div
-                        key={`title-${idx}-${i}`}
-                        className={`col-span-5 text-left border-b pb-1 ${
-                          title.type === "main"
-                            ? "mt-4 mb-1 text-[11px] font-bold text-blue-700 uppercase border-blue-200"
-                            : "mt-2 mb-1 text-[10px] font-bold text-gray-500 border-gray-100"
-                        }`}
-                      >
-                        {title.text}
-                      </div>
-                    ))}
-
-                    <button
-                      onClick={() => handleScrollToQuestion(idx)}
-                      className={btnStyle}
-                    >
-                      {idx + 1}
-                    </button>
-                  </React.Fragment>
-                );
-              })}
-            </div>
+            <div className="grid grid-cols-5 gap-2">{questionNavButtons("col-span-5")}</div>
           </div>
 
           {isReviewMode ? (

@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuthStore } from "../../store/authStore";
 import { toast, confirmDialog } from "../../store/uiStore";
@@ -17,6 +17,7 @@ import ExamCard from "../../components/ExamCard";
 function Navbar() {
   const { isAuthenticated, user } = useAuthStore();
   const navigate = useNavigate();
+  const [menuOpen, setMenuOpen] = useState(false);
 
   // Đăng xuất qua service: xóa phiên store lẫn token, tránh trạng thái treo
   const handleLogout = async () => {
@@ -33,137 +34,159 @@ function Navbar() {
     navigate("/login", { replace: true });
   };
 
-  // Xác định đường dẫn khi click vào Avatar tùy theo Role
+  useEffect(() => {
+    document.body.style.overflow = menuOpen ? "hidden" : "";
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [menuOpen]);
+
   const getProfileRoute = () => {
     if (user?.role === "INSTRUCTOR") return "/instructor";
     if (user?.role === "ADMIN") return "/admin/dashboard";
     return "/profile";
   };
 
+  const closeMenu = () => setMenuOpen(false);
+
+  const navLinkClass =
+    "font-semibold text-gray-600 hover:text-amber-500 transition-colors min-h-11 flex items-center";
+
+  const navLinks = user?.role === "INSTRUCTOR" ? (
+    <>
+      <Link to="/instructor?tab=courses" className={navLinkClass} onClick={closeMenu}>
+        Quản lý Khóa học
+      </Link>
+      <Link to="/instructor?tab=questions" className={navLinkClass} onClick={closeMenu}>
+        Ngân hàng Câu hỏi
+      </Link>
+      <Link to="/instructor?tab=results" className={navLinkClass} onClick={closeMenu}>
+        Kết quả Học viên
+      </Link>
+    </>
+  ) : (
+    <>
+      <a href="#courses" className={navLinkClass} onClick={closeMenu}>
+        Khóa học
+      </a>
+      <Link to={ROUTES.exams} className={navLinkClass} onClick={closeMenu}>
+        {STR.nav.exams}
+      </Link>
+      {isAuthenticated && (user?.role === "LEARNER" || user?.role === "STUDENT") && (
+        <>
+          <Link to="/mastery" className={navLinkClass} onClick={closeMenu}>
+            Mức thành thạo
+          </Link>
+          <Link to="/recommendations" className={navLinkClass} onClick={closeMenu}>
+            Gợi ý luyện tập
+          </Link>
+        </>
+      )}
+      <a href="#how" className={navLinkClass} onClick={closeMenu}>
+        {STR.nav.how}
+      </a>
+      <a href="#structure" className={navLinkClass} onClick={closeMenu}>
+        {STR.nav.structure}
+      </a>
+    </>
+  );
+
   return (
     <header className="w-full bg-white border-b border-gray-100 sticky top-0 z-50">
-      <div className="w-full px-4 lg:px-12 py-4 flex items-center justify-between mx-auto">
-        {/* LOGO */}
+      <div className="w-full px-4 lg:px-12 py-3 flex items-center justify-between gap-3 mx-auto">
         <Link
           to={ROUTES.home}
-          className="text-2xl font-black text-blue-900 tracking-wide hover:opacity-80 transition"
+          className="text-xl sm:text-2xl font-black text-blue-900 tracking-wide hover:opacity-80 transition shrink-0"
+          onClick={closeMenu}
         >
           {BRAND}
         </Link>
 
-        {/* MENU LINK CHÍNH - Thay đổi linh hoạt theo Role */}
         <nav
           className="hidden md:flex gap-8 items-center"
           aria-label="Điều hướng chính"
         >
-          {user?.role === "INSTRUCTOR" ? (
-            <>
-              <Link
-                to="/instructor?tab=courses"
-                className="font-semibold text-gray-600 hover:text-amber-500 transition-colors"
-              >
-                Quản lý Khóa học
-              </Link>
-              <Link
-                to="/instructor?tab=questions"
-                className="font-semibold text-gray-600 hover:text-amber-500 transition-colors"
-              >
-                Ngân hàng Câu hỏi
-              </Link>
-              <Link
-                to="/instructor?tab=results"
-                className="font-semibold text-gray-600 hover:text-amber-500 transition-colors"
-              >
-                Kết quả Học viên
-              </Link>
-            </>
-          ) : (
-            <>
-              <a
-                href="#courses"
-                className="font-semibold text-gray-600 hover:text-amber-500 transition-colors"
-              >
-                Khóa học
-              </a>
-              <Link
-                to={ROUTES.exams}
-                className="font-semibold text-gray-600 hover:text-amber-500 transition-colors"
-              >
-                {STR.nav.exams}
-              </Link>
-              {isAuthenticated && (user?.role === "LEARNER" || user?.role === "STUDENT") && (
-                <>
-                  <Link
-                    to="/mastery"
-                    className="font-semibold text-gray-600 hover:text-amber-500 transition-colors"
-                  >
-                    Mức thành thạo
-                  </Link>
-                  <Link
-                    to="/recommendations"
-                    className="font-semibold text-gray-600 hover:text-amber-500 transition-colors"
-                  >
-                    Gợi ý luyện tập
-                  </Link>
-                </>
-              )}
-              <a
-                href="#how"
-                className="font-semibold text-gray-600 hover:text-amber-500 transition-colors"
-              >
-                {STR.nav.how}
-              </a>
-              <a
-                href="#structure"
-                className="font-semibold text-gray-600 hover:text-amber-500 transition-colors"
-              >
-                {STR.nav.structure}
-              </a>
-            </>
-          )}
+          {navLinks}
         </nav>
 
-        {/* KHU VỰC TÀI KHOẢN */}
-        <div>
+        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
           {isAuthenticated ? (
-            <div className="flex items-center gap-5">
+            <div className="flex items-center gap-2 sm:gap-4">
               <Link
                 to={getProfileRoute()}
-                className="flex items-center gap-2 cursor-pointer hover:opacity-80 transition-all"
+                className="flex items-center gap-2 min-h-11"
+                aria-label="Hồ sơ"
               >
                 <div className="w-9 h-9 rounded-full bg-amber-500 text-white flex items-center justify-center font-bold shadow-sm">
                   {user?.name?.charAt(0)?.toUpperCase() || "U"}
                 </div>
-                <span className="font-bold text-gray-800 hover:text-amber-600">
+                <span className="hidden sm:inline font-bold text-gray-800 hover:text-amber-600">
                   {user?.name || "Học viên"}
                 </span>
               </Link>
 
               <button
                 onClick={handleLogout}
-                className="text-sm font-medium text-red-600 hover:text-red-700 transition-colors"
+                className="min-h-11 px-2 text-sm font-medium text-red-600 hover:text-red-700"
+                aria-label="Đăng xuất"
               >
-                Đăng xuất
+                <span className="hidden sm:inline">Đăng xuất</span>
+                <span className="sm:hidden" aria-hidden="true">✕</span>
               </button>
             </div>
           ) : (
-            <div className="flex items-center gap-4">
+            <div className="flex items-center gap-2 sm:gap-4">
               <Link
                 to={ROUTES.login}
-                className="text-sm font-bold text-blue-900 hover:text-blue-700 transition"
+                className="min-h-11 flex items-center text-sm font-bold text-blue-900"
               >
                 Đăng nhập
               </Link>
               <Link
                 to={ROUTES.register}
-                className="px-6 py-2.5 bg-amber-500 text-white text-sm font-bold rounded-lg shadow-md hover:bg-amber-600 transition"
+                className="hidden sm:inline-flex min-h-11 px-5 items-center bg-amber-500 text-white text-sm font-bold rounded-lg shadow-md hover:bg-amber-600"
               >
                 Đăng ký
               </Link>
             </div>
           )}
+
+          <button
+            type="button"
+            className="md:hidden min-h-11 min-w-11 inline-flex items-center justify-center rounded-lg border border-gray-200 text-gray-800"
+            aria-expanded={menuOpen}
+            aria-controls="mobile-nav"
+            aria-label={menuOpen ? "Đóng menu" : "Mở menu"}
+            onClick={() => setMenuOpen((open) => !open)}
+          >
+            <svg className="w-6 h-6" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24" aria-hidden="true">
+              {menuOpen ? (
+                <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+              ) : (
+                <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+              )}
+            </svg>
+          </button>
         </div>
       </div>
+
+      {menuOpen && (
+        <div
+          id="mobile-nav"
+          className="md:hidden border-t border-gray-100 bg-white px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 flex flex-col gap-1"
+        >
+          {navLinks}
+          {!isAuthenticated && (
+            <Link
+              to={ROUTES.register}
+              className="mt-2 min-h-11 inline-flex items-center justify-center bg-amber-500 text-white text-sm font-bold rounded-lg"
+              onClick={closeMenu}
+            >
+              Đăng ký
+            </Link>
+          )}
+        </div>
+      )}
     </header>
   );
 }

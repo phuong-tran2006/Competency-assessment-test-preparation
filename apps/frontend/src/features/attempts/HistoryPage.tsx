@@ -80,7 +80,7 @@ export const HistoryPage = () => {
 
         <div className="flex flex-wrap justify-between items-center gap-4">
           <div>
-            <h1 className="text-3xl font-extrabold text-gray-900">Lịch sử làm bài</h1>
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-900">Lịch sử làm bài</h1>
             <p className="mt-1 text-sm text-gray-500">
               Toàn bộ các lượt thi đã nộp của bạn.
             </p>
@@ -116,7 +116,35 @@ export const HistoryPage = () => {
           </div>
         )}
 
-        <div className="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
+        <div className="md:hidden space-y-3">
+          {items.length === 0 && (
+            <p className="bg-white rounded-2xl border border-gray-200 p-6 text-center text-gray-500">
+              Bạn chưa nộp bài thi nào. Hãy làm bài đầu tiên để xem phân tích kết quả.
+            </p>
+          )}
+          {items.map((it) => (
+            <article key={it.id} className="bg-white rounded-2xl border border-gray-200 p-4 shadow-sm">
+              <h2 className="font-semibold text-gray-800">{it.exam?.title ?? 'Bài luyện tập tự sinh'}</h2>
+              <p className="mt-2 text-sm text-gray-600">
+                Điểm <span className="font-bold text-gray-900">{scoreOutOfTen(it.score, it.total).toFixed(2)}</span>
+                <span className="text-gray-400">/10</span>
+                <span className="mx-2">·</span>
+                Trọng số {it.weightedScore}
+              </p>
+              <p className="mt-1 text-xs text-gray-500">
+                {formatDate(it.submittedAt)} · {durationOf(it.startedAt, it.submittedAt)}
+              </p>
+              <Link
+                to={`/results/${it.id}`}
+                className="mt-3 inline-flex min-h-11 items-center font-bold text-amber-600"
+              >
+                Xem kết quả
+              </Link>
+            </article>
+          ))}
+        </div>
+
+        <div className="hidden md:block bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
           <div className="overflow-x-auto">
             <table className="min-w-full text-sm">
               <thead className="bg-gray-50 text-gray-600">

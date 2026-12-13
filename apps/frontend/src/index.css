@@ -65,6 +65,8 @@
 
 body {
   margin: 0;
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: env(safe-area-inset-bottom);
 }
 
 h1,
@@ -75,11 +77,10 @@ h2 {
 }
 
 h1 {
-  font-size: 56px;
+  font-size: clamp(2rem, 5vw, 3.5rem);
   letter-spacing: -1.68px;
   margin: 32px 0;
   @media (max-width: 1024px) {
-    font-size: 36px;
     margin: 20px 0;
   }
 }
